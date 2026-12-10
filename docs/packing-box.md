@@ -1,6 +1,6 @@
 # Packing Box — scan first
 
-1. Open `/scanner/#packing` and scan registered Product QR labels (camera or keyboard Enter).
+1. Open `/wms/#packing` and scan registered Product QR labels (camera or keyboard Enter).
 2. Review the pending product list, Item, number of unique children, and batch count. Remove mistaken scans locally.
 3. Confirm **Selesai & Cetak QR Box**. Only now does `finish_packing` allocate the mother ID, insert memberships and audit events, seal the box, and return its snapshot.
 4. Send one 60 × 40 mm mother label at 203 dpi (480 × 320 dots, QR on the left) directly from the phone browser to QZ Tray on the selected PC, then to its USB printer. Packing baru resets the local list, not a saved box.
@@ -20,15 +20,15 @@ A unique `Warehouse Box QR.request_key` allows retries of the same finalization 
 Run:
 
 ```sh
-python3 -m unittest scanner_app.scanner_app.tests.test_box_packing scanner_app.scanner_app.tests.test_qz_signing -v
-node --test scanner_app/scanner_app/tests/scanner-routing.test.cjs scanner_app/tests/test_packing_zpl.js scanner_app/tests/packing-flow.test.cjs scanner_app/tests/remote-qz.test.cjs
+python3 -m unittest wms_app.wms_app.tests.test_box_packing wms_app.wms_app.tests.test_qz_signing -v
+node --test wms_app/wms_app/tests/scanner-routing.test.cjs wms_app/tests/test_packing_zpl.js wms_app/tests/packing-flow.test.cjs wms_app/tests/remote-qz.test.cjs
 ```
 
 Tests use mocked Frappe and browser APIs. Live concurrent-session verification, browser layout verification and physical QZ printing are still pending.
 
 ## Migration — 2026-10-09
 
-Migrated `development.localhost` successfully after database backup `20261009_105509-development_localhost-database.sql.gz`. Cleared site cache. Read-only checks confirmed all three Warehouse Box tables belong to Scanner App, the `request_key` field exists, and `finish_packing` / `validate_scan` import successfully. No packing records or stock transactions were created during these checks.
+Migrated `development.localhost` successfully after database backup `20261009_105509-development_localhost-database.sql.gz`. Cleared site cache. Read-only checks confirmed all three Warehouse Box tables belong to WMS App, the `request_key` field exists, and `finish_packing` / `validate_scan` import successfully. No packing records or stock transactions were created during these checks.
 
 ## Direct HP → remote QZ Tray → USB printer
 New box IDs use `BOX-DDMMYY<sequence>`, for example `BOX-0910261`, `BOX-0910262`, then `BOX-1010261` on the next date. The server date selects a native Frappe daily counter; the sequence has no zero-padding and resets per date. Existing box IDs and QR payloads are unchanged. QR payloads still use `BOX:<box_id>`.
@@ -39,7 +39,7 @@ Navbar → gear icon → **Printer Packing Box** → **PC ini — QZ Tray lokal*
 
 The gear opens a dropdown with the light/dark theme switch and **Pengaturan printer**. Selecting Pengaturan printer opens a separate modal containing the connection and printer controls. Box history is under navbar **Riwayat** → activity **Packing Box**, with search and pagination. Opening a history box returns to Packing Box for explicit reprinting; it never prints automatically or replaces unfinished scans.
 
-The printer modal also contains **Layout label**, stored in the **Packing Label Settings** singleton on the server (not localStorage). Stock Manager/System Manager can save it; Stock User can view it. Every print/reprint fetches the current shared layout, so HP and PC use the same calibration. Paper dimensions use mm at 203 dpi (8 dots/mm); offsets and element positions use dots. QR scale, text column width, detail spacing and Box ID position/width are adjustable. Name font remains 32 with native two-line wrapping. Defaults preserve the current 60×40 mm label. **Kembalikan default** only fills the form: **Simpan layout** is required to persist it. No automatic/test print is triggered. Check physical output after calibration; a browser cannot guarantee printer wrapping or QR footprint. Deploy the new singleton with `bench --site <site> reload-doc scanner_app doctype packing_label_settings` (or migrate).
+The printer modal also contains **Layout label**, stored in the **Packing Label Settings** singleton on the server (not localStorage). Stock Manager/System Manager can save it; Stock User can view it. Every print/reprint fetches the current shared layout, so HP and PC use the same calibration. Paper dimensions use mm at 203 dpi (8 dots/mm); offsets and element positions use dots. QR scale, text column width, detail spacing and Box ID position/width are adjustable. Name font remains 32 with native two-line wrapping. Defaults preserve the current 60×40 mm label. **Kembalikan default** only fills the form: **Simpan layout** is required to persist it. No automatic/test print is triggered. Check physical output after calibration; a browser cannot guarantee printer wrapping or QR footprint. Deploy the new singleton with `bench --site <site> reload-doc wms_app doctype packing_label_settings` (or migrate).
 
 Local and remote printer settings are stored separately. Legacy settings without a mode remain remote, preserving the working phone configuration. New configurations default to local desktop. Switching modes closes a mismatched active QZ connection before connecting to the intended computer. The packing request UUID also supports browsers where `crypto.randomUUID` is unavailable, using cryptographic random bytes instead.
 

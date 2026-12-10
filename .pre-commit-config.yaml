@@ -8,7 +8,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        files: "scanner_app.*"
+        files: "wms_app.*"
         exclude: ".*json$|.*txt$|.*csv|.*md|.*svg"
       - id: check-merge-conflict
       - id: check-ast
@@ -38,11 +38,11 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
             (?x)^(
-                scanner_app/public/dist/.*|
+                wms_app/public/dist/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
-                scanner_app/templates/includes/.*|
-                scanner_app/public/js/lib/.*
+                wms_app/templates/includes/.*|
+                wms_app/public/js/lib/.*
             )$
 
 
@@ -55,12 +55,12 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
             (?x)^(
-                scanner_app/public/dist/.*|
+                wms_app/public/dist/.*|
                 cypress/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
-                scanner_app/templates/includes/.*|
-                scanner_app/public/js/lib/.*
+                wms_app/templates/includes/.*|
+                wms_app/public/js/lib/.*
             )$
 
 ci:

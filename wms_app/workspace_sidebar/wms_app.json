@@ -1,0 +1,39 @@
+{
+ "app": "wms_app",
+ "docstatus": 0,
+ "doctype": "Workspace Sidebar",
+ "header_icon": "scan-barcode",
+ "idx": 0,
+ "items": [
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "scan-barcode",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "WMS App",
+   "link_to": "WMS App",
+   "link_type": "Workspace",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "scan-barcode",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "WMS PWA",
+   "link_type": "URL",
+   "show_arrow": 0,
+   "type": "Link",
+   "url": "/wms/"
+  }
+ ],
+ "modified": "2026-10-06 08:37:56.976256",
+ "modified_by": "Administrator",
+ "name": "WMS App",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "WMS App"
+}

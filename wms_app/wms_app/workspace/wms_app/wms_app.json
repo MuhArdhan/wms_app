@@ -1,0 +1,46 @@
+{
+  "app": "wms_app",
+  "charts": [],
+  "content": "[{\"id\":\"ScannerHdr1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>WMS App</b></span>\",\"col\":12}},{\"id\":\"ScannerPWA1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"WMS PWA\",\"col\":3}}]",
+  "custom_blocks": [],
+  "docstatus": 0,
+  "doctype": "Workspace",
+  "for_user": "",
+  "hide_custom": 0,
+  "icon": "scan-barcode",
+  "idx": 0,
+  "is_hidden": 0,
+  "label": "WMS App",
+  "links": [],
+  "module": "WMS App",
+  "name": "WMS App",
+  "number_cards": [],
+  "parent_page": "",
+  "public": 1,
+  "quick_lists": [],
+  "restrict_to_domain": "",
+  "roles": [
+    {
+      "role": "Stock User"
+    },
+    {
+      "role": "Delivery User"
+    },
+    {
+      "role": "Delivery Manager"
+    },
+    {
+      "role": "System Manager"
+    }
+  ],
+  "sequence_id": 22.0,
+  "shortcuts": [
+    {
+      "label": "WMS PWA",
+      "url": "/wms/",
+      "type": "URL"
+    }
+  ],
+  "title": "WMS App",
+  "type": "Workspace"
+}
