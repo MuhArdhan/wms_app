@@ -1,6 +1,6 @@
-# Alur scan rak di Scanner App
+# Alur scan rak di WMS App
 
-Semua Stock Entry yang tersedia di `/scanner/` memverifikasi rak sesuai peran
+Semua Stock Entry yang tersedia di `/wms/` memverifikasi rak sesuai peran
 baris dokumennya. QR boleh berisi `warehouse_name` seperti `GBJ-R01-S01-B01`
 atau ID Warehouse lengkap. Scanner mencari Warehouse aktif pada perusahaan
 transaksi dan tetap memeriksa izin pengguna.
@@ -61,7 +61,7 @@ rak/stok/batch/serial berhasil. Draft yang dikelola scanner memakai native
 `pick_manually=1` agar ERPNext tidak menghitung ulang lokasi/baris hasil scan.
 
 Field `custom_picking_status` dan state tersembunyi `custom_scanner_pick_state`
-dimiliki scanner_app (`picking_upgrade.apply`, after_install/after_migrate).
+dimiliki wms_app (`picking_upgrade.apply`, after_install/after_migrate).
 Status ini diperbarui oleh scanner; sinkronisasi otomatis dari perubahan Picked
 Qty langsung di Desk belum diterapkan. Daftar scanner menampilkan customer dan
 Picking Status; customer juga dicari dari Sales Order yang bisa dibaca pengguna.
@@ -73,14 +73,14 @@ List untuk customer yang sama berada dalam satu kelompok. Pick List dengan
 beberapa customer ditampilkan sebagai satu kelompok gabungan customer agar
 dokumen tidak terduplikasi.
 
-Client Script scanner_app menampilkan Picking Status pada badge header
+Client Script wms_app menampilkan Picking Status pada badge header
 Desk untuk Stock User/Stock Manager/System Manager. Pada fase picking, badge
 adalah Not Picked (gray), Partially Picked (orange), atau Picked (green). Indikator
 Not Saved, Cancelled, dan status pengiriman/transfer selanjutnya tetap native.
 Field Status di database tidak diubah oleh script tampilan ini.
 
 Migrasi mengadopsi field yang sudah terpasang tanpa menghapus data progres,
-dan mengganti indikator lama warehouse_app dengan Client Script scanner_app.
+dan mengganti indikator lama warehouse_app dengan Client Script wms_app.
 
 ## Daftar sumber Stock Entry
 
@@ -93,7 +93,7 @@ kelompok mengikuti customer/supplier, gudang, atau jenis dokumen yang tersedia.
 
 ## Riwayat scan
 
-Tombol **Riwayat scan** pada `/scanner/` menampilkan catatan server untuk
+Tombol **Riwayat scan** pada `/wms/` menampilkan catatan server untuk
 Stock Entry/Pick List yang berhasil disubmit dan Delivery Note yang berhasil
 ditandai. Buka tiap catatan untuk melihat QR/barcode, item, batch/serial, jumlah,
 rak asal/tujuan, pengguna, serta tautan dokumen. Pencarian mendukung nomor
@@ -127,9 +127,9 @@ Saat deployment, jalankan `bench --site <site> migrate` untuk memasang DocType.
 Verifikasi otomatis:
 
 ```sh
-node --test scanner_app/scanner_app/tests/rack-workflow.test.cjs
-node --test scanner_app/scanner_app/tests/pick-indicator.test.cjs
-python -m unittest scanner_app.scanner_app.tests.test_rack_scanning scanner_app.scanner_app.tests.test_scan_history scanner_app.scanner_app.tests.test_pick_progress -v
+node --test wms_app/wms_app/tests/rack-workflow.test.cjs
+node --test wms_app/wms_app/tests/pick-indicator.test.cjs
+python -m unittest wms_app.wms_app.tests.test_rack_scanning wms_app.wms_app.tests.test_scan_history wms_app.wms_app.tests.test_pick_progress -v
 ```
 
 Tes frontend memakai simulasi DOM/API untuk alur multi-rak, koreksi, pemulihan,

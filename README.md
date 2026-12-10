@@ -1,8 +1,8 @@
-### Scanner App
+### WMS App
 
 Scanner for QRCode
 
-PWA tersedia di `/scanner/`. Pilih **Stock Entry**, lalu pilih Material Receipt,
+PWA tersedia di `/wms/`. Pilih **Stock Entry**, lalu pilih Material Receipt,
 Material Issue, atau Material Transfer, perusahaan, dan gudang. Scan barcode Item,
 nomor serial, nomor batch, atau kode gudang seperti pada scanner native ERPNext,
 periksa jumlah, lalu pilih **Selesai · Submit Stock Entry**. Dokumen
@@ -40,7 +40,7 @@ You can install this app using the [bench](https://github.com/frappe/bench) CLI:
 ```bash
 cd $PATH_TO_YOUR_BENCH
 bench get-app $URL_OF_THIS_REPO --branch main
-bench install-app scanner_app
+bench install-app wms_app
 ```
 
 ### Contributing
@@ -48,7 +48,7 @@ bench install-app scanner_app
 This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
 
 ```bash
-cd apps/scanner_app
+cd apps/wms_app
 pre-commit install
 ```
 

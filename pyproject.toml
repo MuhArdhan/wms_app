@@ -1,5 +1,5 @@
 [project]
-name = "scanner_app"
+name = "wms_app"
 authors = [
     { name = "Muhammad Ardhan", email = "ropierpnext@gmail.com"}
 ]

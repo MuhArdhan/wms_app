@@ -1,0 +1,28 @@
+{
+  "doctype": "Workspace Sidebar",
+  "name": "WMS App",
+  "title": "WMS App",
+  "app": "wms_app",
+  "standard": 1,
+  "header_icon": "scan-barcode",
+  "items": [
+    {
+      "doctype": "Workspace Sidebar Item",
+      "label": "WMS App",
+      "link_to": "WMS App",
+      "link_type": "Workspace",
+      "type": "Link",
+      "icon": "scan-barcode",
+      "idx": 1
+    },
+    {
+      "doctype": "Workspace Sidebar Item",
+      "label": "WMS PWA",
+      "url": "/wms/",
+      "link_type": "URL",
+      "type": "Link",
+      "icon": "scan-barcode",
+      "idx": 2
+    }
+  ]
+}
