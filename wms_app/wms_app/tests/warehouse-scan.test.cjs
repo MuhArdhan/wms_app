@@ -67,29 +67,41 @@ function harness(handlers = {}) {
     }
     return elements.get(id);
   };
-  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'status']) {
+  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'history-panel', 'settings-panel', 'scanner-settings-panel', 'status']) {
     getEl(id).classList.add('hidden');
   }
   const OptionCtor = function (text, value) {
     return { tagName: 'OPTION', textContent: text, value: value === undefined ? text : value };
   };
+  const docListeners = new Map();
+  const storage = new Map();
+  const mainNode = makeNode('main');
   const context = {
     Option: OptionCtor,
     document: {
       cookie: '',
       body: makeNode('body'),
+      activeElement: null,
       getElementById: getEl,
       createElement: (tag) => makeNode(tag),
       createTextNode: (t) => ({ textContent: t }),
       documentElement: { dataset: {} },
-      querySelector: () => ({ content: '' }),
-      addEventListener() {},
+      querySelector: (sel) => sel === 'main' ? mainNode : ({ content: '' }),
+      querySelectorAll: () => [],
+      addEventListener(name, cb) {
+        if (!docListeners.has(name)) docListeners.set(name, []);
+        docListeners.get(name).push(cb);
+      },
     },
     window: { frappe: {}, addEventListener() {}, confirm: () => true },
     location: { pathname: '/wms/', search: '', hash: '#stock' },
     history: { replaceState() {} },
     navigator: {},
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    localStorage: {
+      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+      setItem: (k, v) => { storage.set(k, String(v)); },
+      removeItem: (k) => { storage.delete(k); },
+    },
     fetch: async () => ({ ok: true, json: async () => ({ message: 'Administrator' }) }),
     URLSearchParams,
     Set,
@@ -154,7 +166,20 @@ window.test = {
   context.window.__calls = calls;
   context.window.__handlers = handlers;
   vm.runInNewContext(instrumented, context);
-  return { getEl, listeners, calls, context, api: context.window.test };
+  return {
+    getEl,
+    listeners,
+    docListeners,
+    storage,
+    body: context.document.body,
+    setActiveElement(el) { context.document.activeElement = el; },
+    dispatchDoc(name, event) {
+      for (const cb of (docListeners.get(name) || [])) cb(event);
+    },
+    calls,
+    context,
+    api: context.window.test,
+  };
 }
 
 test('Material Transfer requires selected source and target warehouses before scanning product', async () => {
@@ -583,6 +608,99 @@ test('Ambil Barang (#pickcheck) verifies MR items read-only with zero POST write
   // Strictly read-only: ZERO POST calls made to ERPNext!
   assert.equal(app.calls.filter(c => c.post).length, 0);
 });
+
+test('Hardware scanner captures barcodes globally without focusing any input and respects settings', async () => {
+  const app = harness({
+    get_check_items: async () => ({
+      name: 'MAT-MR-0010',
+      material_request_type: 'Material Transfer',
+      company: 'Test Co',
+      from_warehouse: 'Gudang Utama - TC',
+      to_warehouse: 'Gudang Produksi - TC',
+      items: [
+        { row_name: 'MRI-1', idx: 1, item_code: 'BB260025', item_name: 'Susu Dough', qty: 1, uom: 'zak', stock_uom: 'g', conversion_factor: 25000, stock_qty: 25000, from_warehouse: 'Gudang Utama - TC', to_warehouse: 'Gudang Produksi - TC' },
+      ],
+    }),
+    lookup_check_item: async ({ code }) => ({
+      item_code: 'BB260025',
+      item_name: 'Susu Dough',
+      uom: 'zak',
+      stock_uom: 'g',
+      conversion_factor: 25000,
+      scan_qty: 1,
+      explicit_uom: true,
+      label_type: 'Barcode',
+      barcode: code,
+    }),
+  });
+
+  const shoot = (code, suffix = 'Enter') => {
+    for (const ch of code) {
+      app.dispatchDoc('keydown', { key: ch, ctrlKey: false, altKey: false, metaKey: false, preventDefault() {}, stopPropagation() {} });
+    }
+    if (suffix) {
+      app.dispatchDoc('keydown', { key: suffix, ctrlKey: false, altKey: false, metaKey: false, preventDefault() {}, stopPropagation() {} });
+    }
+  };
+
+  // 1. Default mode ('auto'): zero-tap hardware scan works directly on Ambil Barang (#pickcheck)
+  app.api.setRoute('pickcheck', true);
+  await app.api.openPickCheckDoc('MAT-MR-0010');
+  assert.equal(app.body.classList.contains('scanner-hardware-only'), false);
+
+  shoot('BB260025', 'Enter');
+  await new Promise(r => setTimeout(r, 25));
+  assert.equal(app.getEl('pickcheck-done-banner').classList.contains('hidden'), false);
+  assert.match(app.getEl('status').textContent, /Susu Dough.*1 \/ 1 zak/);
+
+  // 2. Typing inside an active INPUT is never hijacked by global hardware listener
+  const prevCalls = app.calls.length;
+  app.setActiveElement({ tagName: 'INPUT' });
+  shoot('BB260025', 'Enter');
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(app.calls.length, prevCalls);
+  app.setActiveElement(null);
+
+  // 3. Switch to 'hardware' mode in Pengaturan scanner -> hides camera buttons & shows ready banners, saves to localStorage
+  app.listeners.get('settings-scanner-open:click')();
+  assert.equal(app.getEl('scanner-settings-panel').classList.contains('hidden'), false);
+  app.getEl('scanner-mode').value = 'hardware';
+  app.listeners.get('scanner-mode:change')();
+  assert.equal(app.body.classList.contains('scanner-hardware-only'), true);
+  assert.equal(app.getEl('stock-hw-banner').classList.contains('hidden'), false);
+  assert.equal(app.getEl('pickcheck-hw-banner').classList.contains('hidden'), false);
+  assert.equal(JSON.parse(app.storage.get('wms-scanner-settings-v1')).mode, 'hardware');
+
+  // 4. Live scanner tester inside modal reads code WITHOUT triggering any WMS API calls
+  const callsBeforeTest = app.calls.length;
+  shoot('TEST-QR-123', 'Tab');
+  assert.match(app.getEl('scanner-test-result').textContent, /TEST-QR-123.*Tab/);
+  assert.equal(app.calls.length, callsBeforeTest);
+
+  // 5. Switch to 'camera' mode -> global hardware scan is disabled after closing modal
+  app.getEl('scanner-mode').value = 'camera';
+  app.listeners.get('scanner-mode:change')();
+  app.listeners.get('close-scanner-settings:click')();
+  assert.equal(app.body.classList.contains('scanner-hardware-only'), false);
+  assert.equal(app.getEl('stock-hw-banner').classList.contains('hidden'), true);
+  shoot('BB260025', 'Enter');
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(app.calls.length, callsBeforeTest);
+
+  // 6. Paste mode (PDA clipboard emulation) works when mode is 'auto'
+  app.getEl('scanner-mode').value = 'auto';
+  app.listeners.get('scanner-mode:change')();
+  app.api.setRoute('transfer', true);
+  app.getEl('source').value = 'Gudang Utama - TC';
+  app.getEl('target').value = 'Gudang Produksi - TC';
+  let prevented = false;
+  app.dispatchDoc('paste', {
+    clipboardData: { getData: () => 'BB260025' },
+    preventDefault() { prevented = true; },
+  });
+  assert.equal(prevented, true);
+});
+
 
 
 

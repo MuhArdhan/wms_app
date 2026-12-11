@@ -182,7 +182,7 @@
 #stock .item button{width:36px;min-height:40px;padding:7px;flex:none;font-size:18px;background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red);border:1px solid color-mix(in srgb,var(--red) 25%,var(--line))}
 @media(max-width:380px){ #pick .card,#stock .card{padding:16px}#pick .pick-row .bar,#stock .pick-row .bar{flex-wrap:wrap;gap:4px}#stock .item{flex-wrap:wrap}#stock .item-info{flex-basis:100%}#pick .card>.bar,#stock .card>.bar{gap:8px}}
 @media(prefers-reduced-motion:reduce){ #pick input,#pick select,#stock input,#stock select{transition:none}}
-.scan-steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.scan-step{font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}.scan-step.active{border-color:var(--blue);color:var(--blue)}.scan-step.done{color:var(--green);border-color:var(--green)}.scan-expected{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;margin:8px 0}.scan-corrections{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.scan-corrections button{font-size:12px}.scan-row-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.scan-row-actions button{width:auto!important;min-height:32px!important;font-size:11px!important;padding:6px 9px!important}.scan-row-state{display:block;font-size:12px;color:var(--muted);margin-top:6px}.session-actions{display:flex;gap:8px;margin-top:10px}
+.scan-steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.scan-step{font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}.scan-step.active{border-color:var(--blue);color:var(--blue)}.scan-step.done{color:var(--green);border-color:var(--green)}.scan-expected{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;margin:8px 0}.scan-corrections{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.scan-corrections button{font-size:12px}.camera-actions{display:flex;gap:8px;margin-top:12px}.camera-actions button{min-height:46px}.camera-actions #finish-camera{flex:1}.camera-actions #undo-camera,.camera-actions #torch-camera{flex:none;font-size:13px;padding:10px 14px}.scan-row-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.scan-row-actions button{width:auto!important;min-height:32px!important;font-size:11px!important;padding:6px 9px!important}.scan-row-state{display:block;font-size:12px;color:var(--muted);margin-top:6px}.session-actions{display:flex;gap:8px;margin-top:10px}
 .camera-feed{position:relative}.camera-feed .scan-toasts{top:12px;left:12px;right:12px}
 .history-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.history-controls input{flex:1;min-width:160px}.history-controls select{width:auto;max-width:100%}.history-entry{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.history-entry summary{cursor:pointer;line-height:1.7}.history-entry small{display:block;color:var(--muted);line-height:1.7}.history-detail{padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.7}.history-entry a{display:inline-block;margin:8px 12px 0 0}
 .app-header{flex-wrap:wrap;gap:12px}.brand-lockup{min-width:0;flex:1}.brand-lockup>div:last-child{min-width:0}.app-header #user{overflow-wrap:anywhere}.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.header-actions #open-history,.header-actions #theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font-size:12px;white-space:nowrap}.header-actions svg{width:16px;height:16px;flex:none}.header-actions .theme-icon{margin:0}.header-actions button:hover,.header-actions #open-history[aria-expanded="true"]{border-color:var(--blue);color:var(--blue)}.header-actions button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}@media(max-width:380px){ .header-actions{flex-basis:100%;justify-content:flex-end}}
@@ -271,9 +271,22 @@
 #settings-menu #theme-toggle::after{content:'';position:absolute;left:6px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--text);transition:transform .15s ease}
 #settings-menu #theme-toggle[aria-checked="true"]::before{background:var(--blue)}
 #settings-menu #theme-toggle[aria-checked="true"]::after{transform:translateX(16px);background:white}
-#settings-menu #settings-printer-open{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left;font-size:13px;margin:0}
-#settings-menu #settings-printer-open>.settings-chevron{width:14px;height:14px;color:var(--muted);flex:none}
-#settings-menu #settings-printer-open:hover{background:color-mix(in srgb,var(--text) 5%,var(--card))}
+#settings-menu #settings-printer-open,#settings-menu #settings-scanner-open{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left;font-size:13px;margin:0}
+#settings-menu #settings-printer-open>.settings-chevron,#settings-menu #settings-scanner-open>.settings-chevron{width:14px;height:14px;color:var(--muted);flex:none}
+#settings-menu #settings-printer-open:hover,#settings-menu #settings-scanner-open:hover{background:color-mix(in srgb,var(--text) 5%,var(--card))}
+.hw-ready-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 12px;border-radius:11px;background:color-mix(in srgb,var(--green) 12%,var(--card));border:1px solid color-mix(in srgb,var(--green) 36%,var(--line));color:var(--green);font-size:13px;font-weight:600}
+.hw-ready-banner.hidden{display:none}
+.hw-ready-dot{display:inline-flex;align-items:center;gap:8px}
+.hw-ready-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-camera-button,body.scanner-hardware-only #pick-camera-button,body.scanner-hardware-only #delivery-camera-button,body.scanner-hardware-only #packing-camera-button{display:none!important}
+#scanner-settings-panel h2{font-size:18px;margin:0}
+#scanner-settings-panel select{background:var(--card);font-size:15px;min-height:46px}
+#scanner-settings-panel .scanner-check-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:500;cursor:pointer}
+#scanner-settings-panel .scanner-check-row input{width:20px;height:20px;min-height:20px;margin:0;flex:none}
+#scanner-test-box{margin-top:18px;padding:14px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue) 6%,var(--card))}
+#scanner-test-box h3{margin:0 0 6px;font-size:14px}
+#scanner-test-result{margin-top:8px;padding:10px 12px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+#scanner-test-result.ok{border-color:color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green)}
 #settings-menu button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){ #settings-menu #theme-toggle::before,#settings-menu #theme-toggle::after{transition:none}}
 #settings-panel h2{font-size:18px;margin:0}
@@ -297,6 +310,8 @@
 <div class="bar app-header"><div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10M12 7v10"/></svg></div><div><h1>WMS App</h1><div class="count" id="user"></div></div></div><div class="header-actions"><button id="open-history" class="secondary" type="button" aria-label="Riwayat" aria-expanded="false" aria-controls="history-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2"/></svg><span>Riwayat</span></button><button id="open-settings" type="button" aria-label="Pengaturan" aria-expanded="false" aria-controls="settings-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.186 4.723L10.436 2.123L13.564 2.123L13.814 4.723L15.863 5.571L17.878 3.91L20.09 6.122L18.429 8.137L19.277 10.186L21.877 10.436L21.877 13.564L19.277 13.814L18.429 15.863L20.09 17.878L17.878 20.09L15.863 18.429L13.814 19.277L13.564 21.877L10.436 21.877L10.186 19.277L8.137 18.429L6.122 20.09L3.91 17.878L5.571 15.863L4.723 13.814L2.123 13.564L2.123 10.436L4.723 10.186L5.571 8.137L3.91 6.122L6.122 3.91L8.137 5.571Z"/><circle cx="12" cy="12" r="3"/></svg></button>
 <div id="settings-menu" class="hidden">
 <div class="bar settings-theme"><span class="settings-label" id="settings-theme-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Mode terang</span><button id="theme-toggle" class="secondary" type="button" role="switch" aria-labelledby="settings-theme-label" aria-checked="false"></button></div>
+<div class="settings-divider" aria-hidden="true"></div>
+<button id="settings-scanner-open" type="button" aria-haspopup="dialog" aria-controls="scanner-settings-panel"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Pengaturan scanner</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 <div class="settings-divider" aria-hidden="true"></div>
 <button id="settings-printer-open" type="button" aria-haspopup="dialog" aria-controls="settings-panel"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></svg>Pengaturan printer</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 </div>
@@ -347,7 +362,7 @@
 <div class="pick-actions" style="margin-top:12px"><button id="pick-load" type="button" hidden>Ambil Pick List</button><button id="pick-clear" class="secondary hidden" type="button">Ganti Pick List</button></div>
 <p id="pick-summary" class="pick-meta hidden" style="margin:12px 0 0"></p></div>
 <section id="pick-guide-section" class="card hidden"><div class="bar"><h2>Panduan item</h2><span id="pick-guide-count" class="count"></span></div><div class="bar" style="margin-bottom:12px"><span id="pick-progress-status" class="count" role="status" aria-live="polite"></span><button id="pick-reload" class="secondary" type="button">Muat ulang progres</button></div><div id="pick-guide-list"></div></section>
-<div id="pick-scan-section" class="card hidden"><h2>Scan Produk</h2><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><button id="pick-camera-button" class="full" type="button" style="margin-top:12px">Buka Kamera</button><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row" style="margin-top:8px"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
+<div id="pick-scan-section" class="card hidden"><h2>Scan Produk</h2><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><div id="pick-hw-banner" class="hw-ready-banner hidden" style="margin-top:12px"><span class="hw-ready-dot">Alat scanner siap — langsung tembak</span></div><button id="pick-camera-button" class="full" type="button" style="margin-top:12px">Buka Kamera</button><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row" style="margin-top:8px"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
 <div id="pick-submit-section" class="card hidden"><button id="pick-save" class="full" type="button" disabled>Selesai · Submit Pick List</button></div>
 </section>
 <section id="delivery" class="hidden">
@@ -385,6 +400,7 @@
 <button id="repack-role-target" class="repack-role-btn" type="button" data-role="target">2. Barang Hasil</button>
 </div>
 <div id="warehouse-context" class="status hidden"></div><button id="clear-warehouse" class="secondary hidden" type="button">Hapus rak scan</button>
+<div id="stock-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap — langsung tembak</span></div>
 <details class="stock-manual"><summary>Input manual / handheld</summary>
 <div class="row" style="margin-top:8px"><input id="stock-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="stock-manual-add" type="button">Tambah</button></div>
 </details>
@@ -424,6 +440,7 @@
 <div id="pickcheck-done-banner" class="pickcheck-done-banner hidden">✓ Semua barang sudah lengkap!</div>
 </section>
 <div id="pickcheck-scan-section" class="card hidden">
+<div id="pickcheck-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap — langsung tembak</span></div>
 <details class="stock-manual" style="margin-top:0;margin-bottom:12px"><summary>Input manual / handheld</summary>
 <div class="row" style="margin-top:8px"><input id="pickcheck-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pickcheck-manual-add" type="button">Cek</button></div>
 </details>
@@ -460,8 +477,8 @@
   <div id="camera-steps" class="scan-steps" aria-live="polite"></div><div id="camera-expected" class="scan-expected"></div>
    <div class="camera-feed"><div id="scan-toasts" class="scan-toasts" role="status" aria-live="polite"></div><div id="scanner-camera"></div></div>
   <p id="camera-help">Arahkan kamera ke barcode atau QR. Setiap label QR dihitung satu kali per transaksi.</p>
-  <button id="finish-camera" class="full">Selesai</button>
-  <div class="scan-corrections"><button id="undo-camera" class="secondary" type="button">Batalkan scan terakhir</button><button id="torch-camera" class="secondary hidden" type="button" aria-pressed="false">Senter mati</button><button id="reset-camera-rack" class="secondary" type="button">Ganti rak asal</button><button id="scan-feedback-toggle" class="secondary" type="button" aria-pressed="true">Bunyi/getaran aktif</button></div>
+  <div class="camera-actions"><button id="undo-camera" class="secondary hidden" type="button" aria-label="Batalkan scan terakhir" title="Batalkan scan terakhir">↺ Undo</button><button id="torch-camera" class="secondary hidden" type="button" aria-pressed="false">Senter mati</button><button id="finish-camera" type="button">Selesai</button></div>
+  <button id="reset-camera-rack" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
  </div>
 </div>
 <div id="review-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="review-title">
@@ -470,6 +487,14 @@
  <div class="source-actions"><button id="cancel-review" class="secondary" type="button">Kembali periksa</button><button id="confirm-review" type="button">Ya, submit</button></div>
  </div>
 </div>
+<div id="scanner-settings-panel" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanner-settings-title"><div class="source-panel"><div class="bar"><h2 id="scanner-settings-title">Pengaturan scanner</h2><button id="close-scanner-settings" class="secondary icon-button" type="button" aria-label="Tutup pengaturan scanner">×</button></div>
+<label for="scanner-mode">Mode scan</label><select id="scanner-mode"><option value="auto">Otomatis (Kamera + Alat Scanner)</option><option value="hardware">Alat Scanner (USB / Bluetooth / PDA)</option><option value="camera">Kamera HP saja</option></select>
+<label for="scanner-suffix">Akhiran alat scanner</label><select id="scanner-suffix"><option value="enter">Enter (default pabrik)</option><option value="enter_tab">Enter atau Tab</option><option value="tab">Tab</option><option value="idle">Otomatis tanpa Enter (deteksi jeda)</option></select>
+<label for="scanner-max-gap">Kecepatan alat scanner</label><select id="scanner-max-gap"><option value="50">Cepat (50 ms — USB / PDA)</option><option value="80">Standar (80 ms — Rekomendasi)</option><option value="150">Lambat (150 ms — Bluetooth)</option></select>
+<label class="scanner-check-row"><input id="scanner-feedback-setting" type="checkbox" checked><span>Bunyi &amp; getar saat scan</span></label>
+<div id="scanner-test-box"><h3>Tes Scanner Langsung</h3><p class="count" style="margin:0">Tembak 1 barcode / QR sekarang tanpa klik apa pun.</p><div id="scanner-test-result" role="status" aria-live="polite">Menunggu scan…</div></div>
+<p class="count" style="margin:12px 0 0">Pengaturan disimpan otomatis di perangkat ini. Pada mode Otomatis &amp; Alat Scanner, kru bisa langsung tembak tanpa perlu klik kolom input.</p>
+</div></div>
 <script src="/assets/frappe/node_modules/html5-qrcode/html5-qrcode.min.js"></script>
 <div id="packing-print-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="packing-print-title" aria-describedby="packing-print-intro packing-print-warning">
 <div class="packing-print-panel"><div class="bar"><h2 id="packing-print-title">Cetak label box</h2><button id="packing-print-close" class="secondary icon-button" type="button" aria-label="Tutup konfirmasi cetak">×</button></div>
@@ -491,6 +516,7 @@ const inquiryApi = 'wms_app.wms_app.inquiry.';
 let packingBox=null, packingBusy=false, packingSubmitting=false, inquiryBusy=false;
  let packingPrintConfirming=false,packingPrintResolve=null,packingPrintReturnFocus=null,packingMainWasInert=false;
  let printerSettingsOpen=false,printerSettingsMainWasInert=false;
+ let scannerSettingsOpen=false,scannerSettingsMainWasInert=false;
  let packingPending=[], packingRequestKey=null;
  let packingQzClient=null, packingQzLoading=null, packingQzSettingsLoaded=false, packingPrintBoxName=null;
 let setup, rows = new Map(), rowId = 0, scannedWarehouse = '', sourceGuide = null, sourceSearchTimer = null, sourceListRequest = 0, busy = false, camera = null, cameraActive = false, lastCode = '', lastSeen = 0, scanTask = null, sourceRack = '';
@@ -551,7 +577,7 @@ let pickCheckDoc=null, pickCheckScans=[], pickCheckQrValues=new Set(), pickCheck
  }
  function routeFromHash() { const route=location.hash.slice(1).toLowerCase(); return routes.has(route)?route:'home'; }
  function navigationBusy() {
-   return packingBusy || packingSubmitting || packingPrintConfirming || printerSettingsOpen || inquiryBusy || pickCheckBusy || camera || cameraActive || cameraStarting || scanTask || busy || pickBusy || deliveryBusy || restoringSession || sourceLoading || pickLoading || !$('camera-modal').classList.contains('hidden');
+   return packingBusy || packingSubmitting || packingPrintConfirming || printerSettingsOpen || scannerSettingsOpen || inquiryBusy || pickCheckBusy || camera || cameraActive || cameraStarting || scanTask || busy || pickBusy || deliveryBusy || restoringSession || sourceLoading || pickLoading || !$('camera-modal').classList.contains('hidden');
  }
  function setRoute(route, replace=false) {
   if(!routeReady) return;
@@ -584,8 +610,8 @@ let pickCheckDoc=null, pickCheckScans=[], pickCheckQrValues=new Set(), pickCheck
   if(route==='delivery') {clearStatus();renderDeliveryHistory();}
   if(route==='pick' && !pickDraft && !savedSession) loadPickNames();
   if(route==='pickcheck') {clearStatus();if(!pickCheckDoc) loadPickCheckDocs(); else renderPickCheck();}
-  if(route==='delivery') $('delivery-input').focus();
-  if(route==='inquiry') {clearStatus();$('inquiry-input').focus();}
+  if(route==='delivery' && scannerSettings.mode==='camera') $('delivery-input').focus();
+  if(route==='inquiry') {clearStatus();if(scannerSettings.mode==='camera') $('inquiry-input').focus();}
    if(route==='packing' && !packingBox) {
     try{const pending=JSON.parse(localStorage.getItem('scanner-packing-pending')||'null');if(pending && Array.isArray(pending.children)){packingPending=pending.children;packingRequestKey=pending.request_key;}}catch{}
    const saved = localStorage.getItem('scanner-packing-box');
@@ -799,6 +825,194 @@ function closePrinterSettings() {
  packingLayoutRequest++;
  printerSettingsOpen=false;$('settings-panel').classList.add('hidden');
  document.querySelector('main').inert=printerSettingsMainWasInert;$('open-settings').focus();
+}
+const SCANNER_SETTINGS_KEY='wms-scanner-settings-v1';
+const DEFAULT_SCANNER_SETTINGS={mode:'auto',suffix:'enter',maxGap:80};
+function loadScannerSettings() {
+ try {
+  const raw=JSON.parse(localStorage.getItem(SCANNER_SETTINGS_KEY) || 'null');
+  const mode=['auto','hardware','camera'].includes(raw?.mode)?raw.mode:DEFAULT_SCANNER_SETTINGS.mode;
+  const suffix=['enter','enter_tab','tab','idle'].includes(raw?.suffix)?raw.suffix:DEFAULT_SCANNER_SETTINGS.suffix;
+  const maxGap=[50,80,150].includes(Number(raw?.maxGap))?Number(raw.maxGap):DEFAULT_SCANNER_SETTINGS.maxGap;
+  return {mode,suffix,maxGap};
+ } catch { return {...DEFAULT_SCANNER_SETTINGS}; }
+}
+let scannerSettings=loadScannerSettings();
+function saveScannerSettings() {
+ try { localStorage.setItem(SCANNER_SETTINGS_KEY,JSON.stringify(scannerSettings)); } catch {}
+}
+function applyScannerSettingsUI() {
+ const hwOnly=scannerSettings.mode==='hardware';
+ document.body?.classList?.toggle('scanner-hardware-only',hwOnly);
+ for(const id of ['stock-hw-banner','pickcheck-hw-banner','pick-hw-banner']) $(id)?.classList?.toggle('hidden',!hwOnly);
+ if($('scanner-mode')) $('scanner-mode').value=scannerSettings.mode;
+ if($('scanner-suffix')) $('scanner-suffix').value=scannerSettings.suffix;
+ if($('scanner-max-gap')) $('scanner-max-gap').value=String(scannerSettings.maxGap);
+ if($('scanner-feedback-setting')) $('scanner-feedback-setting').checked=feedbackEnabled;
+}
+function openScannerSettings() {
+ if(navigationBusy())return;
+ setSettingsPanel(false);
+ applyScannerSettingsUI();
+ const testRes=$('scanner-test-result');
+ if(testRes){testRes.textContent='Menunggu scan…';testRes.className='';}
+ const main=document.querySelector('main');scannerSettingsMainWasInert=!!main.inert;main.inert=true;
+ scannerSettingsOpen=true;$('scanner-settings-panel').classList.remove('hidden');$('close-scanner-settings').focus();
+}
+function closeScannerSettings() {
+ if(!scannerSettingsOpen)return;
+ scannerSettingsOpen=false;$('scanner-settings-panel').classList.add('hidden');
+ document.querySelector('main').inert=scannerSettingsMainWasInert;$('open-settings').focus();
+}
+function ensureAudioUnlocked() {
+ try {
+  const Audio=window.AudioContext || window.webkitAudioContext;
+  if(Audio && !audioContext) audioContext=new Audio();
+  audioContext?.resume?.().catch(()=>{});
+ } catch {}
+}
+let hwBuffer='', hwLastTime=0, hwGaps=[], hwIdleTimer=null, hwResetTimer=null;
+const hwScanQueue=[];
+let hwScanRunning=false;
+function resetHardwareBuffer() {
+ hwBuffer=''; hwLastTime=0; hwGaps=[];
+ clearTimeout(hwIdleTimer); hwIdleTimer=null;
+ clearTimeout(hwResetTimer); hwResetTimer=null;
+}
+function isEditableTarget(el) {
+ if(!el) return false;
+ const tag=String(el.tagName || '').toUpperCase();
+ return tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || !!el.isContentEditable;
+}
+function hasBlockingOverlayForHardware() {
+ return printerSettingsOpen || packingPrintConfirming
+  || !$('camera-modal').classList.contains('hidden')
+  || !$('source-modal').classList.contains('hidden')
+  || !$('review-modal').classList.contains('hidden')
+  || !$('history-panel').classList.contains('hidden');
+}
+async function processHardwareScan(code) {
+ if(lastRoute==='home') {
+  setRoute('inquiry',true);
+  if(lastRoute!=='inquiry') return;
+  try { await runInquiry(code); scanFeedback(false); } catch { scanFeedback(true); }
+  return;
+ }
+ if(lastRoute==='inquiry') {
+  try { await runInquiry(code); scanFeedback(false); } catch { scanFeedback(true); }
+  return;
+ }
+ if(lastRoute==='pickcheck') {
+  try { const text=await resolvePickCheckScan(code); message(text,'success'); scanFeedback(false); }
+  catch(e) { message(e.message || String(e),'error'); scanFeedback(true); }
+  return;
+ }
+ if(lastRoute==='pick') {
+  try { const text=await resolvePickScan(code); message(text,'success'); scanFeedback(false); }
+  catch(e) { message(e.message || String(e),'error'); scanFeedback(true); }
+  return;
+ }
+ if(lastRoute==='delivery') {
+  await submitDelivery(code);
+  scanFeedback($('status').classList.contains('error'));
+  return;
+ }
+ if(lastRoute==='packing') {
+  try { const text=await submitPackingScan(code); if(text) message(text,'success'); scanFeedback(false); }
+  catch(e) { message(e.message || String(e),'error'); scanFeedback(true); }
+  return;
+ }
+ try { const text=await resolveScan(code); message(text,'success'); scanFeedback(false); }
+ catch(e) { message(e.message || String(e),'error'); scanFeedback(true); }
+}
+function enqueueHardwareScan(code) {
+ const cleaned=String(code || '').trim();
+ if(!cleaned) return;
+ if(hwScanQueue.length>=30) { message('Terlalu banyak scan menunggu. Tunggu sebentar.','error'); return; }
+ hwScanQueue.push(cleaned);
+ if(hwScanRunning) return;
+ hwScanRunning=true;
+ (async () => {
+  while(hwScanQueue.length) {
+   const next=hwScanQueue.shift();
+   await processHardwareScan(next);
+  }
+ })().finally(()=>{ hwScanRunning=false; });
+}
+function dispatchHardwareScan(rawCode, meta={}) {
+ const code=String(rawCode || '').trim();
+ if(!code) return;
+ ensureAudioUnlocked();
+ if(scannerSettingsOpen) {
+  const testRes=$('scanner-test-result');
+  if(testRes) {
+   const speed=meta.avgGap ? ` · ~${Math.round(meta.avgGap)} ms/kar` : '';
+   const suffixLabel=meta.suffix || '-';
+   testRes.textContent=`✓ ${code} (${code.length} kar${speed} · Akhiran: ${suffixLabel})`;
+   testRes.className='ok';
+  }
+  scanFeedback(false);
+  return;
+ }
+ enqueueHardwareScan(code);
+}
+function flushHardwareBuffer(suffixLabel) {
+ const code=hwBuffer;
+ const avgGap=hwGaps.length ? hwGaps.reduce((a,b)=>a+b,0)/hwGaps.length : 0;
+ resetHardwareBuffer();
+ if(code.length>=2) dispatchHardwareScan(code,{suffix:suffixLabel,avgGap});
+}
+function onHardwareKeyDown(event) {
+ if(!routeReady && !scannerSettingsOpen) return;
+ if(scannerSettings.mode==='camera' && !scannerSettingsOpen) return;
+ if(event.ctrlKey || event.altKey || event.metaKey) return;
+ if(!scannerSettingsOpen && hasBlockingOverlayForHardware()) return;
+ if(isEditableTarget(document.activeElement)) return;
+ const key=event.key;
+ if(!key || key==='Shift' || key==='Control' || key==='Alt' || key==='Meta' || key==='CapsLock' || key==='Unidentified') return;
+ const maxGap=scannerSettings.maxGap || 80;
+ const suffix=scannerSettings.suffix || 'enter';
+ const now=Date.now();
+ const matchesEnter=key==='Enter' && (suffix==='enter' || suffix==='enter_tab' || scannerSettingsOpen);
+ const matchesTab=key==='Tab' && (suffix==='tab' || suffix==='enter_tab' || scannerSettingsOpen);
+ if(matchesEnter || matchesTab) {
+  if(hwBuffer.length>=2 && (now-hwLastTime)<=Math.max(250,maxGap*2)) {
+   event.preventDefault();
+   event.stopPropagation();
+   flushHardwareBuffer(key);
+  } else {
+   resetHardwareBuffer();
+  }
+  return;
+ }
+ if(key.length===1) {
+  const gap=hwLastTime ? (now-hwLastTime) : 0;
+  if(hwBuffer && gap>maxGap) { hwBuffer=''; hwGaps=[]; }
+  if(hwBuffer && gap>0) hwGaps.push(gap);
+  hwBuffer+=key;
+  hwLastTime=now;
+  clearTimeout(hwResetTimer);
+  hwResetTimer=setTimeout(resetHardwareBuffer,Math.max(400,maxGap*3));
+  if(suffix==='idle') {
+   clearTimeout(hwIdleTimer);
+   hwIdleTimer=setTimeout(()=>{ if(hwBuffer.length>=3) flushHardwareBuffer('Jeda otomatis'); },Math.max(120,maxGap+40));
+  } else if(scannerSettingsOpen) {
+   clearTimeout(hwIdleTimer);
+   hwIdleTimer=setTimeout(()=>{ if(hwBuffer.length>=3) flushHardwareBuffer('Tanpa Enter (pilih "Otomatis tanpa Enter")'); },Math.max(220,maxGap+120));
+  }
+ }
+}
+function onHardwarePaste(event) {
+ if(!routeReady && !scannerSettingsOpen) return;
+ if(scannerSettings.mode==='camera' && !scannerSettingsOpen) return;
+ if(!scannerSettingsOpen && hasBlockingOverlayForHardware()) return;
+ if(isEditableTarget(document.activeElement)) return;
+ const text=String(event.clipboardData?.getData?.('text') || '').trim();
+ if(text.length>=2) {
+  event.preventDefault();
+  resetHardwareBuffer();
+  dispatchHardwareScan(text,{suffix:'Paste',avgGap:0});
+ }
 }
 function renderBoxHistoryEntry(box) {
  const card=document.createElement('div');card.className='history-entry';
@@ -1053,13 +1267,13 @@ function updateCameraPrompt() {
  $('camera-steps').replaceChildren();
  const pick=mode==='pick', pickCheck=mode==='pickcheck';
  if(mode==='delivery') $('camera-expected').textContent='';
- $('undo-camera').classList.toggle('hidden',mode==='delivery');$('undo-camera').disabled=!!scanTask || busy || pickBusy || (pickCheck?!pickCheckScans.length:pick?!pickScans.length:!stockUndo.length);
+ const canUndo=mode!=='delivery' && (pickCheck?pickCheckScans.length>0:pick?pickScans.length>0:stockUndo.length>0);
+ $('undo-camera').classList.toggle('hidden',!canUndo);$('undo-camera').disabled=!!scanTask || busy || pickBusy || !canUndo;
  $('undo-stock').disabled=!!scanTask || busy || !stockUndo.length;
  $('undo-stock').classList.toggle('hidden',!stockUndo.length);
  $('pick-reload').disabled=pickBusy || !!scanTask;
  $('pick-clear').disabled=pickBusy || !!scanTask;
  $('reset-camera-rack').classList.add('hidden');
- $('scan-feedback-toggle').textContent=feedbackEnabled?'Bunyi/getaran aktif':'Bunyi/getaran mati';$('scan-feedback-toggle').setAttribute('aria-pressed',String(feedbackEnabled));
 }
 function renderWarehouse() {
  const p=$('purpose').value;
@@ -2169,7 +2383,7 @@ $('delivery-input').addEventListener('keydown',event=>{if(event.key==='Enter'){e
 $('pick-search').addEventListener('input',()=>{clearTimeout(pickSearchTimer);pickSearchTimer=setTimeout(loadPickNames,300);});
 $('pick-load').addEventListener('click',loadPick); $('pick-clear').addEventListener('click',clearPick);
 $('pick-clear-warehouse').addEventListener('click',()=>{pickWarehouse='';renderPick();});
-$('pick-warehouse-select').addEventListener('change',()=>{pickWarehouse=$('pick-warehouse-select').value;renderPick();});
+$('pick-warehouse-select').addEventListener('change',e=>{pickWarehouse=$('pick-warehouse-select').value;renderPick();e?.target?.blur?.();});
 async function submitPickManual() {
  const input=$('pick-manual-input'), code=String(input.value || '').trim();
  if(!code) return;
@@ -2186,9 +2400,9 @@ $('pick-manual-add').addEventListener('click',()=>submitPickManual());
 $('pick-manual-input').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submitPickManual();}});
 $('pick-camera-button').addEventListener('click',startCamera); $('pick-save').addEventListener('click',()=>openReview('pick'));
 $('pick-reload').addEventListener('click',reloadPickProgress);
-$('company').addEventListener('change',updateWarehouses); $('purpose').addEventListener('change',updatePurpose);
-$('source').addEventListener('change',()=>{applySourceWarehouse('s_warehouse');renderWarehouse();});
-$('target').addEventListener('change',()=>{applySourceWarehouse('t_warehouse');renderWarehouse();});
+$('company').addEventListener('change',e=>{updateWarehouses();e?.target?.blur?.();}); $('purpose').addEventListener('change',updatePurpose);
+$('source').addEventListener('change',e=>{applySourceWarehouse('s_warehouse');renderWarehouse();e?.target?.blur?.();});
+$('target').addEventListener('change',e=>{applySourceWarehouse('t_warehouse');renderWarehouse();e?.target?.blur?.();});
 $('source-type').addEventListener('change',()=>{$('source-purpose').value=''; $('source-search').value=''; $('source-document').replaceChildren(); sourceMessage(''); sourceListRequest++; updateSourceFields();});
 $('source-purpose').addEventListener('change',()=>{if($('source-type').value==='Work Order' && $('source-purpose').value!=='Disassemble') $('source-qty').value=''; $('source-search').value=''; $('source-document').replaceChildren(); sourceMessage(''); sourceListRequest++; updateSourceFields();});
 $('source-search').addEventListener('input',()=>{clearTimeout(sourceSearchTimer);sourceSearchTimer=setTimeout(loadSourceNames,300);});
@@ -2198,12 +2412,18 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape' && !$('sourc
 $('fetch-source').addEventListener('click',fetchSource); $('clear-source').addEventListener('click',clearSource);
 $('clear-warehouse').addEventListener('click',resetRack);
 $('undo-camera').addEventListener('click',undoScan);$('undo-stock').addEventListener('click',undoScan);$('reset-camera-rack').addEventListener('click',resetRack);$('torch-camera').addEventListener('click',toggleTorch);
-$('scan-feedback-toggle').addEventListener('click',()=>{feedbackEnabled=!feedbackEnabled;try{localStorage.setItem('scanner-feedback',feedbackEnabled?'on':'off');}catch{}updateCameraPrompt();});
 $('restore-session').addEventListener('click',()=>restoreSession(routeFromHash()));
 $('discard-session').addEventListener('click',()=>{if(restoringSession) return;savedSession=null;try{localStorage.removeItem(sessionKey());}catch{}$('session-banner').classList.add('hidden');for(const name of ['stock','pick']) $(name).inert=false;applyRoute(routeFromHash());});
 $('open-history').addEventListener('click',()=>{if(!$('history-panel').classList.contains('hidden')){setHistoryPanel(false);return;}setSettingsPanel(false);[...($('history-activity').options || [])].forEach(opt=>{if(['Delivery Note','Packing Box'].includes(opt.value)) opt.hidden=true;});setHistoryPanel(true);if(lastRoute==='packing')$('history-activity').value='Packing Box';loadHistory();});
 $('close-history').addEventListener('click',()=>{setHistoryPanel(false);$('open-history').focus();});
 $('open-settings').addEventListener('click',()=>{if(!$('settings-menu').classList.contains('hidden')){setSettingsPanel(false);return;}if(navigationBusy())return;setHistoryPanel(false);setSettingsPanel(true);});
+$('settings-scanner-open').addEventListener('click',openScannerSettings);
+$('close-scanner-settings').addEventListener('click',closeScannerSettings);
+$('scanner-settings-panel').addEventListener('click',event=>{if(event.target===$('scanner-settings-panel'))closeScannerSettings();});
+$('scanner-mode').addEventListener('change',e=>{scannerSettings={...scannerSettings,mode:$('scanner-mode').value};saveScannerSettings();applyScannerSettingsUI();e?.target?.blur?.();});
+$('scanner-suffix').addEventListener('change',e=>{scannerSettings={...scannerSettings,suffix:$('scanner-suffix').value};saveScannerSettings();applyScannerSettingsUI();e?.target?.blur?.();});
+$('scanner-max-gap').addEventListener('change',e=>{scannerSettings={...scannerSettings,maxGap:Number($('scanner-max-gap').value)||80};saveScannerSettings();applyScannerSettingsUI();e?.target?.blur?.();});
+$('scanner-feedback-setting').addEventListener('change',e=>{feedbackEnabled=!!$('scanner-feedback-setting').checked;try{localStorage.setItem('scanner-feedback',feedbackEnabled?'on':'off');}catch{}updateCameraPrompt();e?.target?.blur?.();});
 $('settings-printer-open').addEventListener('click',openPrinterSettings);
 $('packing-layout-save').addEventListener('click',savePackingLayout);
 $('packing-layout-reset').addEventListener('click',()=>{if(!packingLayoutWritable||packingLayoutSaving)return;renderPackingLayout(PackingLabel.defaults);$('packing-layout-status').textContent='Default dimuat ke form. Klik Simpan layout untuk menerapkannya ke semua perangkat.';});
@@ -2212,7 +2432,8 @@ $('settings-panel').addEventListener('click',event=>{if(event.target===$('settin
 document.addEventListener('click',event=>{if(!$('settings-menu').classList.contains('hidden')&&!$('settings-menu').contains(event.target)&&!$('open-settings').contains(event.target))setSettingsPanel(false);});
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
-  if(printerSettingsOpen){event.preventDefault();closePrinterSettings();}
+  if(scannerSettingsOpen){event.preventDefault();closeScannerSettings();}
+  else if(printerSettingsOpen){event.preventDefault();closePrinterSettings();}
   else if(!$('settings-menu').classList.contains('hidden')){setSettingsPanel(false);$('open-settings').focus();}
  }
  if(event.key==='Tab'&&printerSettingsOpen){
@@ -2221,7 +2442,17 @@ document.addEventListener('keydown',event=>{
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  }
+ if(event.key==='Tab'&&scannerSettingsOpen&&!hwBuffer){
+  const controls=[...$('scanner-settings-panel').querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled)')];
+  const first=controls[0],last=controls.at(-1);
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ }
 });
+document.addEventListener('keydown',onHardwareKeyDown,true);
+document.addEventListener('paste',onHardwarePaste);
+document.addEventListener('pointerdown',ensureAudioUnlocked,{once:true});
+applyScannerSettingsUI();
 $('history-refresh').addEventListener('click',()=>loadHistory());$('history-more').addEventListener('click',()=>loadHistory(true));
 for(const id of ['history-activity','history-scope']) $(id).addEventListener('change',()=>loadHistory());
 $('history-search').addEventListener('keydown',event=>{if(event.key==='Enter') {event.preventDefault();loadHistory();}});
