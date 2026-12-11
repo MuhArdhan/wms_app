@@ -384,7 +384,7 @@ test('Camera config enables native BarcodeDetector, wide rectangular qrbox, HD f
   assert.equal(app.getEl('torch-camera').classList.contains('hidden'), false);
   await app.listeners.get('torch-camera:click')();
   assert.equal(torchApplied, true);
-  assert.equal(app.getEl('torch-camera').textContent, 'Senter nyala');
+  assert.equal(app.getEl('torch-camera').title, 'Senter nyala');
   await app.api.stopCamera();
   assert.equal(app.getEl('torch-camera').classList.contains('hidden'), true);
 });

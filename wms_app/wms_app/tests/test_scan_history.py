@@ -58,7 +58,8 @@ class ScanHistoryTests(unittest.TestCase):
 			patch.object(scan_history.frappe, "has_permission", side_effect=lambda *a, **kw: kw["doc"] != "STE-0"),
 		):
 			data = scan_history.get_history(scope="all", start=20, search="B1")
-			self.assertEqual(get_all.call_args.kwargs["filters"], {})
+			self.assertFalse(data["can_view_all"])
+			self.assertEqual(get_all.call_args.kwargs["filters"], {"scanned_by": "manager@test"})
 			self.assertTrue(data["has_more"])
 			self.assertEqual(data["next_start"], 40)
 			self.assertEqual(len(data["rows"]), 19)

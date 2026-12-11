@@ -2,20 +2,22 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#171717">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fa">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WMS App">
 <title>WMS App</title>
 <link rel="manifest" href="/assets/wms_app/wms/manifest.json">
 <link rel="apple-touch-icon" href="/assets/wms_app/wms/icon-192.png">
 <script>window.frappe = window.frappe || {};</script>
-<script>try { document.documentElement.dataset.theme = localStorage.getItem('scanner-theme') === 'light' ? 'light' : 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }</script>
+<script>document.documentElement.dataset.theme = 'light'; try { localStorage.removeItem('scanner-theme'); } catch {}</script>
 <!-- csrf_token -->
 <style>
-:root{color-scheme:dark;--bg:#0f0f0f;--card:#1c1c1c;--line:#333;--text:#f5f5f5;--muted:#a5a5a5;--blue:#4f8ef7;--red:#f87171;--green:#4ade80}
+:root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--line:#d8deea;--text:#172033;--muted:#5b6678;--blue:#2563eb;--red:#dc2626;--green:#16a34a}
 :root[data-theme="light"]{color-scheme:light;--bg:#f4f6fa;--card:#fff;--line:#d8deea;--text:#172033;--muted:#5b6678;--blue:#2563eb;--red:#dc2626;--green:#16a34a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif}main{max-width:520px;margin:auto;padding:20px 16px 64px}h1{font-size:21px;margin:0 0 5px}h2{font-size:17px;margin:0 0 14px}p{color:var(--muted);line-height:1.45;margin:0 0 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}.hidden{display:none!important}label{display:block;color:var(--muted);font-size:13px;margin:13px 0 6px}select,input{width:100%;background:#111;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit;min-width:0}input:focus,select:focus{outline:2px solid var(--blue)}button,.button{background:var(--blue);border:0;border-radius:9px;color:white;font:600 14px system-ui;padding:12px 16px;cursor:pointer;text-decoration:none;text-align:center}button:disabled{opacity:.5;cursor:wait}.secondary{background:#303030}.danger{background:#6c2525}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row input{flex:1}.row button{flex:none}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{background:#292929;text-align:left;min-height:70px}.choice.active{outline:2px solid var(--blue);background:#213652}.full{width:100%;display:block}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}.bar button{flex:none}.status{border-radius:9px;padding:12px;line-height:1.4;margin:14px 0;background:#213652}.status.error{background:#572020;color:#ffd7d7}.status.success{background:#173b29;color:#c3ffd8}.item{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.item-info{flex:1;min-width:0}.item-info strong{display:block;overflow-wrap:anywhere}.item-info small{color:var(--muted)}.item input{width:78px;text-align:center;padding:9px}.item button{background:#6c2525;padding:9px}.count{font-size:13px;color:var(--muted)}#scanner-camera{width:100%;background:#000;border-radius:10px;margin:12px 0;overflow:hidden}#scanner-camera video{width:100%}a{color:#a9c8ff}#login{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;padding:30px;z-index:20;text-align:center}#login .button{display:block}
-.camera-modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:12px}.camera-panel{position:relative;width:min(100%,520px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.camera-panel h2{margin:0}.camera-panel p{margin:12px 0}.camera-panel #scanner-camera{margin:12px 0;min-height:240px}.camera-panel #scanner-camera video{border-radius:10px}.scan-toasts{position:absolute;top:58px;left:24px;right:24px;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none}.scan-toast{padding:12px 14px;border-radius:10px;background:#17432e;color:#e7fff0;box-shadow:0 6px 22px #0009;animation:toast-fade 2.6s ease-out forwards}.scan-toast.error{background:#622525;color:#fff0f0}@keyframes toast-fade{0%{opacity:0;transform:translateY(-8px)}10%,65%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-12px)}}body.scanning{overflow:hidden}
+.camera-modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:16px}.camera-panel{position:relative;display:flex;flex-direction:column;width:min(100%,520px);max-height:calc(100dvh - 32px);overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.camera-panel>.bar{flex:none}.camera-panel h2{margin:0}.camera-panel p{margin:0 0 10px;font-size:12px;text-align:center;flex:none}.camera-panel #camera-steps:empty,.camera-panel #camera-expected:empty{display:none}.camera-panel .camera-feed{position:relative;flex:1 1 auto;min-height:min(320px,48dvh);display:flex;align-items:center;justify-content:center;background:#000;border-radius:12px;overflow:hidden;margin:10px 0}.camera-panel #scanner-camera{width:100%;max-height:100%;margin:0;min-height:0;border-radius:12px;overflow:hidden;background:#000}.camera-panel #scanner-camera video{width:100%!important;height:auto!important;max-height:100%!important;object-fit:contain;border-radius:12px;display:block;margin:auto}.camera-panel .camera-actions{flex:none;margin-top:0}.camera-torch-btn{position:absolute;top:10px;right:10px;z-index:6;width:40px;height:40px;min-height:40px;padding:0;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.62);color:#fff;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.camera-torch-btn svg{width:20px;height:20px}.camera-torch-btn[aria-pressed="true"]{background:#f59e0b;border-color:#fde68a;color:#111827;box-shadow:0 0 12px rgba(245,158,11,.55)}.scan-toasts{position:absolute;top:12px;left:12px;right:58px;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none}.scan-toast{padding:12px 14px;border-radius:10px;background:#17432e;color:#e7fff0;box-shadow:0 6px 22px #0009;animation:toast-fade 2.6s ease-out forwards}.scan-toast.error{background:#622525;color:#fff0f0}@keyframes toast-fade{0%{opacity:0;transform:translateY(-8px)}10%,65%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-12px)}}body.scanning{overflow:hidden}@media(max-width:600px){ .camera-modal{padding:0}.camera-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}.camera-panel .camera-feed{min-height:0}}
 .source-actions{display:flex;gap:8px;margin-top:14px}.source-actions button{flex:1}.source-note{font-size:13px;margin:10px 0 0}
 .source-modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:12px}.source-panel{width:min(100%,520px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.source-panel h2{margin:0}.source-panel .source-actions{margin-top:18px}.source-summary{color:var(--muted);font-size:13px;margin:9px 0 0}
 #theme-toggle{white-space:nowrap;padding:9px 11px;font-size:12px}
@@ -183,8 +185,8 @@
 @media(max-width:380px){ #pick .card,#stock .card{padding:16px}#pick .pick-row .bar,#stock .pick-row .bar{flex-wrap:wrap;gap:4px}#stock .item{flex-wrap:wrap}#stock .item-info{flex-basis:100%}#pick .card>.bar,#stock .card>.bar{gap:8px}}
 @media(prefers-reduced-motion:reduce){ #pick input,#pick select,#stock input,#stock select{transition:none}}
 .scan-steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.scan-step{font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}.scan-step.active{border-color:var(--blue);color:var(--blue)}.scan-step.done{color:var(--green);border-color:var(--green)}.scan-expected{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;margin:8px 0}.scan-corrections{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.scan-corrections button{font-size:12px}.camera-actions{display:flex;gap:8px;margin-top:12px}.camera-actions button{min-height:46px}.camera-actions #finish-camera{flex:1}.camera-actions #undo-camera,.camera-actions #torch-camera{flex:none;font-size:13px;padding:10px 14px}.scan-row-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.scan-row-actions button{width:auto!important;min-height:32px!important;font-size:11px!important;padding:6px 9px!important}.scan-row-state{display:block;font-size:12px;color:var(--muted);margin-top:6px}.session-actions{display:flex;gap:8px;margin-top:10px}
-.camera-feed{position:relative}.camera-feed .scan-toasts{top:12px;left:12px;right:12px}
-.history-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.history-controls input{flex:1;min-width:160px}.history-controls select{width:auto;max-width:100%}.history-entry{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.history-entry summary{cursor:pointer;line-height:1.7}.history-entry small{display:block;color:var(--muted);line-height:1.7}.history-detail{padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.7}.history-entry a{display:inline-block;margin:8px 12px 0 0}
+.camera-feed{position:relative}.camera-feed .scan-toasts{top:12px;left:12px;right:58px}
+.history-controls{display:flex;flex-direction:column;gap:8px;margin:12px 0}.history-search-row{display:flex;gap:8px}.history-search-row input{flex:1;min-width:0;min-height:42px;padding:9px 12px;font-size:14px}.history-search-row button{flex:none;min-height:42px;padding:9px 14px;font-size:13px}.history-controls select{width:100%;min-height:40px;padding:8px 12px;font-size:13px}#history-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}.history-entry{border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--card) 78%,var(--bg));overflow:hidden;overflow-wrap:anywhere}.history-entry>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}.history-entry>summary::-webkit-details-marker{display:none}.history-entry-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.history-entry-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.history-op-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue)}.history-op-badge.receipt{background:color-mix(in srgb,var(--green) 14%,var(--card));color:var(--green)}.history-op-badge.issue{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red)}.history-op-badge.repack{background:color-mix(in srgb,#8b5cf6 16%,var(--card));color:#7c3aed}.history-op-badge.pick{background:color-mix(in srgb,#f59e0b 16%,var(--card));color:#d97706}.history-doc-id{font-size:14px;font-weight:650;color:var(--text)}.history-meta-line{font-size:12px;color:var(--muted)}.history-chevron{color:var(--muted);flex:none;margin-top:2px;transition:transform .15s ease}.history-entry[open]>summary .history-chevron{transform:rotate(180deg)}.history-body{padding:0 14px 12px;border-top:1px solid var(--line)}.history-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.history-links a{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue);text-decoration:none}.history-detail{padding:9px 11px;margin-top:8px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:13px;line-height:1.5}.history-detail-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.history-detail-head strong{font-size:13px;min-width:0}.history-detail-qty{font-size:13px;font-weight:700;color:var(--blue);white-space:nowrap}.history-detail-sub{font-size:12px;color:var(--muted);margin-top:2px}#history-more{width:100%;margin-top:12px}
 .app-header{flex-wrap:wrap;gap:12px}.brand-lockup{min-width:0;flex:1}.brand-lockup>div:last-child{min-width:0}.app-header #user{overflow-wrap:anywhere}.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.header-actions #open-history,.header-actions #theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font-size:12px;white-space:nowrap}.header-actions svg{width:16px;height:16px;flex:none}.header-actions .theme-icon{margin:0}.header-actions button:hover,.header-actions #open-history[aria-expanded="true"]{border-color:var(--blue);color:var(--blue)}.header-actions button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}@media(max-width:380px){ .header-actions{flex-basis:100%;justify-content:flex-end}}
 .icon-button,.header-actions #theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:11px;flex:none}.icon-button{font-size:26px;line-height:1;color:var(--text)}.icon-button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.header-actions #theme-toggle svg{width:20px;height:20px}
 .pick-customer-group{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--field-bg);overflow:hidden}.pick-customer-group>summary{display:flex;align-items:center;gap:10px;padding:15px;cursor:pointer;list-style:none}.pick-customer-group>summary::-webkit-details-marker{display:none}.pick-customer-group>summary strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}.pick-customer-group>summary .customer-chevron{transition:transform .15s;color:var(--muted)}.pick-customer-group[open]>summary .customer-chevron{transform:rotate(180deg)}.pick-customer-group>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}.pick-document-card{padding:14px;border-top:1px solid var(--line)}.pick-document-card .bar{align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}.pick-document-card strong{overflow-wrap:anywhere;font-size:13px}.pick-document-card p{font-size:12px;margin:6px 0;overflow-wrap:anywhere}.pick-document-card button{margin-top:10px;width:100%}.picking-badge{font-size:11px;border-radius:7px;padding:4px 7px;background:var(--card);color:var(--muted)}.picking-badge.partial{color:#f59e0b}.picking-badge.picked{color:var(--green)}#pick-load[hidden]{display:none!important}
@@ -271,9 +273,20 @@
 #settings-menu #theme-toggle::after{content:'';position:absolute;left:6px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--text);transition:transform .15s ease}
 #settings-menu #theme-toggle[aria-checked="true"]::before{background:var(--blue)}
 #settings-menu #theme-toggle[aria-checked="true"]::after{transform:translateX(16px);background:white}
-#settings-menu #settings-printer-open,#settings-menu #settings-scanner-open{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left;font-size:13px;margin:0}
-#settings-menu #settings-printer-open>.settings-chevron,#settings-menu #settings-scanner-open>.settings-chevron{width:14px;height:14px;color:var(--muted);flex:none}
-#settings-menu #settings-printer-open:hover,#settings-menu #settings-scanner-open:hover{background:color-mix(in srgb,var(--text) 5%,var(--card))}
+#settings-menu #settings-printer-open,#settings-menu #settings-scanner-open,#settings-menu #settings-install-pwa{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left;font-size:13px;margin:0}
+#settings-menu #settings-printer-open>.settings-chevron,#settings-menu #settings-scanner-open>.settings-chevron,#settings-menu #settings-install-pwa>.settings-chevron{width:14px;height:14px;color:var(--muted);flex:none}
+#settings-menu #settings-printer-open:hover,#settings-menu #settings-scanner-open:hover,#settings-menu #settings-install-pwa:hover{background:color-mix(in srgb,var(--text) 5%,var(--card))}
+.pwa-install-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--blue) 30%,var(--line));box-shadow:0 2px 10px rgb(0 0 0 / 4%)}
+.pwa-install-card.hidden{display:none}
+.pwa-install-info{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.pwa-install-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue)}
+.pwa-install-icon svg{width:19px;height:19px}
+.pwa-install-text{min-width:0}
+.pwa-install-text strong{display:block;font-size:13px;font-weight:650;color:var(--text)}
+.pwa-install-text span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.pwa-install-actions{display:flex;align-items:center;gap:6px;flex:none}
+.pwa-install-actions button{min-height:36px;padding:7px 12px;font-size:12px;border-radius:9px}
+.pwa-install-actions .pwa-dismiss{width:34px;padding:0;font-size:18px;line-height:1}
 .hw-ready-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 12px;border-radius:11px;background:color-mix(in srgb,var(--green) 12%,var(--card));border:1px solid color-mix(in srgb,var(--green) 36%,var(--line));color:var(--green);font-size:13px;font-weight:600}
 .hw-ready-banner.hidden{display:none}
 .hw-ready-dot{display:inline-flex;align-items:center;gap:8px}
@@ -309,15 +322,15 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <main>
 <div class="bar app-header"><div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10M12 7v10"/></svg></div><div><h1>WMS App</h1><div class="count" id="user"></div></div></div><div class="header-actions"><button id="open-history" class="secondary" type="button" aria-label="Riwayat" aria-expanded="false" aria-controls="history-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2"/></svg><span>Riwayat</span></button><button id="open-settings" type="button" aria-label="Pengaturan" aria-expanded="false" aria-controls="settings-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.186 4.723L10.436 2.123L13.564 2.123L13.814 4.723L15.863 5.571L17.878 3.91L20.09 6.122L18.429 8.137L19.277 10.186L21.877 10.436L21.877 13.564L19.277 13.814L18.429 15.863L20.09 17.878L17.878 20.09L15.863 18.429L13.814 19.277L13.564 21.877L10.436 21.877L10.186 19.277L8.137 18.429L6.122 20.09L3.91 17.878L5.571 15.863L4.723 13.814L2.123 13.564L2.123 10.436L4.723 10.186L5.571 8.137L3.91 6.122L6.122 3.91L8.137 5.571Z"/><circle cx="12" cy="12" r="3"/></svg></button>
 <div id="settings-menu" class="hidden">
-<div class="bar settings-theme"><span class="settings-label" id="settings-theme-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Mode terang</span><button id="theme-toggle" class="secondary" type="button" role="switch" aria-labelledby="settings-theme-label" aria-checked="false"></button></div>
-<div class="settings-divider" aria-hidden="true"></div>
 <button id="settings-scanner-open" type="button" aria-haspopup="dialog" aria-controls="scanner-settings-panel"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Pengaturan scanner</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 <div class="settings-divider" aria-hidden="true"></div>
 <button id="settings-printer-open" type="button" aria-haspopup="dialog" aria-controls="settings-panel"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></svg>Pengaturan printer</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<div id="settings-install-divider" class="settings-divider" aria-hidden="true"></div>
+<button id="settings-install-pwa" type="button"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install Aplikasi</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 </div>
 </div></div>
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<section id="history-panel" class="card hidden" style="margin-top:12px"><div class="bar"><h2>Riwayat</h2><button id="close-history" class="secondary icon-button" type="button" aria-label="Tutup riwayat"><span aria-hidden="true">×</span></button></div><div class="history-controls"><input id="history-search" type="search" placeholder="Cari dokumen, QR, item, batch, atau gudang" aria-label="Cari riwayat"><select id="history-activity" aria-label="Aktivitas"><option value="">Semua transaksi</option><option>Stock Entry</option><option>Pick List</option><option>Delivery Note</option><option>Packing Box</option></select><select id="history-scope" class="hidden" aria-label="Pengguna"><option value="mine">Riwayat saya</option><option value="all">Semua pengguna</option></select><button id="history-refresh" class="secondary" type="button">Cari / Muat ulang</button></div><p id="history-status" class="count" role="status" aria-live="polite"></p><div id="history-list"></div><button id="history-more" class="secondary hidden" type="button">Muat lebih banyak</button></section>
+<section id="history-panel" class="card hidden" style="margin-top:12px"><div class="bar"><h2>Riwayat Saya</h2><button id="close-history" class="secondary icon-button" type="button" aria-label="Tutup riwayat"><span aria-hidden="true">×</span></button></div><div class="history-controls"><div class="history-search-row"><input id="history-search" type="search" placeholder="Cari dokumen, item, atau gudang…" aria-label="Cari riwayat"><button id="history-refresh" class="secondary" type="button">Cari</button></div><select id="history-activity" aria-label="Aktivitas"><option value="">Semua transaksi</option><option>Stock Entry</option><option>Pick List</option><option>Delivery Note</option><option>Packing Box</option></select><select id="history-scope" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Pengguna"><option value="mine">Riwayat saya</option></select></div><p id="history-status" class="count" role="status" aria-live="polite" style="margin:0 0 8px"></p><div id="history-list"></div><button id="history-more" class="secondary hidden" type="button">Muat lebih banyak</button></section>
 <div id="session-banner" class="card hidden"><h2>Sesi scan tersimpan</h2><p id="session-info"></p><div class="session-actions"><button id="restore-session" type="button">Lanjutkan sesi</button><button id="discard-session" class="secondary" type="button">Hapus sesi</button></div></div>
 <section id="home" class="home">
 <div class="wms-quick-scan">
@@ -330,6 +343,10 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <button id="choose-repack" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon repack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M12 12 4 7m8 5 8-5m-8 5v9"/></svg></span></div><strong>Repack</strong></button>
 <button id="choose-issue" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon issue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span></div><strong>Keluarkan Barang</strong></button>
 <button id="choose-pick" class="wms-tile wms-tile-wide" type="button"><div class="wms-tile-top"><span class="destination-icon pick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 3h6v3H9zM6 5H4v16h16V5h-2M8 11l2 2 4-4M8 18h8"/></svg></span><span id="badge-picks" class="wms-tile-badge amber hidden"></span></div><strong>Pick List</strong></button>
+</div>
+<div id="pwa-install-card" class="pwa-install-card hidden">
+<div class="pwa-install-info"><span class="pwa-install-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><div class="pwa-install-text"><strong>Install WMS App</strong><span>Buka lebih cepat dari layar utama</span></div></div>
+<div class="pwa-install-actions"><button id="pwa-install-btn" type="button">Install</button><button id="pwa-install-dismiss" class="secondary pwa-dismiss" type="button" aria-label="Tutup">×</button></div>
 </div>
 <div class="hidden" aria-hidden="true">
 <button id="choose-receive" type="button" tabindex="-1"><span id="badge-receipts" class="hidden"></span></button>
@@ -449,14 +466,22 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 </section>
 </main>
 <div id="settings-panel" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="source-panel"><div class="bar"><h2 id="settings-title">Pengaturan printer</h2><button id="close-settings" class="secondary icon-button" type="button" aria-label="Tutup pengaturan printer">×</button></div>
-<label for="packing-qz-mode">Cetak melalui</label><select id="packing-qz-mode"><option value="local">PC ini — QZ Tray lokal (tes di komputer)</option><option value="remote">PC lain melalui LAN — WSS (HP)</option></select>
-<label for="packing-qz-host">IP / hostname PC printer</label><input id="packing-qz-host" placeholder="192.168.1.5" autocomplete="off" spellcheck="false">
-<label id="packing-qz-port-label" for="packing-qz-port">Port QZ</label><input id="packing-qz-port" type="number" min="1" max="65535" value="8181">
+<label for="printer-method">Metode cetak</label><select id="printer-method"><option value="qz">QZ Tray (USB / Bluetooth di PC)</option><option value="bluetooth">Bluetooth HP (RawBT / Browser Print)</option></select>
+<div id="printer-qz-section">
+<div class="hidden" aria-hidden="true">
+<select id="packing-qz-mode" tabindex="-1"><option value="local">PC ini — QZ Tray lokal</option><option value="remote">PC lain melalui LAN</option></select>
+<input id="packing-qz-host" value="localhost" autocomplete="off" spellcheck="false" tabindex="-1">
+<label id="packing-qz-port-label" for="packing-qz-port">Port QZ</label><input id="packing-qz-port" type="number" min="1" max="65535" value="8181" tabindex="-1">
+</div>
 <button id="packing-qz-connect" class="secondary" type="button">Hubungkan &amp; Cari Printer</button>
-<label for="packing-qz-printer">Printer USB pada PC</label><select id="packing-qz-printer"><option value="">Pilih setelah terhubung</option></select>
+<label for="packing-qz-printer">Printer (USB / Bluetooth PC)</label><select id="packing-qz-printer"><option value="">Pilih setelah terhubung</option></select>
 <p id="packing-qz-status" class="count" role="status" aria-live="polite"></p>
-<details class="packing-help"><summary>Bantuan koneksi</summary><p>PC ini memakai localhost: HTTP menggunakan WS, HTTPS menggunakan WSS. Untuk HP pilih PC lain melalui LAN dan gunakan sertifikat WSS yang dipercaya HP. QZ Tray harus aktif. Jangan membuka port QZ ke internet.</p></details>
-<section class="layout-section" aria-labelledby="packing-layout-title"><h3 id="packing-layout-title">Layout label</h3><p class="count">Disimpan di server untuk semua HP/PC. Printer 203 dpi: 8 dots = 1 mm. Font nama dan wrapping tetap seperti sebelumnya. Posisi dihitung dari kiri/atas label.</p><div id="packing-layout-fields" class="layout-grid"></div><div class="layout-actions"><button id="packing-layout-save" type="button" disabled>Simpan layout</button><button id="packing-layout-reset" class="secondary" type="button" disabled>Kembalikan default</button></div><p id="packing-layout-status" class="count" role="status" aria-live="polite"></p></section>
+</div>
+<div id="printer-bt-section" class="hidden">
+<p class="count" style="margin:12px 0 0">Untuk cetak langsung dari HP ke printer thermal Bluetooth saat bongkar Mother Label: pastikan printer sudah ter-pair di Bluetooth HP dan aktifkan layanan cetak Bluetooth (mis. RawBT / Print Service).</p>
+</div>
+<details class="packing-help"><summary>Bantuan printer</summary><p>QZ Tray di PC mendukung printer USB maupun Bluetooth yang sudah ter-pair. Untuk cetak langsung dari HP ke printer thermal Bluetooth tanpa PC, pilih mode Bluetooth HP (RawBT / Browser Print).</p></details>
+<section class="layout-section hidden" aria-hidden="true" aria-labelledby="packing-layout-title"><h3 id="packing-layout-title">Layout label</h3><p class="count">Disimpan di server untuk semua HP/PC. Printer 203 dpi: 8 dots = 1 mm.</p><div id="packing-layout-fields" class="layout-grid"></div><div class="layout-actions"><button id="packing-layout-save" type="button" disabled>Simpan layout</button><button id="packing-layout-reset" class="secondary" type="button" disabled>Kembalikan default</button></div><p id="packing-layout-status" class="count" role="status" aria-live="polite"></p></section>
 </div></div>
 <div id="source-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="source-title">
  <div class="source-panel"><div class="bar"><h2 id="source-title">Get Items From</h2><button id="close-source" class="secondary icon-button" type="button" aria-label="Tutup Get Items From" title="Tutup Get Items From"><span aria-hidden="true">×</span></button></div>
@@ -475,9 +500,9 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
  <div class="camera-panel">
   <div class="bar"><h2 id="camera-title">Scan</h2><span id="camera-count" class="count">0 baris</span></div>
   <div id="camera-steps" class="scan-steps" aria-live="polite"></div><div id="camera-expected" class="scan-expected"></div>
-   <div class="camera-feed"><div id="scan-toasts" class="scan-toasts" role="status" aria-live="polite"></div><div id="scanner-camera"></div></div>
+   <div class="camera-feed"><div id="scan-toasts" class="scan-toasts" role="status" aria-live="polite"></div><button id="torch-camera" class="camera-torch-btn hidden" type="button" aria-pressed="false" aria-label="Senter mati" title="Senter mati"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12M12 12v2"/></svg></button><div id="scanner-camera"></div></div>
   <p id="camera-help">Arahkan kamera ke barcode atau QR. Setiap label QR dihitung satu kali per transaksi.</p>
-  <div class="camera-actions"><button id="undo-camera" class="secondary hidden" type="button" aria-label="Batalkan scan terakhir" title="Batalkan scan terakhir">↺ Undo</button><button id="torch-camera" class="secondary hidden" type="button" aria-pressed="false">Senter mati</button><button id="finish-camera" type="button">Selesai</button></div>
+  <div class="camera-actions"><button id="undo-camera" class="secondary hidden" type="button" aria-label="Batalkan scan terakhir" title="Batalkan scan terakhir">↺ Undo</button><button id="finish-camera" type="button">Selesai</button></div>
   <button id="reset-camera-rack" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
  </div>
 </div>
@@ -700,10 +725,18 @@ async function packingScan(value) {
  if(packingPending.length && packingPending[0].item_code!==child.item_code)throw Error('Satu box hanya boleh satu Item; Batch boleh berbeda.');
  packingPending.push(child);packingRequestKey=null;savePackingPending();renderPacking();$('packing-input').focus();return `Produk ditambahkan · ${packingPending.length} total`;
 }
+function applyPrinterMethodUI(method) {
+ const bt=method==='bluetooth';
+ if($('printer-method')) $('printer-method').value=bt?'bluetooth':'qz';
+ $('printer-qz-section')?.classList?.toggle('hidden',bt);
+ $('printer-bt-section')?.classList?.toggle('hidden',!bt);
+}
 function initPackingQzSettings() {
  if(packingQzSettingsLoaded)return;packingQzSettingsLoaded=true;
  let saved=null;try{saved=JSON.parse(localStorage.getItem('scanner-packing-qz')||'null');if(saved&&!saved.mode)saved.mode='remote';if(saved)localStorage.setItem('scanner-packing-qz-'+saved.mode,JSON.stringify(saved));}catch{}
  applyPackingQzSettings(saved||{mode:'local'});
+ let method='qz';try{method=localStorage.getItem('wms-printer-method-v1')==='bluetooth'?'bluetooth':'qz';}catch{}
+ applyPrinterMethodUI(method);
 }
 function applyPackingQzSettings(config) {
  const local=config.mode==='local',secure=local?location.protocol!=='http:':true;
@@ -714,7 +747,7 @@ function applyPackingQzSettings(config) {
  const select=$('packing-qz-printer');select.replaceChildren();
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Pilih setelah terhubung';select.append(placeholder);select.value='';
  if(config.printer){const option=document.createElement('option');option.value=option.textContent=config.printer;select.append(option);select.value=config.printer;}
- $('packing-qz-status').textContent=local?'QZ Tray harus berjalan di komputer yang membuka browser ini. Klik Hubungkan & Cari Printer.':'Hubungkan ke QZ Tray pada IP PC printer melalui WSS.';
+ $('packing-qz-status').textContent='QZ Tray harus aktif di PC ini (mendukung printer USB maupun Bluetooth). Klik Hubungkan & Cari Printer.';
 }
 function getPackingQzSettings() {
  return RemotePackingQz.settings({mode:$('packing-qz-mode').value,host:$('packing-qz-host').value,port:$('packing-qz-port').value,printer:$('packing-qz-printer').value});
@@ -751,25 +784,67 @@ async function printPackingBox() {
  finally{lockPackingQzSettings(false);}
 }
 function historyLink(type,name) {
- const routes={'Stock Entry':'stock-entry','Pick List':'pick-list','Delivery Note':'delivery-note','Delivery Trip':'delivery-trip'};
+ const routes={'Stock Entry':'stock-entry','Pick List':'pick-list','Delivery Note':'delivery-note','Delivery Trip':'delivery-trip','Material Request':'material-request','Work Order':'work-order'};
  if(!routes[type] || !name) return null;
- const link=document.createElement('a');link.href='/app/'+routes[type]+'/'+encodeURIComponent(name);link.textContent=type+' · '+name;return link;
+ const link=document.createElement('a');link.href='/app/'+routes[type]+'/'+encodeURIComponent(name);link.target='_blank';link.rel='noopener';link.textContent=name+' ↗';return link;
+}
+function formatHistoryTime(ts) {
+ const raw=String(ts || '').trim();
+ const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+ if(!m) return raw;
+ const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+ return `${Number(m[3])} ${months[Number(m[2])-1] || m[2]}, ${m[4]}:${m[5]}`;
+}
+function historyOpMeta(op) {
+ const v=String(op || '');
+ if(v==='Material Transfer') return {label:'Pindah Gudang',cls:'transfer'};
+ if(v==='Material Receipt') return {label:'Terima Barang',cls:'receipt'};
+ if(v==='Material Issue') return {label:'Keluar Barang',cls:'issue'};
+ if(v==='Repack') return {label:'Repack',cls:'repack'};
+ if(v==='Pick List') return {label:'Pick List',cls:'pick'};
+ return {label:v || 'Transaksi',cls:'transfer'};
 }
 function renderHistoryEntry(entry) {
  const card=document.createElement('details');card.className='history-entry';
- const title=document.createElement('summary');title.textContent=entry.operation+' · '+entry.reference_name;
- const meta=document.createElement('small');meta.textContent=entry.recorded_at+' · '+entry.scanned_by+' · '+entry.company;
- card.append(title,meta);
- const link=historyLink(entry.reference_doctype,entry.reference_name);if(link) card.append(link);
- const source=historyLink(entry.source_doctype,entry.source_name);if(source) card.append(source);
- for(const row of entry.details || []) {
+ const summary=document.createElement('summary');
+ const main=document.createElement('div');main.className='history-entry-main';
+ const top=document.createElement('div');top.className='history-entry-top';
+ const op=historyOpMeta(entry.operation);
+ const badge=document.createElement('span');badge.className='history-op-badge '+op.cls;badge.textContent=op.label;
+ const docId=document.createElement('span');docId.className='history-doc-id';docId.textContent=entry.reference_name || '';
+ top.append(badge,docId);
+ const details=entry.details || [];
+ const meta=document.createElement('div');meta.className='history-meta-line';
+ meta.textContent=[formatHistoryTime(entry.recorded_at),details.length?details.length+' item':''].filter(Boolean).join(' · ');
+ main.append(top,meta);
+ const chevron=document.createElement('span');chevron.className='history-chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='▾';
+ summary.append(main,chevron);
+ card.append(summary);
+
+ const body=document.createElement('div');body.className='history-body';
+ const links=document.createElement('div');links.className='history-links';
+ const link=historyLink(entry.reference_doctype,entry.reference_name);if(link) links.append(link);
+ const source=historyLink(entry.source_doctype,entry.source_name);if(source) links.append(source);
+ if(links.children.length) body.append(links);
+ for(const row of details) {
   const detail=document.createElement('div');detail.className='history-detail';
-  const item=document.createElement('strong');item.textContent=row.item_code || 'Delivery Note';detail.append(item);
-  for(const text of [row.qty!=null?'Jumlah: '+row.qty+' '+(row.uom || ''):'',row.batch_no?'Batch: '+row.batch_no:'',row.serial_no?'Serial: '+row.serial_no:'',row.source_warehouse?'Gudang asal: '+row.source_warehouse:'',row.target_warehouse?'Gudang tujuan: '+row.target_warehouse:'',row.qr_values?.length?'QR: '+row.qr_values.join(', '):row.barcode?'Barcode: '+row.barcode:'',row.trip?'Delivery Trip: '+row.trip:'',row.trip?(row.already_visited?'Stop sebelumnya sudah visited':'Stop ditandai visited'):'']) {
-   if(!text) continue;const line=document.createElement('div');line.textContent=text;detail.append(line);
+  const head=document.createElement('div');head.className='history-detail-head';
+  const item=document.createElement('strong');item.textContent=row.item_name || row.item_code || 'Delivery Note';
+  head.append(item);
+  if(row.qty!=null) {
+   const qty=document.createElement('span');qty.className='history-detail-qty';
+   qty.textContent=Number(Number(row.qty).toFixed(3))+' '+(row.uom || '');
+   head.append(qty);
   }
-  card.append(detail);
+  detail.append(head);
+  const route=[row.source_warehouse,row.target_warehouse].filter(Boolean).join(' → ');
+  const extras=[row.item_name && row.item_code?row.item_code:'',route,row.batch_no?'Batch: '+row.batch_no:'',row.serial_no?'Serial: '+row.serial_no:'',row.qr_values?.length?'QR: '+row.qr_values.join(', '):row.barcode?'Barcode: '+row.barcode:'',row.trip?'Trip: '+row.trip:''].filter(Boolean);
+  for(const text of extras) {
+   const sub=document.createElement('div');sub.className='history-detail-sub';sub.textContent=text;detail.append(sub);
+  }
+  body.append(detail);
  }
+ card.append(body);
  return card;
 }
 function setHistoryPanel(open) {
@@ -784,7 +859,6 @@ function openPrinterSettings() {
  initPackingQzSettings();setSettingsPanel(false);
  const main=document.querySelector('main');printerSettingsMainWasInert=!!main.inert;main.inert=true;
  printerSettingsOpen=true;$('settings-panel').classList.remove('hidden');$('close-settings').focus();
- loadPackingLayout();
 }
 const packingLayoutFields=[['width_mm','Lebar label (mm)',20,150],['height_mm','Tinggi label (mm)',20,150],['offset_x','Offset horizontal (dots)',-100,100],['offset_y','Offset vertikal (dots)',-100,100],['qr_x','Posisi QR X (dots)',0,1200],['qr_y','Posisi QR Y (dots)',0,1200],['qr_scale','Ukuran QR (1–10)',1,10],['text_x','Kolom teks X (dots)',0,1200],['text_y','Kolom teks Y (dots)',0,1200],['text_width','Lebar kolom teks (dots)',1,1200],['field_gap','Jarak detail (dots)',1,1200],['id_x','Box ID X (dots)',0,1200],['id_y','Box ID Y (dots)',0,1200],['id_width','Lebar Box ID (dots)',1,1200]];
 let packingLayoutRequest=0,packingLayoutWritable=false,packingLayoutSaving=false;
@@ -1044,12 +1118,12 @@ async function loadHistory(more=false) {
    $('history-status').textContent=$('history-list').children.length+' box'+(!boxes.length&&!more?' · belum ada riwayat yang cocok':'');
    return;
   }
-  const data=await call('get_history',{start:historyStart,search:$('history-search').value,activity:$('history-activity').value,scope:$('history-scope').value || 'mine'},false,'wms_app.wms_app.scan_history.');
+  const data=await call('get_history',{start:historyStart,search:$('history-search').value,activity:$('history-activity').value,scope:'mine'},false,'wms_app.wms_app.scan_history.');
   if(request!==historyRequest) return;
   data.rows.forEach(entry=>$('history-list').append(renderHistoryEntry(entry)));
-  historyStart=data.next_start;$('history-scope').classList.toggle('hidden',!data.can_view_all);
+  historyStart=data.next_start;$('history-scope').classList.add('hidden');
   $('history-more').classList.toggle('hidden',!data.has_more);
-  $('history-status').textContent=$('history-list').children.length+' transaksi'+(!data.rows.length && !more?' · belum ada riwayat yang cocok':'');
+  $('history-status').textContent=$('history-list').children.length?$('history-list').children.length+' transaksi':'Belum ada riwayat transaksi.';
  } catch(e) {if(request===historyRequest) {$('history-status').textContent=e.message;$('history-more').classList.add('hidden');}}
  finally {if(request===historyRequest) $('history-more').disabled=false;}
 }
@@ -1141,17 +1215,8 @@ const SOURCE_PURPOSES = {
  to: new Set(['Material Receipt','Material Transfer','Send to Subcontractor','Material Transfer for Manufacture','Receive from Customer','Subcontracting Return']),
  manual: new Set(['Material Receipt','Material Issue','Material Transfer','Repack'])
 };
-function applyTheme(theme) {
- const light=theme==='light';
- document.documentElement.dataset.theme=light?'light':'dark';
- const themeIcon=light?'<path d="M12 3v2M12 19v2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42M3 12h2m14 0h2M5.64 18.36l1.42-1.42m9.88-9.88 1.42-1.42"/><circle cx="12" cy="12" r="4"/>':'<path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/>';
- $('settings-theme-label').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+themeIcon+'</svg>'+(light?'Mode terang':'Mode gelap');
- $('theme-toggle').setAttribute('aria-label',light?'Aktifkan mode gelap':'Aktifkan mode terang');
- $('theme-toggle').setAttribute('title',light?'Aktifkan mode gelap':'Aktifkan mode terang');
- $('theme-toggle').setAttribute('aria-checked',String(light));
- document.querySelector('meta[name="theme-color"]').content=light?'#f4f6fa':'#171717';
-}
-applyTheme(document.documentElement.dataset.theme);
+document.documentElement.dataset.theme='light';
+document.querySelector('meta[name="theme-color"]').content='#f4f6fa';
 function message(text, kind = '') { const el = $('status'); el.textContent = text; el.className = 'status ' + kind; }
 function csrf() { return window.frappe.csrf_token || document.cookie.split('; ').find(v => v.startsWith('csrf_token='))?.split('=')[1] || ''; }
 async function call(method, args = {}, post = false, namespace = api) {
@@ -1673,8 +1738,10 @@ function cameraScanConfig(useHd=true) {
 function syncTorchButton() {
  const btn=$('torch-camera'); if(!btn) return;
  btn.classList.toggle('hidden',!cameraTorch);
- btn.textContent=cameraTorchOn?'Senter nyala':'Senter mati';
+ const label=cameraTorchOn?'Senter nyala':'Senter mati';
  btn.setAttribute('aria-pressed',String(cameraTorchOn));
+ btn.setAttribute('aria-label',label);
+ btn.title=label;
 }
 async function toggleTorch() {
  if(!cameraTorch || !cameraActive) return;
@@ -2326,7 +2393,6 @@ $('inquiry-input').addEventListener('keydown',event=>{if(event.key==='Enter'){ev
 $('stock-manual-add').addEventListener('click',()=>submitStockManual());
 $('stock-manual-input').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submitStockManual();}});
 window.addEventListener('hashchange',()=>applyRoute(routeFromHash()));
-$('theme-toggle').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='light'?'dark':'light'; applyTheme(theme); try { localStorage.setItem('scanner-theme',theme); } catch {} });
 $('back').addEventListener('click',()=>navigate('home'));
 $('pick-back').addEventListener('click',()=>navigate('home'));
 $('delivery-back').addEventListener('click',()=>navigate('home'));
@@ -2366,13 +2432,14 @@ $('packing-qz-connect').addEventListener('click',async()=>{
  try{
   const config=getPackingQzSettings();$('packing-qz-status').textContent=`Menghubungi ${config.usingSecure?'WSS':'WS lokal'} ${config.host}:${config.port}…`;
   const printers=await getPackingQzClient().printers(config), select=$('packing-qz-printer');select.replaceChildren();
-  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Pilih printer BP-TR110';select.append(placeholder);
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Pilih printer';select.append(placeholder);
   for(const name of printers){const option=document.createElement('option');option.value=option.textContent=name;select.append(option);}
   if(printers.includes(config.printer))select.value=config.printer;
-  savePackingQzSettings({...config,printer:select.value});$('packing-qz-status').textContent=`Terhubung ke ${config.host}. Pilih printer USB pada komputer tersebut.`;
- }catch(e){$('packing-qz-status').textContent='Tidak terhubung: '+e.message+($('packing-qz-mode').value==='local'?' Jalankan QZ Tray pada komputer ini dan periksa port lokal.':' Periksa QZ Tray, firewall LAN, dan sertifikat WSS di HP.');}
+  savePackingQzSettings({...config,printer:select.value});$('packing-qz-status').textContent=`Terhubung ke QZ Tray. Pilih printer USB / Bluetooth yang tersedia.`;
+ }catch(e){$('packing-qz-status').textContent='Tidak terhubung ke QZ Tray: '+e.message+'. Pastikan QZ Tray aktif di PC ini.';}
  finally{packingBusy=false;lockPackingQzSettings(false);renderPacking();}
 });
+$('printer-method').addEventListener('change',()=>{const m=$('printer-method').value==='bluetooth'?'bluetooth':'qz';try{localStorage.setItem('wms-printer-method-v1',m);}catch{}applyPrinterMethodUI(m);});
 $('packing-qz-mode').addEventListener('change',()=>{if(packingBusy)return;const mode=$('packing-qz-mode').value;let saved=null;try{saved=JSON.parse(localStorage.getItem('scanner-packing-qz-'+mode)||'null');}catch{}applyPackingQzSettings(saved||{mode});});
 for(const id of ['packing-qz-host','packing-qz-port'])$(id).addEventListener('input',()=>{if(packingBusy)return;$('packing-qz-printer').replaceChildren();$('packing-qz-printer').value='';$('packing-qz-status').textContent='Alamat berubah. Hubungkan kembali dan pilih printer.';});
 $('packing-qz-printer').addEventListener('change',()=>{try{savePackingQzSettings(getPackingQzSettings());}catch(e){$('packing-qz-status').textContent=e.message;}});
@@ -2467,6 +2534,61 @@ $('confirm-review').addEventListener('click',async()=>{
  if(kind==='stock') await save(); else if(kind==='pick') await submitPick();
  $('review-modal').classList.add('hidden');
 });
+let deferredInstallPrompt=null;
+function isPwaStandalone() {
+ return Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone===true);
+}
+function isIosDevice() {
+ return /iphone|ipad|ipod/i.test(String(navigator.userAgent || '')) && !window.MSStream;
+}
+function syncPwaInstallUI() {
+ const installed=isPwaStandalone();
+ let dismissed=false;
+ try { dismissed=localStorage.getItem('wms-pwa-dismissed')==='1'; } catch {}
+ $('settings-install-pwa')?.classList?.toggle('hidden',installed);
+ $('settings-install-divider')?.classList?.toggle('hidden',installed);
+ const showHomeBanner=!installed && !dismissed && (Boolean(deferredInstallPrompt) || isIosDevice());
+ $('pwa-install-card')?.classList?.toggle('hidden',!showHomeBanner);
+}
+async function triggerPwaInstall() {
+ setSettingsPanel(false);
+ if(isPwaStandalone()) { syncPwaInstallUI(); return; }
+ if(deferredInstallPrompt) {
+  const promptEvent=deferredInstallPrompt;
+  deferredInstallPrompt=null;
+  try {
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   if(choice?.outcome==='accepted') {
+    message('WMS App sedang diinstall…','success');
+   }
+  } catch {}
+  syncPwaInstallUI();
+  return;
+ }
+ if(isIosDevice()) {
+  message('Di Safari iPhone/iPad: tekan tombol Bagikan (Share) lalu pilih "Tambah ke Layar Utama".');
+  return;
+ }
+ message('Buka menu browser (⋮) lalu pilih "Install app" atau "Tambahkan ke layar utama" (pastikan dibuka lewat HTTPS).');
+}
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ syncPwaInstallUI();
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ syncPwaInstallUI();
+ message('WMS App berhasil diinstall.','success');
+});
+$('pwa-install-btn').addEventListener('click',triggerPwaInstall);
+$('settings-install-pwa').addEventListener('click',triggerPwaInstall);
+$('pwa-install-dismiss').addEventListener('click',()=>{
+ try { localStorage.setItem('wms-pwa-dismissed','1'); } catch {}
+ $('pwa-install-card')?.classList?.add('hidden');
+});
+syncPwaInstallUI();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/wms/sw.min.js').catch(()=>{});
 init();
 })();

@@ -81,31 +81,23 @@ test('new packing action is in the header and back retains a border',()=>{
   assert.ok(heading.indexOf('id="packing-create"')<heading.indexOf('id="packing-back"'));
   assert.match(html,/#packing #packing-back\{[^}]*border:1px solid var\(--line\)/);
 });
-test('gear dropdown contains theme switch and opens a separate printer modal',()=>{
+test('gear dropdown opens scanner and printer modals without dark mode toggle',()=>{
   const packing=html.slice(html.indexOf('<section id="packing"'),html.indexOf('<section id="pick"'));
   const settings=html.slice(html.indexOf('<div id="settings-panel"'),html.indexOf('<div id="source-modal"'));
   const menu=html.slice(html.indexOf('<div id="settings-menu"'),html.indexOf('<div id="status"'));
   assert.ok(!packing.includes('packing-qz-mode'));assert.ok(!html.includes('id="packing-list"'));
   for(const id of ['packing-qz-mode','packing-qz-connect','packing-qz-printer'])assert.ok(settings.includes(`id="${id}"`));
-  for(const id of ['theme-toggle','settings-printer-open'])assert.ok(menu.includes(`id="${id}"`));
-  assert.ok(!settings.includes('theme-toggle'));assert.match(settings,/role="dialog"/);
+  for(const id of ['settings-scanner-open','settings-printer-open'])assert.ok(menu.includes(`id="${id}"`));
+  assert.ok(!menu.includes('theme-toggle'));assert.ok(!settings.includes('theme-toggle'));assert.match(settings,/role="dialog"/);
   const header=html.slice(html.indexOf('<div class="bar app-header"'),html.indexOf('<div id="status"'));
   assert.ok(header.indexOf('id="open-settings"')>header.indexOf('id="open-history"'));
   assert.ok(html.includes('<option>Packing Box</option>'));
 });
-test('minimal theme switch stays synchronized with the theme and remains labeled',()=>{
- const app=harness(),toggle=app.listeners.get('theme-toggle:click');
-  assert.equal(app.elements.get('theme-toggle').attributes['aria-checked'],'false');
-  assert.match(app.elements.get('settings-theme-label').innerHTML,/Mode gelap/);
-  assert.match(app.elements.get('settings-theme-label').innerHTML,/M20.2 15.1/);
-  toggle();assert.equal(app.elements.get('theme-toggle').attributes['aria-checked'],'true');
-  assert.match(app.elements.get('settings-theme-label').innerHTML,/Mode terang/);
-  assert.match(app.elements.get('settings-theme-label').innerHTML,/<circle/);
-  toggle();assert.equal(app.elements.get('theme-toggle').attributes['aria-checked'],'false');
-  assert.match(app.elements.get('settings-theme-label').innerHTML,/Mode gelap/);
-  assert.match(app.elements.get('settings-theme-label').innerHTML,/M20.2 15.1/);
- assert.match(html,/id="theme-toggle"[^>]*role="switch"[^>]*aria-labelledby="settings-theme-label"/);
- assert.ok(html.includes('#settings-menu #theme-toggle[aria-checked="true"]::after'));
+test('app enforces light theme permanently with dark mode removed',()=>{
+ const app=harness();
+ assert.equal(app.listeners.has('theme-toggle:click'),false);
+ assert.ok(html.includes("document.documentElement.dataset.theme = 'light'"));
+ assert.ok(!html.includes('id="theme-toggle"'));
 });
 test('navbar history can open and close with accessible toggle state',async()=>{
   const app=harness(),click=app.listeners.get('open-history:click');

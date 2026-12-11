@@ -46,10 +46,7 @@ def get_history(start=0, search="", activity="", scope="mine"):
 		frappe.throw(_("Please log in to view scanner history."), frappe.PermissionError)
 	start = max(0, min(cint(start), 1000000))
 	search = str(search or "").strip()[:100]
-	can_view_all = "System Manager" in frappe.get_roles()
-	filters = {}
-	if scope != "all" or not can_view_all:
-		filters["scanned_by"] = frappe.session.user
+	filters = {"scanned_by": frappe.session.user}
 	if activity:
 		if activity not in ("Stock Entry", "Pick List", "Delivery Note"):
 			frappe.throw(_("Invalid scanner activity."))
@@ -63,10 +60,28 @@ def get_history(start=0, search="", activity="", scope="mine"):
 			"reference_name", "source_doctype", "source_name", "details"],
 		order_by="recorded_at desc, creation desc, name desc", start=start, page_length=21)
 	result = []
+	item_codes = set()
 	for row in rows[:20]:
 		# Even a user's own history must respect current access to the document.
 		if not frappe.has_permission(row.reference_doctype, "read", doc=row.reference_name):
 			continue
 		row.details = json.loads(row.details)
+		for detail in row.details or []:
+			if detail.get("item_code") and not detail.get("item_name"):
+				item_codes.add(detail["item_code"])
 		result.append(row)
-	return {"rows": result, "has_more": len(rows) > 20, "next_start": start + 20, "can_view_all": can_view_all}
+	if item_codes:
+		try:
+			item_names = {
+				d.name: d.item_name
+				for d in frappe.get_all("Item", filters={"name": ["in", list(item_codes)]}, fields=["name", "item_name"])
+				if getattr(d, "name", None)
+			}
+			for row in result:
+				for detail in row.details or []:
+					code = detail.get("item_code")
+					if code and not detail.get("item_name") and item_names.get(code):
+						detail["item_name"] = item_names[code]
+		except Exception:
+			pass
+	return {"rows": result, "has_more": len(rows) > 20, "next_start": start + 20, "can_view_all": False}
