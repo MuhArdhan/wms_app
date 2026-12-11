@@ -48,7 +48,7 @@ TARGET_WAREHOUSE_PURPOSES = {
 	"Material Receipt", "Material Transfer", "Send to Subcontractor",
 	"Material Transfer for Manufacture", "Receive from Customer", "Subcontracting Return",
 }
-MANUAL_PURPOSES = {"Material Receipt", "Material Issue", "Material Transfer"}
+MANUAL_PURPOSES = {"Material Receipt", "Material Issue", "Material Transfer", "Repack"}
 
 
 def _require_stock_entry_access():
@@ -450,8 +450,9 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 	if purpose not in MANUAL_PURPOSES:
 		frappe.throw(_("Use Get Items From to prepare this Stock Entry purpose."))
 
-	need_source = purpose in SOURCE_WAREHOUSE_PURPOSES
-	need_target = purpose in TARGET_WAREHOUSE_PURPOSES
+	is_repack = purpose == "Repack"
+	need_source = is_repack or purpose in SOURCE_WAREHOUSE_PURPOSES
+	need_target = is_repack or purpose in TARGET_WAREHOUSE_PURPOSES
 	if need_source and from_warehouse:
 		_check_warehouse(from_warehouse, company)
 	if need_target and to_warehouse:
@@ -465,11 +466,13 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 	doc.set_stock_entry_type()
 	if not doc.stock_entry_type:
 		frappe.throw(_("No standard Stock Entry Type exists for {0}.").format(purpose))
-	doc.from_warehouse = from_warehouse if need_source else None
-	doc.to_warehouse = to_warehouse if need_target else None
+	doc.from_warehouse = from_warehouse if (need_source and not is_repack) else None
+	doc.to_warehouse = to_warehouse if (need_target and not is_repack) else None
 	seen_serials = set()
 	seen_labels = set()
 	source_totals = {}
+	repack_source_count = 0
+	repack_target_items = set()
 	for row in items:
 		if not isinstance(row, dict):
 			frappe.throw(_("Invalid item row."))
@@ -483,16 +486,42 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 		if not math.isfinite(qty) or qty <= 0 or qty > 1000000000:
 			frappe.throw(_("Enter a positive quantity for item {0}.").format(frappe.bold(item.name)))
 
-		source = verified_rack(row.get("source_rack_code"), company, doc.from_warehouse) if need_source else None
-		target = verified_rack(row.get("target_rack_code"), company, doc.to_warehouse) if need_target else None
-		if (need_source and row.get("s_warehouse") != source) or (need_target and row.get("t_warehouse") != target):
-			frappe.throw(_("Scanned rack does not match the scanned item warehouses."))
-		if need_source:
-			_check_warehouse(source, company)
-		if need_target:
-			_check_warehouse(target, company)
-		if source and target and source == target:
-			frappe.throw(_("Source and target warehouses must be different."))
+		if is_repack:
+			role = str(row.get("repack_role") or "").strip().lower()
+			if not role:
+				has_s = bool(row.get("s_warehouse") or row.get("source_rack_code"))
+				has_t = bool(row.get("t_warehouse") or row.get("target_rack_code"))
+				if has_s and not has_t:
+					role = "source"
+				elif has_t and not has_s:
+					role = "target"
+			if role not in ("source", "target"):
+				frappe.throw(_("Each Repack row must specify either a source item or a target item."))
+			row_need_source = role == "source"
+			row_need_target = role == "target"
+			source = verified_rack(row.get("source_rack_code") or row.get("s_warehouse"), company) if row_need_source else None
+			target = verified_rack(row.get("target_rack_code") or row.get("t_warehouse"), company) if row_need_target else None
+			if (row_need_source and row.get("s_warehouse") != source) or (row_need_target and row.get("t_warehouse") != target):
+				frappe.throw(_("Scanned rack does not match the scanned item warehouses."))
+			if row_need_source:
+				_check_warehouse(source, company)
+				repack_source_count += 1
+			if row_need_target:
+				_check_warehouse(target, company)
+				repack_target_items.add(item.name)
+		else:
+			row_need_source = need_source
+			row_need_target = need_target
+			source = verified_rack(row.get("source_rack_code"), company, doc.from_warehouse) if row_need_source else None
+			target = verified_rack(row.get("target_rack_code"), company, doc.to_warehouse) if row_need_target else None
+			if (row_need_source and row.get("s_warehouse") != source) or (row_need_target and row.get("t_warehouse") != target):
+				frappe.throw(_("Scanned rack does not match the scanned item warehouses."))
+			if row_need_source:
+				_check_warehouse(source, company)
+			if row_need_target:
+				_check_warehouse(target, company)
+			if source and target and source == target:
+				frappe.throw(_("Source and target warehouses must be different."))
 
 		barcode = str(row.get("barcode") or "").strip()
 		if barcode:
@@ -506,7 +535,7 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 		if batch_no and (not item.has_batch_no or frappe.db.get_value("Batch", batch_no, "item") != item.name):
 			frappe.throw(_("Batch {0} does not belong to item {1}.").format(batch_no, item.name))
 		_validate_label_scans(row, item, batch_no, seen_labels)
-		if need_source:
+		if row_need_source:
 			key = (item.name, source, batch_no)
 			source_totals[key] = source_totals.get(key, 0) + qty * factor
 			assert_source_stock(item.name, source, company, source_totals[key], batch_no)
@@ -518,14 +547,22 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 				frappe.throw(_("Serial No {0} is duplicate or does not belong to item {1}.").format(serial, item.name))
 			seen_serials.add(serial)
 
-		doc.append("items", {
+		entry_row = {
 			"item_code": item.name, "qty": qty, "uom": uom,
 			"stock_uom": item.stock_uom, "conversion_factor": factor,
 			"s_warehouse": source, "t_warehouse": target,
 			"barcode": barcode or None, "batch_no": batch_no or None,
 			"serial_no": "\n".join(serials) or None,
 			"use_serial_batch_fields": 1 if item.has_serial_no or item.has_batch_no else 0,
-		})
+		}
+		if is_repack:
+			entry_row["is_finished_item"] = 1 if row_need_target else 0
+		doc.append("items", entry_row)
+	if is_repack:
+		if repack_source_count < 1 or not repack_target_items:
+			frappe.throw(_("Repack requires at least one source item and one target item."))
+		if len(repack_target_items) > 1:
+			frappe.throw(_("Manual Repack supports one target item type per entry. Use ERPNext Desk for multiple finished goods."))
 	doc.insert()
 	doc.submit()
 	record_stock_history(doc, items)
