@@ -60,8 +60,23 @@ window.test = {
 test('app script is valid JavaScript and binds routing to navigation controls', () => {
   assert.doesNotThrow(() => new vm.Script(appScript));
   const app = harness();
-  for (const route of ['stock', 'pick', 'delivery']) assert.equal(typeof app.listeners.get('choose-' + route + ':click'), 'function');
+  for (const route of ['stock', 'receive', 'issue', 'inquiry', 'pick', 'delivery', 'packing']) {
+    assert.equal(typeof app.listeners.get('choose-' + route + ':click'), 'function');
+  }
   assert.equal(typeof app.windowListeners.hashchange, 'function');
+});
+
+test('inquiry route toggles visibility cleanly and returns to home', () => {
+  const app = harness('#inquiry');
+  app.api.ready();
+  app.api.route('inquiry', true);
+  assert.equal(app.api.current(), 'inquiry');
+  assert.equal(app.hash, '#inquiry');
+  assert.equal(app.elements.get('inquiry').classList.contains('hidden'), false);
+  assert.equal(app.elements.get('home').classList.contains('hidden'), true);
+  app.listeners.get('inquiry-back:click')();
+  assert.equal(app.api.current(), 'home');
+  assert.equal(app.elements.get('home').classList.contains('hidden'), false);
 });
 
 test('hash changes switch top-level visibility and browser refresh preserves active hash', () => {

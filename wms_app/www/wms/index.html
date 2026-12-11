@@ -28,9 +28,90 @@
 :root[data-theme="light"] .status.success{background:#dcfce7;color:#166534}
 :root[data-theme="light"] a{color:#1d4ed8}
 :root[data-theme="light"] .item button{background:#b91c1c;color:white}
-.app-header{margin:4px 0 28px}.brand-lockup{display:flex;align-items:center;gap:11px}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--blue) 30%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--blue) 13%,var(--card));color:var(--blue)}.brand-mark svg{width:21px;height:21px}.app-header h1{font-size:17px;letter-spacing:-.02em}.app-header .count{margin-top:3px}.theme-icon{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
-.home{margin:0;padding:12px 0 40px;border:0;background:transparent}.home-intro{margin:0 2px 24px}.home-eyebrow{display:inline-flex;align-items:center;gap:7px;margin:0 0 13px;color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.home-eyebrow svg{width:15px;height:15px}.home-intro h2{font-size:29px;line-height:1.15;letter-spacing:-.045em;margin:0 0 9px}.home-intro p{max-width:360px;margin:0;font-size:14px}.destination-list{display:grid;gap:12px}.destination-card{width:100%;min-height:88px;display:grid;grid-template-columns:50px minmax(0,1fr) 20px;align-items:center;gap:14px;padding:15px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--text);text-align:left;text-decoration:none;transition:border-color .18s ease,transform .18s ease,background .18s ease}.destination-card:hover{border-color:color-mix(in srgb,var(--blue) 65%,var(--line));transform:translateY(-1px)}.destination-card:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}.destination-icon{width:50px;height:50px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue)}.destination-icon.delivery{background:color-mix(in srgb,#22c55e 13%,var(--card));color:#4ade80}.destination-icon svg{width:25px;height:25px}.destination-copy strong{display:block;font-size:15px;line-height:1.3;font-weight:650}.destination-copy small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.4}.destination-arrow{width:18px;height:18px;color:var(--muted)}
+.app-header{margin:4px 0 16px}.brand-lockup{display:flex;align-items:center;gap:11px}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--blue) 30%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--blue) 13%,var(--card));color:var(--blue)}.brand-mark svg{width:21px;height:21px}.app-header h1{font-size:17px;letter-spacing:-.02em}.app-header .count{margin-top:3px}.theme-icon{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.home{margin:0;padding:0 0 36px;border:0;background:transparent}.destination-list{display:grid;gap:10px}.destination-card{width:100%;min-height:62px;display:grid;grid-template-columns:42px minmax(0,1fr) 18px;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--text);text-align:left;text-decoration:none;transition:border-color .18s ease,transform .18s ease,background .18s ease}.destination-card:hover{border-color:color-mix(in srgb,var(--blue) 65%,var(--line));transform:translateY(-1px)}.destination-card:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}.destination-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue)}.destination-icon.delivery{background:color-mix(in srgb,#22c55e 13%,var(--card));color:#4ade80}.destination-icon svg{width:22px;height:22px}.destination-copy strong{display:block;font-size:15px;line-height:1.3;font-weight:650}.destination-arrow{width:18px;height:18px;color:var(--muted)}
 :root[data-theme="light"] .destination-icon.delivery{background:#dcfce7;color:#15803d}
+.destination-icon.receive{background:color-mix(in srgb,#22c55e 14%,var(--card));color:#4ade80}
+.destination-icon.inquiry{background:color-mix(in srgb,#8b5cf6 15%,var(--card));color:#a78bfa}
+.destination-icon.issue{background:color-mix(in srgb,#ef4444 14%,var(--card));color:#f87171}
+:root[data-theme="light"] .destination-icon.receive{background:#dcfce7;color:#15803d}
+:root[data-theme="light"] .destination-icon.inquiry{background:#ede9fe;color:#6d28d9}
+:root[data-theme="light"] .destination-icon.issue{background:#fee2e2;color:#dc2626}
+.home-group-label{margin:20px 2px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+/* Odoo Barcode & Manhattan Active WM inspired home 2x2 tiles + scan-first bar */
+.wms-quick-scan{display:flex;gap:8px;align-items:center;padding:8px;margin:0 0 18px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--blue) 35%,var(--line));border-radius:14px}
+.wms-quick-scan input{flex:1;min-height:44px;border:0;background:transparent;padding:8px 10px;font-size:15px}
+.wms-quick-scan input:focus{outline:none}
+.wms-quick-scan button{min-height:44px;padding:0 14px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;flex:none}
+.wms-quick-scan button svg{width:18px;height:18px}
+.wms-tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wms-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:108px;padding:15px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--text);text-align:left;transition:border-color .15s ease,transform .15s ease}
+.wms-tile:hover{border-color:color-mix(in srgb,var(--blue) 65%,var(--line));transform:translateY(-1px)}
+.wms-tile:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.wms-tile-top{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:14px}
+.wms-tile .destination-icon{width:44px;height:44px;border-radius:12px}
+.wms-tile .destination-icon svg{width:22px;height:22px}
+.wms-tile-badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--blue) 18%,var(--card));color:var(--blue)}
+.wms-tile-badge.green{background:color-mix(in srgb,#22c55e 18%,var(--card));color:var(--green)}
+.wms-tile-badge.amber{background:color-mix(in srgb,#f59e0b 18%,var(--card));color:#f59e0b}
+.wms-tile strong{display:block;font-size:15px;font-weight:700;line-height:1.25}
+.wms-tile small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.35;font-weight:400}
+/* Persistent route context strip (Asal -> Tujuan) & sticky thumb-zone bottom dock */
+.wms-route-strip{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0 0 14px;border-radius:12px;background:color-mix(in srgb,var(--blue) 9%,var(--card));border:1px solid color-mix(in srgb,var(--blue) 28%,var(--line));font-size:13px;line-height:1.35}
+.wms-route-node{flex:1;min-width:0}
+.wms-route-node span{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.wms-route-node strong{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wms-route-arrow{flex:none;color:var(--blue);font-weight:800;font-size:16px}
+.wms-bottom-dock{position:sticky;bottom:10px;z-index:10;display:flex;gap:10px;padding:10px;margin:16px -4px 0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgb(0 0 0 / 22%)}
+.wms-bottom-dock button{flex:1;min-height:52px!important;margin:0!important;font-size:14px!important;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px!important}
+.wms-bottom-dock #save{background:#16a34a;color:#fff}
+.wms-bottom-dock #save:hover:not(:disabled){background:#15803d}
+/* Zero-typing inline qty stepper on item rows */
+.qty-stepper{display:inline-flex;align-items:center;gap:4px;flex:none}
+.qty-stepper button.qty-step{width:34px!important;min-height:38px!important;padding:0!important;font-size:18px!important;font-weight:700;background:var(--field-bg)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:9px!important}
+.qty-stepper input{width:56px!important;min-height:38px!important;padding:6px 4px!important;text-align:center;font-weight:700}
+@media(max-width:360px){ .wms-tile-grid{grid-template-columns:1fr} .wms-bottom-dock{flex-direction:column} }
+.wms-tile-wide{grid-column:1 / -1}
+.stock-mode-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.stock-mode-pill{min-height:38px!important;padding:8px 10px!important;font-size:13px!important;font-weight:600;background:var(--field-bg);color:var(--muted);border:1px solid var(--line);border-radius:10px!important}
+.stock-mode-pill.active{background:color-mix(in srgb,var(--blue) 16%,var(--card));color:var(--blue);border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+.stock-advanced{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.stock-advanced>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:8px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.stock-advanced>summary::-webkit-details-marker{display:none}
+.stock-advanced>summary::after{content:'+';font-size:16px}
+.stock-advanced[open]>summary::after{content:'−'}
+.stock-manual{margin-top:12px}
+.stock-manual>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:6px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.stock-manual>summary::-webkit-details-marker{display:none}
+.stock-manual>summary::after{content:'+';font-size:16px}
+.stock-manual[open]>summary::after{content:'−'}
+#inquiry{--field-bg:color-mix(in srgb,var(--card) 82%,var(--bg));--accent-bg:color-mix(in srgb,var(--blue) 8%,var(--card))}
+#inquiry .card{padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px rgb(0 0 0 / 5%)}
+#inquiry .card>.bar{margin-bottom:14px;align-items:center}
+#inquiry h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin-bottom:0}
+#inquiry input{min-height:46px;border-radius:11px;background:var(--field-bg);font-size:16px}
+#inquiry button{min-height:44px;border-radius:11px}
+#inquiry #inquiry-back{font-size:12px;padding:8px 12px;min-height:36px!important}
+#inquiry .inquiry-scan-card{border-color:color-mix(in srgb,var(--blue) 28%,var(--line));background:var(--accent-bg)}
+.inquiry-badge{display:inline-block;font-size:11px;font-weight:650;padding:4px 9px;border-radius:7px;background:color-mix(in srgb,var(--blue) 15%,var(--card));color:var(--blue);margin-bottom:8px}
+.inquiry-badge.mother{background:color-mix(in srgb,#f59e0b 16%,var(--card));color:#f59e0b}
+.inquiry-badge.warehouse{background:color-mix(in srgb,#22c55e 15%,var(--card));color:var(--green)}
+.inquiry-title{font-size:18px;font-weight:700;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
+.inquiry-sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px;overflow-wrap:anywhere}
+.inquiry-stat{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);margin-bottom:14px}
+.inquiry-stat-val{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.inquiry-stat-lbl{font-size:12px;color:var(--muted)}
+.inquiry-meta{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);font-size:13px;line-height:1.5;margin-bottom:14px}
+.inquiry-list-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px}
+.inquiry-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);margin-bottom:8px}
+.inquiry-row.clickable{width:100%;text-align:left;color:var(--text);font-weight:400}
+.inquiry-row.clickable:hover{border-color:var(--blue)}
+.inquiry-row-main{min-width:0;flex:1}
+.inquiry-row-main strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.inquiry-row-main small{display:block;color:var(--muted);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.inquiry-row-qty{flex:none;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inquiry-actions{display:flex;gap:8px;margin-top:16px}
+.inquiry-actions button{flex:1}
 .destination-icon.pick{background:color-mix(in srgb,#f59e0b 15%,var(--card));color:#f59e0b}.pick-meta{color:var(--muted);font-size:13px;line-height:1.5}.pick-row{border-top:1px solid var(--line);padding:12px 0}.pick-row:first-child{border-top:0}.pick-row.done{color:var(--green)}.pick-row strong{display:block}.pick-row small{display:block;color:var(--muted);margin-top:3px}.pick-row .bar{margin-top:5px}.pick-row .bar span:last-child{white-space:nowrap}.pick-row button{margin-top:7px;padding:6px 9px;font-size:12px}.pick-actions{display:flex;gap:8px}.pick-actions button{flex:1}
 .dn-history-row{border-top:1px solid var(--line);padding:12px 0}.dn-history-row:first-child{border-top:0}.dn-history-row strong{display:block}.dn-history-row small{display:block;color:var(--muted);margin-top:4px}
 /* Pick List and Stock Entry share the same visual hierarchy. */
@@ -64,6 +145,17 @@
 #pick-camera-button,#camera-button{min-height:48px;font-size:14px;box-shadow:0 3px 10px color-mix(in srgb,var(--blue) 18%,transparent)}
 #pick-submit-section{padding:14px!important}
 #save{margin-top:18px;min-height:48px}
+#stock[data-action="receive"] #save:not(:disabled){background:var(--green)}
+#stock[data-action="issue"] #save:not(:disabled){background:var(--red)}
+#stock[data-action="repack"] #save:not(:disabled){background:#7c3aed}
+.destination-icon.repack{background:color-mix(in srgb,#8b5cf6 15%,var(--card));color:#8b5cf6}
+.repack-role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.repack-role-btn{min-height:40px!important;padding:8px 10px!important;font-size:13px!important;font-weight:650;background:var(--field-bg);color:var(--muted);border:1px solid var(--line);border-radius:10px!important}
+.repack-role-btn.active[data-role="source"]{background:color-mix(in srgb,#f59e0b 16%,var(--card));color:#d97706;border-color:color-mix(in srgb,#f59e0b 55%,var(--line))}
+.repack-role-btn.active[data-role="target"]{background:color-mix(in srgb,#22c55e 16%,var(--card));color:#16a34a;border-color:color-mix(in srgb,#22c55e 55%,var(--line))}
+.repack-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;margin-right:6px;vertical-align:middle}
+.repack-badge.source{background:color-mix(in srgb,#f59e0b 18%,var(--card));color:#d97706}
+.repack-badge.target{background:color-mix(in srgb,#22c55e 18%,var(--card));color:#16a34a}
 #stock .item{padding:14px 0;gap:10px;align-items:flex-start}
 #stock .item-info strong{font-size:14px;line-height:1.5;margin-bottom:4px}
 #stock .item-info small{display:block;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
@@ -181,7 +273,7 @@
 </style>
 </head>
 <body>
-<div id="login"><h1>WMS App</h1><p>Login ke ERPNext untuk mulai memindai.</p><a class="button" href="/login?redirect-to=%2Fscanner%2F">Login ke ERPNext</a></div>
+<div id="login"><h1>WMS App</h1><p>Login ke ERPNext untuk mulai memindai.</p><a class="button" href="/login?redirect-to=%2Fwms%2F">Login ke ERPNext</a></div>
 <main>
 <div class="bar app-header"><div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10M12 7v10"/></svg></div><div><h1>WMS App</h1><div class="count" id="user"></div></div></div><div class="header-actions"><button id="open-history" class="secondary" type="button" aria-label="Riwayat" aria-expanded="false" aria-controls="history-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2"/></svg><span>Riwayat</span></button><button id="open-settings" type="button" aria-label="Pengaturan" aria-expanded="false" aria-controls="settings-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.186 4.723L10.436 2.123L13.564 2.123L13.814 4.723L15.863 5.571L17.878 3.91L20.09 6.122L18.429 8.137L19.277 10.186L21.877 10.436L21.877 13.564L19.277 13.814L18.429 15.863L20.09 17.878L17.878 20.09L15.863 18.429L13.814 19.277L13.564 21.877L10.436 21.877L10.186 19.277L8.137 18.429L6.122 20.09L3.91 17.878L5.571 15.863L4.723 13.814L2.123 13.564L2.123 10.436L4.723 10.186L5.571 8.137L3.91 6.122L6.122 3.91L8.137 5.571Z"/><circle cx="12" cy="12" r="3"/></svg></button>
 <div id="settings-menu" class="hidden">
@@ -191,15 +283,24 @@
 </div>
 </div></div>
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<section id="history-panel" class="card hidden" style="margin-top:12px"><div class="bar"><h2>Riwayat</h2><button id="close-history" class="secondary icon-button" type="button" aria-label="Tutup riwayat"><span aria-hidden="true">×</span></button></div><div class="history-controls"><input id="history-search" type="search" placeholder="Cari dokumen, QR, item, batch, atau rak" aria-label="Cari riwayat"><select id="history-activity" aria-label="Aktivitas"><option value="">Semua transaksi scan</option><option>Stock Entry</option><option>Pick List</option><option>Delivery Note</option><option>Packing Box</option></select><select id="history-scope" class="hidden" aria-label="Pengguna"><option value="mine">Riwayat saya</option><option value="all">Semua pengguna</option></select><button id="history-refresh" class="secondary" type="button">Cari / Muat ulang</button></div><p id="history-status" class="count" role="status" aria-live="polite"></p><div id="history-list"></div><button id="history-more" class="secondary hidden" type="button">Muat lebih banyak</button></section>
+<section id="history-panel" class="card hidden" style="margin-top:12px"><div class="bar"><h2>Riwayat</h2><button id="close-history" class="secondary icon-button" type="button" aria-label="Tutup riwayat"><span aria-hidden="true">×</span></button></div><div class="history-controls"><input id="history-search" type="search" placeholder="Cari dokumen, QR, item, batch, atau gudang" aria-label="Cari riwayat"><select id="history-activity" aria-label="Aktivitas"><option value="">Semua transaksi</option><option>Stock Entry</option><option>Pick List</option><option>Delivery Note</option><option>Packing Box</option></select><select id="history-scope" class="hidden" aria-label="Pengguna"><option value="mine">Riwayat saya</option><option value="all">Semua pengguna</option></select><button id="history-refresh" class="secondary" type="button">Cari / Muat ulang</button></div><p id="history-status" class="count" role="status" aria-live="polite"></p><div id="history-list"></div><button id="history-more" class="secondary hidden" type="button">Muat lebih banyak</button></section>
 <div id="session-banner" class="card hidden"><h2>Sesi scan tersimpan</h2><p id="session-info"></p><div class="session-actions"><button id="restore-session" type="button">Lanjutkan sesi</button><button id="discard-session" class="secondary" type="button">Hapus sesi</button></div></div>
 <section id="home" class="home">
-<div class="home-intro"><div class="home-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg> Menu scanner</div><h2>Pilih tujuan scan</h2><p>Pilih alur kerja untuk mulai memindai barang.</p></div>
-<div class="destination-list">
-<button id="choose-stock" class="destination-card" type="button"><span class="destination-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.2v9.6L12 21l-8-4.2V7.2L12 3Z"/><path d="m4.3 7.4 7.7 4.1 7.7-4.1M12 11.5V21M8.1 5l7.8 4.1"/></svg></span><span class="destination-copy"><strong>Stock Entry</strong><small>Penerimaan, pengeluaran, dan perpindahan stok</small></span><svg class="destination-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-<button id="choose-pick" class="destination-card" type="button"><span class="destination-icon pick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 3h6v3H9zM6 5H4v16h16V5h-2M8 11l2 2 4-4M8 18h8"/></svg></span><span class="destination-copy"><strong>Pick List</strong><small>Ambil draft Pick List dan scan barang yang disiapkan</small></span><svg class="destination-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-<button id="choose-delivery" class="destination-card" type="button"><span class="destination-icon delivery" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v11H3zM14 10h4l3 3.5V17h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/><path d="M6 9h5M6 12h3"/></svg></span><span class="destination-copy"><strong>Delivery Note</strong><small>Scan QR untuk menandai stop pengiriman</small></span><svg class="destination-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-<button id="choose-packing" class="destination-card" type="button"><span class="destination-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M3 9h18M9 21V9"/></svg></span><span class="destination-copy"><strong>Packing Box</strong><small>Kemas barang ke dalam kardus</small></span><svg class="destination-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+<div class="wms-quick-scan">
+<input id="home-quick-scan" type="text" autocomplete="off" autocorrect="off" placeholder="Cek stok: scan barcode, QR, atau gudang…" aria-label="Cek stok: scan barcode, QR, atau gudang">
+<button id="home-quick-cam" type="button" aria-label="Scan cek stok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg><span>Cek Stok</span></button>
+</div>
+<div class="wms-tile-grid">
+<button id="choose-stock" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7v4M6 17v-4"/></svg></span><span id="badge-transfers" class="wms-tile-badge hidden"></span></div><strong>Pindah Gudang</strong></button>
+<button id="choose-repack" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon repack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M12 12 4 7m8 5 8-5m-8 5v9"/></svg></span></div><strong>Repack</strong></button>
+<button id="choose-issue" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon issue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span></div><strong>Keluarkan Barang</strong></button>
+<button id="choose-pick" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 3h6v3H9zM6 5H4v16h16V5h-2M8 11l2 2 4-4M8 18h8"/></svg></span><span id="badge-picks" class="wms-tile-badge amber hidden"></span></div><strong>Ambil Barang</strong></button>
+</div>
+<div class="hidden" aria-hidden="true">
+<button id="choose-receive" type="button" tabindex="-1"><span id="badge-receipts" class="hidden"></span></button>
+<button id="choose-inquiry" type="button" tabindex="-1"></button>
+<button id="choose-delivery" type="button" tabindex="-1"></button>
+<button id="choose-packing" type="button" tabindex="-1"></button>
 </div>
 </section>
 <section id="packing" class="hidden">
@@ -226,29 +327,64 @@
 <div class="pick-actions" style="margin-top:12px"><button id="pick-load" type="button" hidden>Ambil Pick List</button><button id="pick-clear" class="secondary hidden" type="button">Ganti Pick List</button></div>
 <p id="pick-summary" class="pick-meta hidden" style="margin:12px 0 0"></p></div>
 <section id="pick-guide-section" class="card hidden"><div class="bar"><h2>Panduan item</h2><span id="pick-guide-count" class="count"></span></div><div class="bar" style="margin-bottom:12px"><span id="pick-progress-status" class="count" role="status" aria-live="polite"></span><button id="pick-reload" class="secondary" type="button">Muat ulang progres</button></div><div id="pick-guide-list"></div></section>
-<div id="pick-scan-section" class="card hidden"><h2>Scan</h2><div id="pick-warehouse-context" class="status"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti rak asal</button><button id="pick-camera-button" class="full" type="button">Buka Kamera</button></div>
+<div id="pick-scan-section" class="card hidden"><h2>Scan Produk</h2><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><button id="pick-camera-button" class="full" type="button" style="margin-top:12px">Buka Kamera</button><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row" style="margin-top:8px"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
 <div id="pick-submit-section" class="card hidden"><button id="pick-save" class="full" type="button" disabled>Selesai · Submit Pick List</button></div>
 </section>
 <section id="delivery" class="hidden">
 <div class="card"><div class="bar"><h2>Delivery Note</h2><button id="delivery-back" class="secondary" type="button">Kembali</button></div>
-<p>Scan QR Delivery Note ketika tiba di stop pengiriman untuk menandainya sebagai visited.</p>
-<button id="delivery-camera-button" class="full" type="button">Buka Kamera</button>
-<label for="delivery-input">Atau ketik / scan dengan handheld</label><div class="row"><input id="delivery-input" type="text" placeholder="Nomor Delivery Note" autocomplete="off" autocorrect="off"><button id="delivery-submit" type="button">Tandai</button></div></div>
+<button id="delivery-camera-button" class="full" type="button" style="margin-bottom:12px">Buka Kamera</button>
+<div class="row"><input id="delivery-input" type="text" placeholder="Nomor Delivery Note" autocomplete="off" autocorrect="off" aria-label="Nomor Delivery Note"><button id="delivery-submit" type="button">Tandai</button></div></div>
 <div id="delivery-history-section" class="card hidden"><h2>Scan Terakhir</h2><div id="delivery-history"></div></div>
 </section>
-<section id="stock" class="hidden">
-<div class="card"><button id="open-source" class="full">Get Items From</button><div id="source-summary" class="source-summary hidden"></div><button id="clear-source" class="secondary full hidden" style="margin-top:10px">Hapus Sumber</button></div>
-<div class="card"><div class="bar"><h2>Stock Entry</h2><button id="back" class="secondary">Kembali</button></div>
-<label for="purpose">Jenis transaksi</label><select id="purpose"><option value="Material Receipt">Material Receipt</option><option value="Material Issue">Material Issue</option><option value="Material Transfer">Material Transfer</option></select>
-<label for="company">Perusahaan</label><select id="company"></select>
+<section id="stock" class="hidden" data-action="transfer">
+<div class="card"><div class="bar"><h2 id="stock-title">Pindah Gudang</h2><button id="back" class="secondary">Kembali</button></div>
+<div id="stock-mode-pills" class="stock-mode-pills hidden" aria-hidden="true">
+<button id="pill-transfer" class="stock-mode-pill" type="button" data-purpose="Material Transfer" tabindex="-1">Pindah</button>
+<button id="pill-receipt" class="stock-mode-pill" type="button" data-purpose="Material Receipt" tabindex="-1">Terima</button>
+<button id="pill-issue" class="stock-mode-pill" type="button" data-purpose="Material Issue" tabindex="-1">Keluar</button>
+</div>
+<div id="stock-route-strip" class="wms-route-strip hidden" aria-hidden="true">
+<div id="route-from-box" class="wms-route-node"><span>Asal</span><strong id="route-from-val">Pilih gudang</strong></div>
+<span id="route-arrow" class="wms-route-arrow" aria-hidden="true">→</span>
+<div id="route-to-box" class="wms-route-node"><span>Tujuan</span><strong id="route-to-val">Pilih gudang</strong></div>
+</div>
 <div id="source-wrap"><label for="source">Gudang asal</label><select id="source"></select></div>
 <div id="target-wrap"><label for="target">Gudang tujuan</label><select id="target"></select></div>
+<button id="open-source" class="secondary full" type="button" style="margin-top:14px">Dari Dokumen (MR / WO)</button>
+<div id="source-summary" class="source-summary hidden"></div>
+<button id="clear-source" class="secondary full hidden" style="margin-top:10px">Hapus Sumber</button>
+<select id="purpose" class="hidden" aria-hidden="true" tabindex="-1"><option value="Material Transfer">Material Transfer</option><option value="Material Receipt">Material Receipt</option><option value="Material Issue">Material Issue</option><option value="Repack">Repack</option></select>
+<details id="stock-advanced" class="stock-advanced hidden"><summary>Perusahaan</summary>
+<label for="company">Perusahaan</label><select id="company"></select>
+</details>
 </div>
 <section id="guide-section" class="card hidden"><div class="bar"><h2>Panduan item</h2><span id="guide-count" class="count"></span></div><div id="guide-list"></div></section>
-<div class="card"><h2>Scan</h2>
-<div id="warehouse-context" class="status hidden"></div><button id="clear-warehouse" class="secondary hidden" type="button">Hapus gudang hasil scan</button>
-<button id="camera-button" class="full">Buka Kamera</button></div>
-<div class="card"><div class="bar"><h2>Daftar barang</h2><span class="count" id="count">0 item</span></div><div id="items"></div><div class="scan-corrections"><button id="undo-stock" class="secondary" type="button" disabled>Batalkan scan terakhir</button></div><button id="save" class="full" disabled>Selesai · Submit Stock Entry</button></div>
+<div class="card"><h2>Daftar Barang</h2>
+<div id="repack-role-tabs" class="repack-role-tabs hidden">
+<button id="repack-role-source" class="repack-role-btn active" type="button" data-role="source">1. Barang Asal</button>
+<button id="repack-role-target" class="repack-role-btn" type="button" data-role="target">2. Barang Hasil</button>
+</div>
+<div id="warehouse-context" class="status hidden"></div><button id="clear-warehouse" class="secondary hidden" type="button">Hapus rak scan</button>
+<details class="stock-manual"><summary>Input manual / handheld</summary>
+<div class="row" style="margin-top:8px"><input id="stock-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="stock-manual-add" type="button">Tambah</button></div>
+</details>
+<div class="bar" style="margin-top:14px"><span class="count" id="count">0 item</span><button id="undo-stock" class="secondary hidden" type="button" style="min-height:34px;padding:6px 10px;font-size:12px" disabled>Batal scan</button></div>
+<div id="items"></div>
+</div>
+<div class="wms-bottom-dock">
+<button id="camera-button" type="button">Scan</button>
+<button id="save" type="button" disabled>Simpan</button>
+</div>
+</section>
+<section id="inquiry" class="hidden">
+<div class="card inquiry-scan-card"><div class="bar"><h2>Cek Stok</h2><button id="inquiry-back" class="secondary" type="button">Kembali</button></div>
+<div class="wms-quick-scan" style="margin-bottom:0">
+<input id="inquiry-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR / SKU / Gudang" aria-label="Barcode, QR, SKU, atau Gudang">
+<button id="inquiry-camera-button" type="button" aria-label="Scan kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg><span>Scan</span></button>
+<button id="inquiry-submit" class="hidden" type="button" tabindex="-1">Cek</button>
+</div>
+</div>
+<div id="inquiry-result" class="card hidden"></div>
 </section>
 </main>
 <div id="settings-panel" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="source-panel"><div class="bar"><h2 id="settings-title">Pengaturan printer</h2><button id="close-settings" class="secondary icon-button" type="button" aria-label="Tutup pengaturan printer">×</button></div>
@@ -281,7 +417,7 @@
    <div class="camera-feed"><div id="scan-toasts" class="scan-toasts" role="status" aria-live="polite"></div><div id="scanner-camera"></div></div>
   <p id="camera-help">Arahkan kamera ke barcode atau QR. Setiap label QR dihitung satu kali per transaksi.</p>
   <button id="finish-camera" class="full">Selesai</button>
-  <div class="scan-corrections"><button id="undo-camera" class="secondary" type="button">Batalkan scan terakhir</button><button id="reset-camera-rack" class="secondary" type="button">Ganti rak asal</button><button id="scan-feedback-toggle" class="secondary" type="button" aria-pressed="true">Bunyi/getaran aktif</button></div>
+  <div class="scan-corrections"><button id="undo-camera" class="secondary" type="button">Batalkan scan terakhir</button><button id="torch-camera" class="secondary hidden" type="button" aria-pressed="false">Senter mati</button><button id="reset-camera-rack" class="secondary" type="button">Ganti rak asal</button><button id="scan-feedback-toggle" class="secondary" type="button" aria-pressed="true">Bunyi/getaran aktif</button></div>
  </div>
 </div>
 <div id="review-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="review-title">
@@ -307,7 +443,8 @@ const $ = id => document.getElementById(id);
 const api = 'wms_app.wms_app.stock_entry_scan.';
 const pickApi = 'wms_app.wms_app.pick_list_scan.';
 const packingApi = 'wms_app.wms_app.box_packing.';
-let packingBox=null, packingBusy=false, packingSubmitting=false;
+const inquiryApi = 'wms_app.wms_app.inquiry.';
+let packingBox=null, packingBusy=false, packingSubmitting=false, inquiryBusy=false;
  let packingPrintConfirming=false,packingPrintResolve=null,packingPrintReturnFocus=null,packingMainWasInert=false;
  let printerSettingsOpen=false,printerSettingsMainWasInert=false;
  let packingPending=[], packingRequestKey=null;
@@ -315,10 +452,61 @@ let packingBox=null, packingBusy=false, packingSubmitting=false;
 let setup, rows = new Map(), rowId = 0, scannedWarehouse = '', sourceGuide = null, sourceSearchTimer = null, sourceListRequest = 0, busy = false, camera = null, cameraActive = false, lastCode = '', lastSeen = 0, scanTask = null, sourceRack = '';
 let mode='stock', pickDraft=null, pickScans=[], pickWarehouse='', pickListRequest=0, pickSearchTimer=null, pickBusy=false;
  let routeReady=false, lastRoute='home', sourceLoading=false, pickLoading=false, cameraStarting=false;
- const routes=new Set(['home','stock','pick','delivery','packing']);
+ const STOCK_ROUTES={transfer:'Material Transfer',receive:'Material Receipt',issue:'Material Issue',repack:'Repack'};
+ const topSections=['home','stock','pick','delivery','packing','inquiry'];
+ const routes=new Set(['home','stock','transfer','receive','issue','repack','pick','delivery','packing','inquiry']);
+ const stockWorkspaces={transfer:null,receive:null,issue:null,repack:null};
+ let activeStockKey='transfer', repackRole='source';
+ function stockKeyForPurpose(purpose) {
+  return purpose==='Material Receipt'?'receive':purpose==='Material Issue'?'issue':purpose==='Repack'?'repack':'transfer';
+ }
+ function isManualRepack() { return $('purpose').value==='Repack' && !sourceGuide; }
+ function repackReady() {
+  if(!isManualRepack()) return true;
+  const list=[...rows.values()];
+  return list.some(r=>r.repack_role==='source') && list.some(r=>r.repack_role==='target');
+ }
+ function saveActiveStockWorkspace() {
+  stockWorkspaces[activeStockKey]={
+   rows:new Map(rows), rowId, sourceRack, sourceGuide, repackRole,
+   stockUndo:[...stockUndo], source:$('source').value, target:$('target').value, purpose:$('purpose').value,
+  };
+ }
+ function switchStockWorkspace(key) {
+  if(!STOCK_ROUTES[key]) return;
+  if(activeStockKey!==key) {
+   saveActiveStockWorkspace();
+   activeStockKey=key;
+   const ws=stockWorkspaces[key];
+   rows=ws?new Map(ws.rows):new Map();
+   rowId=ws?ws.rowId:0;
+   sourceRack=ws?ws.sourceRack:'';
+   sourceGuide=ws?ws.sourceGuide:null;
+   repackRole=ws?.repackRole || 'source';
+   stockUndo=ws?[...ws.stockUndo]:[];
+   rebuildQrSets();
+   const targetPurpose=ws?.purpose || STOCK_ROUTES[key];
+   if(!setup?.purposes || setup.purposes.includes(targetPurpose)) $('purpose').value=targetPurpose;
+   $('source').value=ws?.source || '';
+   $('target').value=ws?.target || '';
+   for(const id of ['company','purpose']) $(id).disabled=!!sourceGuide || !!rows.size;
+   $('open-source').disabled=!!sourceGuide;
+   $('clear-source').classList.toggle('hidden',!sourceGuide);
+   $('source-summary').classList.toggle('hidden',!sourceGuide);
+   if(sourceGuide) $('source-summary').textContent=sourceGuide.type+(sourceGuide.name?' · '+sourceGuide.name:'')+' · '+$('purpose').value+' · '+$('company').value;
+  } else {
+   const targetPurpose=STOCK_ROUTES[key];
+   if(!sourceGuide && !rows.size && (!setup?.purposes || setup.purposes.includes(targetPurpose))) $('purpose').value=targetPurpose;
+  }
+  $('stock').dataset.action=key;
+  clearStatus();
+  updatePurpose();
+  updateSourceTypes();
+  render();
+ }
  function routeFromHash() { const route=location.hash.slice(1).toLowerCase(); return routes.has(route)?route:'home'; }
  function navigationBusy() {
-   return packingBusy || packingSubmitting || packingPrintConfirming || printerSettingsOpen || camera || cameraActive || cameraStarting || scanTask || busy || pickBusy || deliveryBusy || restoringSession || sourceLoading || pickLoading || !$('camera-modal').classList.contains('hidden');
+   return packingBusy || packingSubmitting || packingPrintConfirming || printerSettingsOpen || inquiryBusy || camera || cameraActive || cameraStarting || scanTask || busy || pickBusy || deliveryBusy || restoringSession || sourceLoading || pickLoading || !$('camera-modal').classList.contains('hidden');
  }
  function setRoute(route, replace=false) {
   if(!routeReady) return;
@@ -342,11 +530,16 @@ let mode='stock', pickDraft=null, pickScans=[], pickWarehouse='', pickListReques
    if(!$('source-modal').classList.contains('hidden')) closeSource();
    if(!$('review-modal').classList.contains('hidden')) closeReview();
   }
-  lastRoute=route;mode=route==='home'?'stock':route;
-  for(const name of routes) $(name).classList.toggle('hidden',name!==route);
+  const isStockRoute=route==='stock' || route in STOCK_ROUTES;
+  const visibleSection=isStockRoute?'stock':route;
+  lastRoute=route;mode=route==='home' || isStockRoute?'stock':route;
+  for(const name of topSections) $(name).classList.toggle('hidden',name!==visibleSection);
+  if(route in STOCK_ROUTES && !restoringSession && !savedSession) switchStockWorkspace(route);
+  else if(route==='stock') $('stock').dataset.action=stockKeyForPurpose($('purpose').value);
   if(route==='delivery') {clearStatus();renderDeliveryHistory();}
   if(route==='pick' && !pickDraft && !savedSession) loadPickNames();
   if(route==='delivery') $('delivery-input').focus();
+  if(route==='inquiry') {clearStatus();$('inquiry-input').focus();}
    if(route==='packing' && !packingBox) {
     try{const pending=JSON.parse(localStorage.getItem('scanner-packing-pending')||'null');if(pending && Array.isArray(pending.children)){packingPending=pending.children;packingRequestKey=pending.request_key;}}catch{}
    const saved = localStorage.getItem('scanner-packing-box');
@@ -500,7 +693,7 @@ function renderHistoryEntry(entry) {
  for(const row of entry.details || []) {
   const detail=document.createElement('div');detail.className='history-detail';
   const item=document.createElement('strong');item.textContent=row.item_code || 'Delivery Note';detail.append(item);
-  for(const text of [row.qty!=null?'Jumlah: '+row.qty+' '+(row.uom || ''):'',row.batch_no?'Batch: '+row.batch_no:'',row.serial_no?'Serial: '+row.serial_no:'',row.source_warehouse?'Rak asal: '+row.source_warehouse:'',row.target_warehouse?'Rak tujuan: '+row.target_warehouse:'',row.qr_values?.length?'QR: '+row.qr_values.join(', '):row.barcode?'Barcode: '+row.barcode:'',row.trip?'Delivery Trip: '+row.trip:'',row.trip?(row.already_visited?'Stop sebelumnya sudah visited':'Stop ditandai visited'):'']) {
+  for(const text of [row.qty!=null?'Jumlah: '+row.qty+' '+(row.uom || ''):'',row.batch_no?'Batch: '+row.batch_no:'',row.serial_no?'Serial: '+row.serial_no:'',row.source_warehouse?'Gudang asal: '+row.source_warehouse:'',row.target_warehouse?'Gudang tujuan: '+row.target_warehouse:'',row.qr_values?.length?'QR: '+row.qr_values.join(', '):row.barcode?'Barcode: '+row.barcode:'',row.trip?'Delivery Trip: '+row.trip:'',row.trip?(row.already_visited?'Stop sebelumnya sudah visited':'Stop ditandai visited'):'']) {
    if(!text) continue;const line=document.createElement('div');line.textContent=text;detail.append(line);
   }
   card.append(detail);
@@ -649,12 +842,18 @@ async function restoreSession(targetRoute=routeFromHash()) {
   if(p.draft) {freshPick=await call('get_draft',{name:p.draft.name},false,pickApi);if(!Array.isArray(freshPick.scans) && freshPick.modified!==p.draft.modified) throw new Error('Pick List sudah berubah atau disubmit. Hapus sesi tersimpan dan ambil draft kembali.');}
   if(!setup.companies.includes(s.company) || !setup.purposes.includes(s.purpose)) throw new Error('Perusahaan atau transaksi sesi tidak tersedia.');
   $('company').value=s.company;updateWarehouses();$('purpose').value=s.purpose;
+  activeStockKey=stockKeyForPurpose(s.purpose);
   sourceGuide=s.sourceGuide;updatePurpose();$('source').value=s.source;$('target').value=s.target;
   rows=new Map(s.rows);rowId=s.rowId;sourceRack=s.sourceRack;stockUndo=[];
   for(const id of ['company','purpose']) $(id).disabled=!!sourceGuide;
   $('open-source').disabled=!!sourceGuide;$('clear-source').classList.toggle('hidden',!sourceGuide);$('source-summary').classList.toggle('hidden',!sourceGuide);
   if(sourceGuide) $('source-summary').textContent=sourceGuide.type+' · '+sourceGuide.name+' · '+s.company;
-  pickDraft=freshPick;pickScans=Array.isArray(freshPick?.scans)?freshPick.scans:p.scans;pickWarehouse=p.warehouse;
+  pickDraft=freshPick;pickScans=Array.isArray(freshPick?.scans)?freshPick.scans:p.scans;pickWarehouse=p.warehouse || '';
+  if(pickDraft) {
+   const pickWhs=(setup?.warehouses || []).filter(w=>w.company===pickDraft.company).map(w=>w.name);
+   fill($('pick-warehouse-select'),pickWhs,'Sesuai gudang di Pick List');
+   $('pick-warehouse-select').value=pickWhs.includes(pickWarehouse)?pickWarehouse:'';
+  }
   $('pick-search').disabled=!!pickDraft;$('pick-document').disabled=!!pickDraft;
   $('pick-load').classList.toggle('hidden',!!pickDraft);$('pick-clear').classList.toggle('hidden',!pickDraft);$('pick-summary').classList.toggle('hidden',!pickDraft);
   if(pickDraft) $('pick-summary').textContent=pickSummary(pickDraft);
@@ -679,7 +878,7 @@ function scanFeedback(error=false) {
 const SOURCE_PURPOSES = {
  from: new Set(['Material Issue','Material Transfer','Send to Subcontractor','Material Transfer for Manufacture','Material Consumption for Manufacture','Return Raw Material to Customer','Subcontracting Delivery']),
  to: new Set(['Material Receipt','Material Transfer','Send to Subcontractor','Material Transfer for Manufacture','Receive from Customer','Subcontracting Return']),
- manual: new Set(['Material Receipt','Material Issue','Material Transfer'])
+ manual: new Set(['Material Receipt','Material Issue','Material Transfer','Repack'])
 };
 function applyTheme(theme) {
  const light=theme==='light';
@@ -713,7 +912,7 @@ async function call(method, args = {}, post = false, namespace = api) {
 }
 function fill(select, options, placeholder) { const old = select.value; select.replaceChildren(new Option(placeholder, '')); options.forEach(x => select.add(new Option(x, x))); if (options.includes(old)) select.value = old; }
 function fillPurposes() {
- const purpose=$('purpose').value || 'Material Receipt';
+ const purpose=$('purpose').value || 'Material Transfer';
  $('purpose').replaceChildren(...setup.purposes.map(value=>new Option(value,value)));
  $('source-purpose').replaceChildren(new Option('Pilih aksi sumber',''));
  $('purpose').value=setup.purposes.includes(purpose)?purpose:setup.purposes[0];
@@ -723,13 +922,51 @@ function updateWarehouses() {
  fill($('source'), options, 'Pilih gudang asal'); fill($('target'), options, 'Pilih gudang tujuan');
   scannedWarehouse = ''; sourceRack=''; renderWarehouse();
 }
+function syncStockHeading() {
+ const p=$('purpose').value;
+ const titles={'Material Transfer':'Pindah Gudang','Material Receipt':'Terima Barang','Material Issue':'Keluarkan Barang','Repack':'Repack'};
+ const sourceLabels={'Material Transfer':'Dari Dokumen (MR / BOM)','Material Receipt':'Dari Dokumen (MR / Invoice)','Material Issue':'Dari Dokumen (MR / BOM)','Repack':'Dari Dokumen (BOM)'};
+ const countSuffix=rows.size?` (${rows.size})`:'';
+ const submitLabels={'Material Transfer':'Validasi Pindah'+countSuffix,'Material Receipt':'Validasi Terima'+countSuffix,'Material Issue':'Validasi Keluar'+countSuffix,'Repack':'Validasi Repack'+countSuffix};
+ $('stock-title').textContent=titles[p] || p || 'Stock Entry';
+ $('stock').dataset.action=stockKeyForPurpose(p);
+ $('open-source').textContent=sourceLabels[p] || 'Dari Dokumen';
+ if(!busy) $('save').textContent=submitLabels[p] || ('Validasi & Simpan'+countSuffix);
+ $('stock-mode-pills').classList.add('hidden');
+ const manualRepack=isManualRepack();
+ $('repack-role-tabs').classList.toggle('hidden',!manualRepack);
+ if(manualRepack) {
+  const srcCount=[...rows.values()].filter(r=>r.repack_role==='source').length;
+  const tgtCount=[...rows.values()].filter(r=>r.repack_role==='target').length;
+  $('repack-role-source').textContent='1. Barang Asal'+(srcCount?` (${srcCount})`:'');
+  $('repack-role-target').textContent='2. Barang Hasil'+(tgtCount?` (${tgtCount})`:'');
+  $('repack-role-source').classList.toggle('active',repackRole==='source');
+  $('repack-role-target').classList.toggle('active',repackRole==='target');
+ }
+ renderRouteStrip();
+}
+function renderRouteStrip() {
+ const p=$('purpose').value;
+ const mixed=['Manufacture','Repack','Disassemble'].includes(p);
+ const showFrom=!!sourceGuide || SOURCE_PURPOSES.from.has(p) || mixed;
+ const showTo=!!sourceGuide || SOURCE_PURPOSES.to.has(p) || mixed;
+ $('route-from-box').classList.toggle('hidden',!showFrom);
+ $('route-to-box').classList.toggle('hidden',!showTo);
+ $('route-arrow').classList.toggle('hidden',!(showFrom && showTo));
+ $('route-from-val').textContent=$('source').value || (sourceGuide?'Sesuai dokumen':'Pilih gudang');
+ $('route-to-val').textContent=$('target').value || (sourceGuide?'Sesuai dokumen':'Pilih gudang');
+}
+function openStockPreset(targetPurpose) {
+ navigate(stockKeyForPurpose(targetPurpose));
+}
 function updatePurpose() {
  const p=$('purpose').value;
  const mixed=['Manufacture','Repack','Disassemble'].includes(p);
- $('source-wrap').classList.toggle('hidden',!!sourceGuide || (!SOURCE_PURPOSES.from.has(p) && !mixed));
- $('target-wrap').classList.toggle('hidden',!!sourceGuide || (!SOURCE_PURPOSES.to.has(p) && !mixed));
+ $('source-wrap').classList.toggle('hidden',!SOURCE_PURPOSES.from.has(p) && !mixed);
+ $('target-wrap').classList.toggle('hidden',!SOURCE_PURPOSES.to.has(p) && !mixed);
  $('camera-button').disabled=!SOURCE_PURPOSES.manual.has(p) && !sourceGuide;
  $('camera-button').title=$('camera-button').disabled?'Ambil item lewat Get Items From terlebih dahulu.':'';
+ syncStockHeading();
   scannedWarehouse=''; sourceRack=''; renderWarehouse();
 }
 function rowGuide(row) { return sourceGuide?.items.find(item=>item.key===row.guide_key) || null; }
@@ -738,45 +975,65 @@ function requiresSourceRack() {
  return sourceGuide ? sourceGuide.items.some(row=>guideNeedsWarehouse(row,$('purpose').value,'s_warehouse') && guideProgress(row.key)<row.stock_qty-0.000001) : SOURCE_PURPOSES.from.has($('purpose').value);
 }
 function updateCameraPrompt() {
+  if(mode==='inquiry') { $('camera-title').textContent='Cek Barang / Gudang';$('camera-help').textContent='Arahkan kamera ke barcode, Product QR, atau QR gudang.';$('camera-steps').replaceChildren();$('camera-expected').textContent='';$('camera-count').textContent='';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
   if(mode==='packing') { $('camera-title').textContent='Scan Produk untuk Packing';$('camera-help').textContent='Scan semua QR produk. Setelah selesai, tutup kamera dan pilih Selesai & Cetak QR Box.';$('camera-steps').replaceChildren();$('camera-expected').textContent=packingBox?.box_id || 'Scan QR produk — belum dibuat box';$('camera-count').textContent=(packingBox?.total_qty || packingPending.length)+' produk';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
  if(mode==='delivery') {
   $('camera-title').textContent='Scan Delivery Note';
-  $('camera-help').textContent='Arahkan kamera ke QR Delivery Note. Stop pengiriman akan ditandai visited.';
+  $('camera-help').textContent='Arahkan kamera ke QR Delivery Note.';
  } else if(mode==='pick') {
-  $('camera-title').textContent=pickWarehouse?'Scan barang':'Scan rak asal';
-  $('camera-help').textContent=pickWarehouse?'Scan barang dari rak '+pickWarehouse+' sesuai panduan Pick List.':'Scan QR rak asal sebelum scan barang.';
+  const chosenWh=$('pick-warehouse-select')?.value || pickWarehouse;
+  $('camera-title').textContent='Scan Label Produk';
+  $('camera-help').textContent='Arahkan kamera ke barcode atau QR produk sesuai Pick List.';
+  $('camera-expected').textContent='Gudang: '+(chosenWh || 'sesuai Pick List');
+ } else if(isManualRepack()) {
+  const isSrc=repackRole==='source';
+  $('camera-title').textContent=isSrc?'Scan Barang Asal (Keluar)':'Scan Barang Hasil (Masuk)';
+  $('camera-help').textContent=isSrc?'Arahkan kamera ke label barang yang dibuka/dipecah.':'Arahkan kamera ke label barang hasil repack.';
+  $('camera-expected').textContent=isSrc?('Gudang asal: '+($('source').value || '-')):('Gudang tujuan: '+($('target').value || '-'));
  } else {
-  const pending=pendingTargetRows().length;
-  $('camera-title').textContent=pending?'Scan rak tujuan':!sourceRack && requiresSourceRack()?'Scan rak asal':'Scan barang';
-  $('camera-help').textContent=pending?'Scan QR rak tujuan untuk barang ini, atau lanjut scan barang dari rak asal yang sama.':sourceRack?'Scan barang dari rak '+sourceRack+'.':'Scan QR rak asal sebelum scan barang.';
-  if(!pending && !sourceRack && !requiresSourceRack()) $('camera-help').textContent='Scan barang, lalu scan QR rak tujuan.';
+  const p=$('purpose').value;
+  const routeText=[SOURCE_PURPOSES.from.has(p)?($('source').value || (sourceGuide?'dokumen':'-')):'',SOURCE_PURPOSES.to.has(p)?($('target').value || (sourceGuide?'dokumen':'-')):''].filter(Boolean).join(' → ');
+  $('camera-title').textContent='Scan Label Produk';
+  $('camera-help').textContent='Arahkan kamera ke barcode atau QR label produk.';
+  $('camera-expected').textContent=routeText?'Gudang: '+routeText:'';
  }
- const steps=$('camera-steps');steps.replaceChildren();
- const pick=mode==='pick', pending=pick?[]:pendingTargetRows(), needSource=pick || requiresSourceRack() || !!sourceRack, needTarget=!pick && (pending.length || (sourceGuide ? sourceGuide.items.some(row=>guideNeedsWarehouse(row,$('purpose').value,'t_warehouse')) : SOURCE_PURPOSES.to.has($('purpose').value)));
- const active=$('camera-title').textContent;
- if(mode!=='delivery') {
-  for(const [title,visible,done] of [['Scan rak asal',needSource,!!(pick?pickWarehouse:sourceRack)],['Scan barang',true,pick?pickComplete():!!pending.length],['Scan rak tujuan',needTarget,false]]) {
-   if(!visible) continue;const step=document.createElement('span');step.className='scan-step'+(title===active?' active':done?' done':'');step.textContent=(done?'✓ ':'')+title;steps.append(step);
-  }
- }
- const expected=pick ? pickDraft?.items.filter(row=>pickProgress(row)<row.stock_qty-.000001).map(row=>row.warehouse) : pending.length ? pending.map(row=>rowGuide(row)?.t_warehouse || $('target').value) : sourceGuide?.items.filter(row=>guideNeedsWarehouse(row,$('purpose').value,'s_warehouse') && guideProgress(row.key)<row.stock_qty-.000001).map(row=>row.s_warehouse || $('source').value);
- $('camera-expected').textContent=mode==='delivery'?'':pick?'Rak asal: '+(pickWarehouse || '-')+' ':'Rak panduan: '+([...new Set((expected || []).filter(Boolean))].join(', ') || sourceRack || (needSource?$('source').value:$('target').value) || 'belum ditentukan — isi dari QR rak');
+ $('camera-steps').replaceChildren();
+ const pick=mode==='pick';
+ if(mode==='delivery') $('camera-expected').textContent='';
  $('undo-camera').classList.toggle('hidden',mode==='delivery');$('undo-camera').disabled=!!scanTask || busy || pickBusy || (pick?!pickScans.length:!stockUndo.length);
  $('undo-stock').disabled=!!scanTask || busy || !stockUndo.length;
+ $('undo-stock').classList.toggle('hidden',!stockUndo.length);
  $('pick-reload').disabled=pickBusy || !!scanTask;
  $('pick-clear').disabled=pickBusy || !!scanTask;
- $('reset-camera-rack').classList.toggle('hidden',mode==='delivery' || !needSource);$('reset-camera-rack').disabled=!!scanTask || busy || pickBusy || !!pending.length;
+ $('reset-camera-rack').classList.add('hidden');
  $('scan-feedback-toggle').textContent=feedbackEnabled?'Bunyi/getaran aktif':'Bunyi/getaran mati';$('scan-feedback-toggle').setAttribute('aria-pressed',String(feedbackEnabled));
 }
 function renderWarehouse() {
- const pending=pendingTargetRows();
- $('warehouse-context').textContent=pending.length ? 'Scan QR rak tujuan untuk barang yang sudah discan.' : sourceRack ? 'Rak asal: '+sourceRack+' · scan barang sesuai panduan.' : requiresSourceRack() ? 'Scan QR rak asal sebelum scan barang.' : 'Scan barang, lalu scan QR rak tujuan.';
- $('warehouse-context').classList.remove('hidden');
- $('clear-warehouse').classList.toggle('hidden',!sourceRack || !!pending.length);
+ const p=$('purpose').value;
+ const needFrom=SOURCE_PURPOSES.from.has(p), needTo=SOURCE_PURPOSES.to.has(p);
+ const fromWh=$('source').value, toWh=$('target').value;
+ let ctx='';
+ if(!sourceGuide) {
+  if(p==='Repack') {
+   ctx=repackRole==='source'?(!fromWh?'Pilih Gudang asal terlebih dahulu.':''):(!toWh?'Pilih Gudang tujuan terlebih dahulu.':'');
+  } else if(needFrom && needTo) {
+   ctx=(!fromWh || !toWh)?'Pilih Gudang asal dan Gudang tujuan terlebih dahulu.':fromWh===toWh?'Gudang asal dan tujuan harus berbeda.':'';
+  } else if(needTo && !toWh) {
+   ctx='Pilih Gudang tujuan terlebih dahulu.';
+  } else if(needFrom && !fromWh) {
+   ctx='Pilih Gudang asal terlebih dahulu.';
+  }
+ }
+ $('warehouse-context').textContent=ctx;
+ $('warehouse-context').classList.toggle('hidden',!ctx);
+ $('clear-warehouse').classList.add('hidden');
+ renderRouteStrip();
  updateCameraPrompt();
 }
 function updateSourceTypes() {
- const options=[...new Set(Object.values(setup?.sources || {}).flat())];
+ const purpose=$('purpose').value;
+ const perPurpose=setup?.sources?.[purpose];
+ const options=Array.isArray(perPurpose) && perPurpose.length ? [...new Set(perPurpose)] : [...new Set(Object.values(setup?.sources || {}).flat())];
  const selected=$('source-type').value;
  $('source-type').replaceChildren(new Option('Pilih sumber item',''));
  options.forEach(type=>$('source-type').add(new Option(type,type)));
@@ -946,10 +1203,10 @@ function renderGuide() {
    heading.append(name,count);
   const field=guideNeedsWarehouse(row,$('purpose').value,'s_warehouse')?'s_warehouse':'t_warehouse';
   const warehouse=$(field==='s_warehouse'?'source':'target').value || row[field] || '';
-   const route=[guideNeedsWarehouse(row,$('purpose').value,'s_warehouse') ? row.s_warehouse || $('source').value || 'scan rak asal' : '',guideNeedsWarehouse(row,$('purpose').value,'t_warehouse') ? row.t_warehouse || $('target').value || 'scan rak tujuan' : ''].filter(Boolean).join(' → ') || warehouse;
+   const route=[guideNeedsWarehouse(row,$('purpose').value,'s_warehouse') ? row.s_warehouse || $('source').value || 'pilih gudang asal' : '',guideNeedsWarehouse(row,$('purpose').value,'t_warehouse') ? row.t_warehouse || $('target').value || 'pilih gudang tujuan' : ''].filter(Boolean).join(' → ') || warehouse;
     const meta=document.createElement('small'); meta.textContent=[row.item_code,row.batch_no?'Batch: '+row.batch_no:'',route].filter(Boolean).join(' · ');
     div.append(heading,meta);
-    const state=document.createElement('span');state.className='scan-row-state';state.textContent=complete?'Siap submit':quantityComplete?'Jumlah lengkap · menunggu scan rak tujuan':'Menunggu jumlah scan lengkap';div.append(state);list.append(div);
+    const state=document.createElement('span');state.className='scan-row-state';state.textContent=complete?'Siap submit':quantityComplete?'Jumlah lengkap · pilih gudang asal/tujuan':'Menunggu jumlah scan lengkap';div.append(state);list.append(div);
  });
  $('guide-count').textContent=done+' / '+sourceGuide.items.length+' lengkap';
 }
@@ -980,27 +1237,41 @@ async function submitDelivery(value) {
 }
 function render() {
  for(const id of ['company','purpose']) $(id).disabled=!!sourceGuide || !!rows.size;
- for(const id of ['source','target']) $(id).disabled=!!rows.size;
+ const hasSourceRow=[...rows.values()].some(r=>!!r.s_warehouse);
+ const hasTargetRow=[...rows.values()].some(r=>!!r.t_warehouse);
+ $('source').disabled=hasSourceRow;
+ $('target').disabled=hasTargetRow;
  const list = $('items'); list.replaceChildren();
  rows.forEach((item, key) => {
   const div = document.createElement('div'); div.className = 'item';
   const info = document.createElement('div'); info.className = 'item-info';
-  const name = document.createElement('strong'); name.textContent = item.item_name || item.item_code;
-    const route=[item.source_rack_code ? item.s_warehouse : '',guideNeedsWarehouse(rowGuide(item),$('purpose').value,'t_warehouse') ? item.target_rack_code || 'scan rak tujuan' : ''].filter(Boolean).join(' → ');
+  const name = document.createElement('strong');
+  if(item.repack_role) {
+   const badge=document.createElement('span');
+   badge.className='repack-badge '+item.repack_role;
+   badge.textContent=item.repack_role==='source'?'ASAL':'HASIL';
+   name.append(badge, document.createTextNode(item.item_name || item.item_code));
+  } else {
+   name.textContent = item.item_name || item.item_code;
+  }
+    const route=item.repack_role ? (item.repack_role==='source' ? 'Keluar: '+item.s_warehouse : 'Masuk: '+item.t_warehouse) : [item.source_rack_code ? item.s_warehouse : '',guideNeedsWarehouse(rowGuide(item),$('purpose').value,'t_warehouse') ? item.t_warehouse || 'pilih gudang tujuan' : ''].filter(Boolean).join(' → ');
    const details = [item.item_code, item.uom, item.batch_no ? 'Batch: ' + item.batch_no : '', item.qr_values?.length ? item.qr_values.length + ' label QR' : '', item.serial_no ? 'Serial: ' + item.serial_no.replaceAll('\n', ', ') : '', route, (item.has_serial_no && !item.serial_no) || (item.has_batch_no && !item.batch_no) ? 'Scan serial/batch sebelum submit' : ''].filter(Boolean);
   const meta = document.createElement('small'); meta.textContent = details.join(' · ');
-  info.append(name, meta); const qty = document.createElement('input'); qty.type='number'; qty.min='0.001'; qty.step='any'; qty.value=item.qty; qty.disabled=!!sourceGuide || !!item.qr_values?.length; qty.setAttribute('aria-label','Jumlah ' + item.item_code);
+  info.append(name, meta); const qty = document.createElement('input'); qty.type='number'; qty.min='0.001'; qty.step='any'; qty.value=item.qty; const qtyLocked=!!sourceGuide || !!item.qr_values?.length; qty.disabled=qtyLocked; qty.setAttribute('aria-label','Jumlah ' + item.item_code);
    qty.addEventListener('change', () => { checkpointStock(); item.qty = Number(qty.value); render(); });
-   const remove = document.createElement('button'); remove.textContent='×'; remove.setAttribute('aria-label','Hapus ' + item.item_code); remove.addEventListener('click', () => {if(scanTask || busy) return; checkpointStock(); (item.qr_values || []).forEach(code=>scannedQrValues.delete(code)); rows.delete(key); render(); });
-   if(item.target_rack_code) {
-    const actions=document.createElement('div');actions.className='scan-row-actions';const reset=document.createElement('button');reset.type='button';reset.textContent='Scan ulang rak tujuan';reset.addEventListener('click',()=>{
-     if(scanTask || busy || pendingTargetRows().length) {message('Selesaikan kelompok scan yang sedang berjalan terlebih dahulu.','error');return;}
-     checkpointStock();item.target_rack_code='';sourceRack=item.source_rack_code || '';render();message('Scan ulang QR rak tujuan untuk '+item.item_code+'.');
-    });actions.append(reset);info.append(actions);
+   let qtyControl=qty;
+   if(!qtyLocked) {
+    const stepper=document.createElement('div'); stepper.className='qty-stepper';
+    const dec=document.createElement('button'); dec.type='button'; dec.className='qty-step'; dec.textContent='−'; dec.setAttribute('aria-label','Kurangi ' + item.item_code);
+    dec.addEventListener('click',()=>{ if(scanTask||busy) return; const next=Number((item.qty-1).toFixed(6)); if(next<=0) return; checkpointStock(); item.qty=next; render(); });
+    const inc=document.createElement('button'); inc.type='button'; inc.className='qty-step'; inc.textContent='+'; inc.setAttribute('aria-label','Tambah ' + item.item_code);
+    inc.addEventListener('click',()=>{ if(scanTask||busy) return; checkpointStock(); item.qty=Number((item.qty+1).toFixed(6)); render(); });
+    stepper.append(dec,qty,inc); qtyControl=stepper;
    }
-  div.append(info, qty, remove); list.append(div);
+   const remove = document.createElement('button'); remove.textContent='×'; remove.setAttribute('aria-label','Hapus ' + item.item_code); remove.addEventListener('click', () => {if(scanTask || busy) return; checkpointStock(); (item.qr_values || []).forEach(code=>scannedQrValues.delete(code)); rows.delete(key); render(); });
+  div.append(info, qtyControl, remove); list.append(div);
  });
-    $('count').textContent = rows.size + ' item'; $('camera-count').textContent = rows.size + ' baris'; $('save').disabled = !rows.size || busy || !guideComplete() || !!pendingTargetRows().length; renderGuide(); renderWarehouse();persistSession();
+    $('count').textContent = rows.size + ' item'; $('camera-count').textContent = rows.size + ' baris'; $('save').disabled = !rows.size || busy || !guideComplete() || !!pendingTargetRows().length || !repackReady(); syncStockHeading(); renderGuide(); renderWarehouse();persistSession();
 }
 function scanStockRack(warehouse) {
  const pending=pendingTargetRows();
@@ -1028,40 +1299,39 @@ function scanToast(text, kind = '') {
  toast.addEventListener('animationend', () => toast.remove(), {once:true});
 }
 async function resolveScan(code) {
- if (!sourceGuide && !SOURCE_PURPOSES.manual.has($('purpose').value)) throw new Error('Pilih Get Items From dan muat panduan item sebelum scan.');
+ if (!sourceGuide && !SOURCE_PURPOSES.manual.has($('purpose').value)) throw new Error('Pilih Dari Dokumen dan muat panduan item sebelum scan.');
  if (scannedQrValues.has(code)) throw new Error('QR ini sudah discan dalam Stock Entry ini.');
   const item=await call('lookup_item', {code, company:$('company').value});
   if (item.warehouse) {
-    return scanStockRack(item.warehouse);
+    throw new Error('Scan label produk, bukan QR gudang.');
   }
  if (item.qr_value && scannedQrValues.has(item.qr_value)) throw new Error('QR ini sudah discan dalam Stock Entry ini.');
  if (item.serial_no && [...rows.values()].some(row => row.serial_no?.split('\n').includes(item.serial_no))) throw new Error('Serial No ' + item.serial_no + ' sudah discan.');
  let guide=null;
   if (sourceGuide) {
-   guide=[...sourceGuide.items].sort((a,b)=>Number(b.s_warehouse===sourceRack)-Number(a.s_warehouse===sourceRack)).find(row=>{
-     if (row.item_code!==item.item_code || (row.batch_no && row.batch_no!==item.batch_no) || (sourceRack && guideNeedsWarehouse(row,$('purpose').value,'s_warehouse') && row.s_warehouse && row.s_warehouse!==sourceRack)) return false;
+   guide=sourceGuide.items.find(row=>{
+     if (row.item_code!==item.item_code || (row.batch_no && row.batch_no!==item.batch_no)) return false;
     return guideProgress(row.key)<row.stock_qty-0.000001;
    });
    if (!guide) throw new Error('Item tidak ada dalam panduan atau jumlahnya sudah terpenuhi.');
   }
-   const needsSource=guideNeedsWarehouse(guide,$('purpose').value,'s_warehouse'), needsTarget=guideNeedsWarehouse(guide,$('purpose').value,'t_warehouse');
-   if(needsSource && !sourceRack) throw new Error('Scan rak asal sebelum barang.');
-   if(pendingTargetRows().length && !needsTarget) throw new Error('Scan rak tujuan untuk barang sebelumnya dahulu.');
-   if(needsTarget) {
-    const currentTargets=new Set(pendingTargetRows().map(row=>rowGuide(row)?.t_warehouse || $('target').value).filter(Boolean));
-    const nextTarget=guide?.t_warehouse || $('target').value;
-   if(currentTargets.size && nextTarget && !currentTargets.has(nextTarget)) throw new Error('Scan rak tujuan untuk barang sebelumnya sebelum mengambil item dengan tujuan lain.');
-  }
- const warehouseField=scanWarehouseField(guide);
-  const currentWarehouse=needsSource ? sourceRack : '';
-   const matchRow=(row,key)=>row.item_code===item.item_code && (!key || row.guide_key===key) && !row.target_rack_code && (sourceGuide || !item.explicit_uom || row.uom===item.uom) && (!!row.qr_values?.length===!!item.qr_value) && (item.qr_value ? (row.batch_no || '')===(item.batch_no || '') : (!item.batch_no || !row.batch_no || row.batch_no===item.batch_no)) && (!currentWarehouse || !row.s_warehouse || row.s_warehouse===currentWarehouse);
+   const manualRepack=isManualRepack();
+   const needsSource=manualRepack ? repackRole==='source' : guideNeedsWarehouse(guide,$('purpose').value,'s_warehouse');
+   const needsTarget=manualRepack ? repackRole==='target' : guideNeedsWarehouse(guide,$('purpose').value,'t_warehouse');
+   const selectedSource=needsSource ? (guide?.s_warehouse || $('source').value) : '';
+   const selectedTarget=needsTarget ? (guide?.t_warehouse || $('target').value) : '';
+   if(needsSource && !selectedSource) throw new Error('Pilih Gudang asal terlebih dahulu.');
+   if(needsTarget && !selectedTarget) throw new Error('Pilih Gudang tujuan terlebih dahulu.');
+   if(!manualRepack && needsSource && needsTarget && selectedSource===selectedTarget) throw new Error('Gudang asal dan gudang tujuan harus berbeda.');
+   if(manualRepack && needsTarget && [...rows.values()].some(r=>r.repack_role==='target' && r.item_code!==item.item_code)) throw new Error('Manual Repack mendukung 1 jenis barang hasil per transaksi.');
+   const matchRow=(row,key)=>row.item_code===item.item_code && (!key || row.guide_key===key) && (!manualRepack || row.repack_role===repackRole) && (sourceGuide || !item.explicit_uom || row.uom===item.uom) && (!!row.qr_values?.length===!!item.qr_value) && (item.qr_value ? (row.batch_no || '')===(item.batch_no || '') : (!item.batch_no || !row.batch_no || row.batch_no===item.batch_no)) && (!needsSource || row.s_warehouse===selectedSource) && (!needsTarget || row.t_warehouse===selectedTarget);
  const existing=[...rows.values()].find(row=>matchRow(row,guide?.key));
-  const record=existing || {...item, qty:0, qr_values:[], uom:guide?.uom || item.uom, conversion_factor:guide ? guide.stock_qty/guide.qty : item.conversion_factor, guide_key:guide?.key || '', s_warehouse:guideNeedsWarehouse(guide,$('purpose').value,'s_warehouse')?($('source').value || guide?.s_warehouse || ''):(guide?.s_warehouse || ''), t_warehouse:guideNeedsWarehouse(guide,$('purpose').value,'t_warehouse')?($('target').value || guide?.t_warehouse || ''):(guide?.t_warehouse || '')};
+  const record=existing || {...item, qty:0, qr_values:[], uom:guide?.uom || item.uom, conversion_factor:guide ? guide.stock_qty/guide.qty : item.conversion_factor, guide_key:guide?.key || '', repack_role:manualRepack?repackRole:'', s_warehouse:selectedSource, t_warehouse:selectedTarget};
  const remaining=guide?Math.max(0,guide.stock_qty-guideProgress(guide.key)):1;
   const scanQty=guide?Math.min(1,remaining/(guide.stock_qty/guide.qty)):1;
   if(needsSource) {
-   const total=[...rows.values()].filter(row=>row.item_code===item.item_code && row.s_warehouse===sourceRack && (row.batch_no || '')===(item.batch_no || '')).reduce((sum,row)=>sum+row.qty*row.conversion_factor,0)+scanQty*record.conversion_factor;
-   await call('validate_source_scan',{code,company:$('company').value,warehouse:sourceRack,stock_qty:total});
+   const total=[...rows.values()].filter(row=>row.item_code===item.item_code && row.s_warehouse===selectedSource && (row.batch_no || '')===(item.batch_no || '')).reduce((sum,row)=>sum+row.qty*row.conversion_factor,0)+scanQty*record.conversion_factor;
+   await call('validate_source_scan',{code,company:$('company').value,warehouse:selectedSource,stock_qty:total});
   }
   checkpointStock();
  record.qty=Number((record.qty + scanQty).toFixed(6));
@@ -1069,8 +1339,8 @@ async function resolveScan(code) {
  if (item.batch_no) record.batch_no=item.batch_no;
  if (item.qr_value) { record.qr_values.push(item.qr_value); scannedQrValues.add(item.qr_value); }
  if (item.serial_no) record.serial_no=record.serial_no ? record.serial_no + '\n' + item.serial_no : item.serial_no;
-  if (scannedWarehouse) record[warehouseField]=scannedWarehouse;
-   if(needsSource) { record.s_warehouse=sourceRack; record.source_rack_code=sourceRack; }
+ if (needsSource) { record.s_warehouse=selectedSource; record.source_rack_code=selectedSource; }
+ if (needsTarget) { record.t_warehouse=selectedTarget; record.target_rack_code=selectedTarget; }
  if (!existing) rows.set(++rowId, record);
  render();
  return (item.item_name || item.item_code) + ' · +' + Number(scanQty.toFixed(3)) + ' ' + record.uom + ' · total ' + record.qty;
@@ -1083,7 +1353,11 @@ function enqueueScan(code) {
    while (scanQueue.length) {
     const value=scanQueue.shift();
      try {
-      if(mode==='delivery') { await submitDelivery(value); scanToast($('status').textContent,$('status').classList.contains('error')?'error':''); }
+      if(mode==='inquiry') {
+       const summary=await runInquiry(value);
+       scanToast(summary);
+       setTimeout(()=>finishCamera(),250);
+      } else if(mode==='delivery') { await submitDelivery(value); scanToast($('status').textContent,$('status').classList.contains('error')?'error':''); }
       else scanToast(await (mode==='packing'?submitPackingScan(value):mode==='pick'?resolvePickScan(value):resolveScan(value)));
      }
     catch(e) { scanToast(e.message || String(e), 'error'); }
@@ -1091,29 +1365,91 @@ function enqueueScan(code) {
    })().finally(() => { scanTask=null;updateCameraPrompt(); });
  }
 }
+let cameraTorch=null, cameraTorchOn=false;
+function cameraScannerOptions() {
+ const F=window.Html5QrcodeSupportedFormats;
+ const formats=F?[F.QR_CODE,F.CODE_128,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_39,F.CODE_93,F.ITF,F.CODABAR,F.DATA_MATRIX].filter(v=>v!==undefined):undefined;
+ return {verbose:false,useBarCodeDetectorIfSupported:true,experimentalFeatures:{useBarCodeDetectorIfSupported:true},...(formats?.length?{formatsToSupport:formats}:{})};
+}
+function cameraScanConfig(useHd=true) {
+ return {
+  fps:15,
+  qrbox:(vw,vh)=>{
+   const width=Math.max(50,Math.min(Math.round(vw*0.86),vw-16));
+   const height=Math.max(50,Math.min(Math.round(vh*0.56),Math.round(width*0.68),vh-16));
+   return {width,height};
+  },
+  ...(useHd?{videoConstraints:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}}:{})
+ };
+}
+function syncTorchButton() {
+ const btn=$('torch-camera'); if(!btn) return;
+ btn.classList.toggle('hidden',!cameraTorch);
+ btn.textContent=cameraTorchOn?'Senter nyala':'Senter mati';
+ btn.setAttribute('aria-pressed',String(cameraTorchOn));
+}
+async function toggleTorch() {
+ if(!cameraTorch || !cameraActive) return;
+ try {
+  const next=!cameraTorchOn;
+  await cameraTorch.apply(next);
+  cameraTorchOn=next;
+  syncTorchButton();
+ } catch {}
+}
 async function stopCamera() {
- const current=camera; camera=null;
+ const current=camera; camera=null; cameraTorch=null; cameraTorchOn=false; syncTorchButton();
  if (current && cameraActive) { try { await current.stop(); } catch {} }
  cameraActive=false;
  if (current) { try { current.clear(); } catch {} }
  lastCode='';
 }
 async function startCamera() {
-  if (mode!=='delivery' && mode!=='packing' && (mode==='pick' ? !pickDraft : !$('company').value)) { message(mode==='pick'?'Ambil draft Pick List sebelum scan.':'Pilih perusahaan sebelum scan.', 'error'); return; }
+  if (mode!=='delivery' && mode!=='packing' && mode!=='inquiry' && (mode==='pick' ? !pickDraft : !$('company').value)) { message(mode==='pick'?'Ambil draft Pick List sebelum scan.':'Pilih perusahaan sebelum scan.', 'error'); return; }
+  if (mode==='stock' && !sourceGuide) {
+   const p=$('purpose').value;
+   if (p==='Repack') {
+    if (repackRole==='source' && !$('source').value) { message('Pilih Gudang asal terlebih dahulu.', 'error'); return; }
+    if (repackRole==='target' && !$('target').value) { message('Pilih Gudang tujuan terlebih dahulu.', 'error'); return; }
+   } else {
+    if (SOURCE_PURPOSES.from.has(p) && !$('source').value) { message('Pilih Gudang asal terlebih dahulu.', 'error'); return; }
+    if (SOURCE_PURPOSES.to.has(p) && !$('target').value) { message('Pilih Gudang tujuan terlebih dahulu.', 'error'); return; }
+    if (p==='Material Transfer' && $('source').value===$('target').value) { message('Gudang asal dan gudang tujuan harus berbeda.', 'error'); return; }
+   }
+  }
  if (!window.Html5Qrcode) { message('Pemindai kamera belum termuat. Muat ulang halaman dan coba lagi.', 'error'); return; }
  if (camera) return;
  try {const Audio=window.AudioContext || window.webkitAudioContext;if(Audio && !audioContext) audioContext=new Audio();audioContext?.resume().catch(()=>{});} catch {}
   updateCameraPrompt();
  $('scan-toasts').replaceChildren(); $('camera-modal').classList.remove('hidden'); document.body.classList.add('scanning');
-  const button=$(mode==='delivery'?'delivery-camera-button':mode==='pick'?'pick-camera-button':mode==='packing'?'packing-camera-button':'camera-button'); button.disabled=true;
+  const button=$(mode==='inquiry'?'inquiry-camera-button':mode==='delivery'?'delivery-camera-button':mode==='pick'?'pick-camera-button':mode==='packing'?'packing-camera-button':'camera-button'); button.disabled=true;
  try {
-  cameraStarting=true;const current=new Html5Qrcode('scanner-camera'); camera=current;
-  await current.start({facingMode:'environment'}, {fps:20,qrbox:250}, code=>{
+  cameraStarting=true;
+  const current=new Html5Qrcode('scanner-camera',cameraScannerOptions()); camera=current;
+  const onSuccess=code=>{
    lastSeen=Date.now();
-    if (code !== lastCode && (mode!=='delivery' || Date.now()-deliveryLastScan>2500)) { lastCode=code; if(mode==='delivery') deliveryLastScan=Date.now(); enqueueScan(code); }
-  }, ()=>{if (Date.now()-lastSeen > 350) lastCode='';});
+   if (code !== lastCode && (mode!=='delivery' || Date.now()-deliveryLastScan>2500)) { lastCode=code; if(mode==='delivery') deliveryLastScan=Date.now(); enqueueScan(code); }
+  };
+  const onFailure=()=>{if (Date.now()-lastSeen > 350) lastCode='';};
+  try {
+   await current.start({facingMode:'environment'}, cameraScanConfig(true), onSuccess, onFailure);
+  } catch(hdErr) {
+   if (camera!==current) return;
+   await current.start({facingMode:'environment'}, cameraScanConfig(false), onSuccess, onFailure);
+  }
   if (camera!==current) { await current.stop(); return; }
   cameraActive=true;
+  try {
+   const caps=current.getRunningTrackCameraCapabilities?.();
+   const torch=caps?.torchFeature?.();
+   if (torch?.isSupported?.()) { cameraTorch=torch; cameraTorchOn=false; syncTorchButton(); }
+  } catch {}
+  try {
+   const trackCaps=current.getRunningTrackCapabilities?.();
+   if (Array.isArray(trackCaps?.focusMode) && trackCaps.focusMode.includes('continuous')) {
+    await current.applyVideoConstraints({advanced:[{focusMode:'continuous'}]});
+   }
+  } catch {}
  } catch(e) {
   await stopCamera(); $('camera-modal').classList.add('hidden'); document.body.classList.remove('scanning');
    message('Kamera tidak dapat dibuka: ' + e, 'error');
@@ -1138,12 +1474,12 @@ function openReview(kind) {
   const lines=[purpose, 'Perusahaan: '+company];
   if(sourceGuide) lines.push('Sumber: '+sourceGuide.type+' · '+sourceGuide.name);
   else {
-   if(purpose!=='Material Receipt') lines.push('Gudang asal: '+($('source').value || 'sesuai rak hasil scan'));
-   if(purpose!=='Material Issue') lines.push('Gudang tujuan: '+($('target').value || 'sesuai rak hasil scan'));
+   if(purpose!=='Material Receipt') lines.push('Gudang asal: '+($('source').value || 'belum dipilih'));
+   if(purpose!=='Material Issue') lines.push('Gudang tujuan: '+($('target').value || 'belum dipilih'));
   }
   lines.push(rows.size+' jenis barang · '+[...rows.values()].reduce((sum,row)=>sum+(Number(row.qty)||0),0)+' total jumlah');
   content.append(document.createTextNode('Periksa ringkasan sebelum Stock Entry dikirim dan disubmit.'),reviewLines(lines));
-  for(const row of rows.values()) {const line=document.createElement('p');line.style.cssText='margin:6px 0;color:var(--muted);font-size:13px';line.textContent=(row.item_name || row.item_code)+' · '+row.qty+' '+(row.uom || '');content.append(line);}
+  for(const row of rows.values()) {const line=document.createElement('p');line.style.cssText='margin:6px 0;color:var(--muted);font-size:13px';const prefix=row.repack_role?(row.repack_role==='source'?'[ASAL] ':'[HASIL] '):'';line.textContent=prefix+(row.item_name || row.item_code)+' · '+row.qty+' '+(row.uom || '');content.append(line);}
  } else {
   const lines=[pickDraft.name,customerLabel(pickDraft),pickDraft.purpose+' · '+pickDraft.company,pickDraft.items.length+' baris item · '+pickScans.length+' scan'];
   content.append(document.createTextNode('Semua jumlah panduan sudah terpenuhi. Periksa Pick List sebelum disubmit.'),reviewLines(lines));
@@ -1156,10 +1492,14 @@ function closeReview() {if(busy || pickBusy) return;$('review-modal').classList.
 async function save() {
  if(busy || !rows.size) return;
  const purpose=$('purpose').value, company=$('company').value, source=$('source').value, target=$('target').value;
-  const items=[...rows.values()].map(x=>({item_code:x.item_code, qty:x.qty, uom:x.uom, barcode:x.barcode, batch_no:x.batch_no, serial_no:x.serial_no, qr_values:x.qr_values || [], s_warehouse:x.s_warehouse, t_warehouse:x.t_warehouse, source_rack_code:x.source_rack_code, target_rack_code:x.target_rack_code, guide_key:x.guide_key}));
-  if(items.some(x=>(guideNeedsWarehouse(rowGuide(x),purpose,'s_warehouse') && !x.source_rack_code) || (guideNeedsWarehouse(rowGuide(x),purpose,'t_warehouse') && !x.target_rack_code))) { message('Lengkapi scan rak asal/tujuan sesuai kebutuhan setiap barang sebelum submit.','error'); return; }
+  const manualRepack=isManualRepack();
+  if(manualRepack && !repackReady()) { message('Scan minimal 1 Barang Asal dan 1 Barang Hasil sebelum submit Repack.','error'); return; }
+  const items=[...rows.values()].map(x=>({item_code:x.item_code, qty:x.qty, uom:x.uom, barcode:x.barcode, batch_no:x.batch_no, serial_no:x.serial_no, qr_values:x.qr_values || [], s_warehouse:x.s_warehouse, t_warehouse:x.t_warehouse, source_rack_code:x.source_rack_code, target_rack_code:x.target_rack_code, guide_key:x.guide_key, repack_role:x.repack_role || ''}));
+  const rowNeedsS=x=>manualRepack?x.repack_role==='source':guideNeedsWarehouse(rowGuide(x),purpose,'s_warehouse');
+  const rowNeedsT=x=>manualRepack?x.repack_role==='target':guideNeedsWarehouse(rowGuide(x),purpose,'t_warehouse');
+  if(items.some(x=>(rowNeedsS(x) && !x.source_rack_code) || (rowNeedsT(x) && !x.target_rack_code))) { message('Pilih gudang asal/tujuan sesuai kebutuhan setiap barang sebelum submit.','error'); return; }
  if (!guideComplete()) { message('Scan semua jumlah pada panduan item terlebih dahulu.','error'); return; }
- if(!company || (!sourceGuide && purpose !== 'Material Receipt' && items.some(x=>!x.s_warehouse && !source)) || (!sourceGuide && purpose !== 'Material Issue' && items.some(x=>!x.t_warehouse && !target))) { message('Pilih perusahaan dan gudang yang diperlukan untuk setiap barang.', 'error'); return; }
+ if(!company || (!sourceGuide && !manualRepack && purpose !== 'Material Receipt' && items.some(x=>!x.s_warehouse && !source)) || (!sourceGuide && !manualRepack && purpose !== 'Material Issue' && items.some(x=>!x.t_warehouse && !target))) { message('Pilih perusahaan dan gudang yang diperlukan untuk setiap barang.', 'error'); return; }
  if(['Material Transfer','Send to Subcontractor'].includes(purpose) && items.some(x=>(x.s_warehouse || source)===(x.t_warehouse || target))) { message('Gudang asal dan tujuan harus berbeda.', 'error'); return; }
  if(items.some(x=>!Number.isFinite(x.qty) || x.qty<=0)) { message('Jumlah setiap barang harus positif.', 'error'); return; }
  if([...rows.values()].some(x=>(x.has_serial_no && !x.serial_no) || (x.has_batch_no && !x.batch_no))) { message('Scan serial atau batch untuk setiap barang yang memerlukannya sebelum submit.','error'); return; }
@@ -1242,8 +1582,8 @@ function renderPick() {
   heading.append(name,count);
   const scannedBatch=pickScans.find(scan=>scan.row_name===row.name && scan.batch_no)?.batch_no;
   const batch=scannedBatch || row.batch_no;
-    const actualRack=pickScans.find(scan=>scan.row_name===row.name)?.source_rack_code;
-    const meta=document.createElement('small'); meta.textContent=[row.item_code,actualRack?'Rak hasil scan: '+actualRack:row.warehouse?'Rak awal: '+row.warehouse+'':'Scan rak asal',batch?'Batch: '+batch:''].filter(Boolean).join(' · ');
+  const actualRack=pickScans.find(scan=>scan.row_name===row.name)?.source_rack_code;
+    const meta=document.createElement('small'); meta.textContent=[row.item_code,actualRack?'Gudang: '+actualRack:row.warehouse?'Gudang: '+row.warehouse:'Pilih gudang asal',batch?'Batch: '+batch:''].filter(Boolean).join(' · ');
   div.append(heading,meta);
   let last=-1; for(let i=pickScans.length-1;i>=0;i--) if(pickScans[i].row_name===row.name) {last=i;break;}
    if(last>=0) { const undo=document.createElement('button'); undo.className='secondary'; undo.type='button'; undo.textContent='Batalkan scan terakhir';undo.disabled=pickBusy; undo.addEventListener('click',async()=>{if(scanTask || pickBusy) return;try {await savePickProgress(pickScans.filter((_,index)=>index!==last));}catch(e){message(e.message,'error');}});div.append(undo); }
@@ -1253,8 +1593,8 @@ function renderPick() {
  $('camera-count').textContent=pickScans.length+' scan';
   $('pick-save').disabled=pickBusy || !pickComplete();
   $('pick-progress-status').textContent=(pickComplete()?'Picked':pickScans.length?'Partially Picked':'Not Picked')+' · '+(pickBusy?'Menyimpan…':'Tersimpan di server');
-   $('pick-warehouse-context').textContent=pickWarehouse?'Rak asal: '+pickWarehouse+' · warehouse dokumen mengikuti rak hasil scan.':'Scan QR rak asal sebelum scan barang.';
-  $('pick-clear-warehouse').classList.toggle('hidden',!pickWarehouse);
+  $('pick-warehouse-context').classList.add('hidden');
+  $('pick-clear-warehouse').classList.add('hidden');
    updateCameraPrompt();
    persistSession();
 }
@@ -1265,6 +1605,8 @@ async function loadPick() {
  try {
   const doc=await call('get_draft',{name},false,pickApi);
    pickDraft=doc; pickScans=doc.scans || [];rebuildQrSets(); pickWarehouse='';
+  const pickWhs=(setup?.warehouses || []).filter(w=>w.company===doc.company).map(w=>w.name);
+  fill($('pick-warehouse-select'),pickWhs,'Sesuai gudang di Pick List');
   $('pick-search').disabled=true; $('pick-document').disabled=true;
   $('pick-load').classList.add('hidden'); $('pick-clear').classList.remove('hidden');
    $('pick-summary').textContent=pickSummary(doc);
@@ -1287,22 +1629,27 @@ async function resolvePickScan(code) {
  if(pickQrValues.has(code)) throw new Error('QR ini sudah discan dalam Pick List ini.');
  const item=await call('lookup_item',{code,company:pickDraft.company},false,pickApi);
   if(item.warehouse) {
-   pickWarehouse=item.warehouse; renderPick(); return 'Rak asal '+item.warehouse+' siap. Scan barang.';
+   throw new Error('Scan label produk, bukan QR gudang.');
   }
-  if(!pickWarehouse) throw new Error('Scan QR rak asal sebelum barang.');
+ const chosenWh=$('pick-warehouse-select')?.value || pickWarehouse;
  if(item.qr_value && pickQrValues.has(item.qr_value)) throw new Error('QR ini sudah discan dalam Pick List ini.');
-   const possible=pickDraft.items.filter(row=>row.item_code===item.item_code && pickProgress(row)<row.stock_qty-0.000001 && !pickScans.some(scan=>scan.row_name===row.name && scan.source_rack_code!==pickWarehouse) && (!item.batch_no || !pickScans.some(scan=>scan.row_name===row.name && scan.batch_no && scan.batch_no!==item.batch_no)));
+   const possible=pickDraft.items.filter(row=>{
+    const rowWh=chosenWh || row.warehouse;
+    return row.item_code===item.item_code && pickProgress(row)<row.stock_qty-0.000001 && (!rowWh || !pickScans.some(scan=>scan.row_name===row.name && scan.source_rack_code!==rowWh)) && (!item.batch_no || !pickScans.some(scan=>scan.row_name===row.name && scan.batch_no && scan.batch_no!==item.batch_no));
+   });
  if(!possible.length) throw new Error('Item tidak ada dalam panduan atau jumlahnya sudah terpenuhi.');
-  const row=possible.find(candidate=>candidate.warehouse===pickWarehouse && candidate.batch_no && candidate.batch_no===item.batch_no) || possible.find(candidate=>candidate.warehouse===pickWarehouse) || possible[0];
+  const row=possible.find(candidate=>(!chosenWh || candidate.warehouse===chosenWh) && candidate.batch_no && candidate.batch_no===item.batch_no) || possible.find(candidate=>!chosenWh || candidate.warehouse===chosenWh) || possible[0];
+ const effectiveWh=chosenWh || row.warehouse;
+ if(!effectiveWh) throw new Error('Pilih Gudang asal terlebih dahulu.');
  if(item.has_batch_no && !item.batch_no) throw new Error('Item memerlukan batch. Scan QR atau nomor batch.');
  if(item.has_serial_no && !item.serial_no) throw new Error('Item memerlukan Serial No. Scan nomor serial.');
  if(item.serial_no && pickScans.some(scan=>scan.serial_no===item.serial_no)) throw new Error('Serial No ini sudah discan.');
  const rowBatch=pickScans.find(scan=>scan.row_name===row.name && scan.batch_no)?.batch_no;
  if(rowBatch && item.batch_no && rowBatch!==item.batch_no) throw new Error('Baris Pick List sudah memakai batch lain.');
   const qty=Math.min(1,(row.stock_qty-pickProgress(row))/row.conversion_factor);
-  const total=pickScans.filter(scan=>scan.source_rack_code===pickWarehouse && (scan.batch_no || '')===(item.batch_no || '') && pickDraft.items.find(entry=>entry.name===scan.row_name)?.item_code===item.item_code).reduce((sum,scan)=>sum+scan.qty*pickDraft.items.find(entry=>entry.name===scan.row_name).conversion_factor,0)+qty*row.conversion_factor;
-  await call('validate_source_scan',{code,company:pickDraft.company,warehouse:pickWarehouse,stock_qty:total},false,pickApi);
-  await savePickProgress([...pickScans,{row_name:row.name,code,qty,source_rack_code:pickWarehouse,serial_no:item.serial_no || '',batch_no:item.batch_no || '',qr_value:item.qr_value || ''}]);
+  const total=pickScans.filter(scan=>scan.source_rack_code===effectiveWh && (scan.batch_no || '')===(item.batch_no || '') && pickDraft.items.find(entry=>entry.name===scan.row_name)?.item_code===item.item_code).reduce((sum,scan)=>sum+scan.qty*pickDraft.items.find(entry=>entry.name===scan.row_name).conversion_factor,0)+qty*row.conversion_factor;
+  await call('validate_source_scan',{code,company:pickDraft.company,warehouse:effectiveWh,stock_qty:total},false,pickApi);
+  await savePickProgress([...pickScans,{row_name:row.name,code,qty,source_rack_code:effectiveWh,serial_no:item.serial_no || '',batch_no:item.batch_no || '',qr_value:item.qr_value || ''}]);
  return (item.item_name || item.item_code)+' · +'+Number(qty.toFixed(3))+' '+row.uom;
 }
 async function submitPick() {
@@ -1319,10 +1666,22 @@ async function submitPick() {
  } catch(e) { message(e.message,'error'); }
  finally { pickBusy=false; $('pick-save').textContent='Selesai · Submit Pick List'; renderPick(); }
 }
+function loadDashboardCounts() {
+ const company=$('company')?.value || '';
+ call('get_dashboard_counts',company?{company}:{},false,inquiryApi).then(counts=>{
+  if(!counts || typeof counts!=='object') return;
+  for(const [id,val] of [['badge-transfers',counts.pending_transfers],['badge-receipts',counts.pending_receipts],['badge-picks',counts.pending_picks]]) {
+   const n=Number(val)||0, el=$(id);
+   if(!el) continue;
+   el.textContent=n>99?'99+':String(n);
+   el.classList.toggle('hidden',n<=0);
+  }
+ }).catch(()=>{});
+}
 async function init() {
   try {
    const r=await fetch('/api/method/frappe.auth.get_logged_user',{credentials:'include'}); const data=await r.json(); if(!r.ok || !data.message || data.message==='Guest') return;
-   sessionUser=data.message;$('user').textContent=data.message; $('login').classList.add('hidden'); setup=await call('get_setup'); fillPurposes(); fill($('company'),setup.companies,'Pilih perusahaan'); fill($('source-company'),setup.companies,'Pilih perusahaan'); if(setup.companies.includes(setup.default_company)) $('company').value=setup.default_company; updateWarehouses(); updatePurpose(); updateSourceTypes();
+   sessionUser=data.message;$('user').textContent=data.message; $('login').classList.add('hidden'); setup=await call('get_setup'); fillPurposes(); fill($('company'),setup.companies,'Pilih perusahaan'); fill($('source-company'),setup.companies,'Pilih perusahaan'); if(setup.companies.includes(setup.default_company)) $('company').value=setup.default_company; $('stock-advanced').classList.toggle('hidden',(setup.companies || []).length<=1); updateWarehouses(); updatePurpose(); updateSourceTypes(); loadDashboardCounts();
    try {const saved=JSON.parse(localStorage.getItem(sessionKey()) || 'null');if(saved?.version===1 && Array.isArray(saved.stock?.rows) && Array.isArray(saved.pick?.scans)) savedSession=saved;} catch {}
    const requestedRoute=location.hash ? routeFromHash() : savedSession?.mode==='pick'?'pick':savedSession?'stock':'home';
    routeReady=true;
@@ -1331,7 +1690,184 @@ async function init() {
   }
  catch(e) { message(e.message,'error'); }
 }
-for(const name of ['stock','pick','delivery','packing']) $('choose-'+name).addEventListener('click',()=>navigate(name));
+function fmtInquiryQty(v) {
+ const n=Number(v); if(!Number.isFinite(n)) return '0';
+ return Number.isInteger(n)?String(n):String(Number(n.toFixed(4)));
+}
+function renderInquiryResult(data) {
+ const box=$('inquiry-result'); box.replaceChildren(); box.classList.remove('hidden');
+ const badge=document.createElement('span');
+ badge.className='inquiry-badge'+(data.kind==='warehouse'?' warehouse':data.qr_info?.label_type==='Mother'?' mother':'');
+ badge.textContent=data.kind==='warehouse'?'Gudang / Rak':(data.scan_source || 'Item');
+ const title=document.createElement('h3'); title.className='inquiry-title';
+ const sub=document.createElement('p'); sub.className='inquiry-sub';
+ box.append(badge,title,sub);
+
+ if(data.kind==='warehouse') {
+  title.textContent=data.warehouse_name || data.warehouse;
+  sub.textContent=[data.warehouse,data.company,data.parent_warehouse?'Induk: '+data.parent_warehouse:''].filter(Boolean).join(' · ');
+  const stat=document.createElement('div'); stat.className='inquiry-stat';
+  const statVal=document.createElement('span'); statVal.className='inquiry-stat-val'; statVal.textContent=String(data.item_count || 0);
+  const statLbl=document.createElement('span'); statLbl.className='inquiry-stat-lbl'; statLbl.textContent='Jenis item tersimpan';
+  stat.append(statVal,statLbl); box.append(stat);
+  const listTitle=document.createElement('div'); listTitle.className='inquiry-list-title'; listTitle.textContent='Isi Gudang / Rak';
+  box.append(listTitle);
+  if(!(data.items || []).length) {
+   const empty=document.createElement('p'); empty.className='count'; empty.textContent='Belum ada stok tersimpan di lokasi ini.';
+   box.append(empty);
+  } else {
+   for(const it of data.items) {
+    const btn=document.createElement('button'); btn.type='button'; btn.className='inquiry-row clickable';
+    const main=document.createElement('span'); main.className='inquiry-row-main';
+    const strong=document.createElement('strong'); strong.textContent=it.item_name || it.item_code;
+    const small=document.createElement('small'); small.textContent=it.item_code;
+    main.append(strong,small);
+    const qty=document.createElement('span'); qty.className='inquiry-row-qty'; qty.textContent=fmtInquiryQty(it.actual_qty)+' '+(it.stock_uom || '');
+    btn.append(main,qty);
+    btn.addEventListener('click',()=>runInquiry(it.item_code));
+    box.append(btn);
+   }
+  }
+  return;
+ }
+
+ title.textContent=data.item_name || data.item_code;
+ sub.textContent=[data.item_code,data.item_group,data.matched_code && data.matched_code!==data.item_code?'Kode: '+data.matched_code:''].filter(Boolean).join(' · ');
+ const stat=document.createElement('div'); stat.className='inquiry-stat';
+ const statVal=document.createElement('span'); statVal.className='inquiry-stat-val'; statVal.textContent=fmtInquiryQty(data.total_qty)+' '+(data.stock_uom || '');
+ const statLbl=document.createElement('span'); statLbl.className='inquiry-stat-lbl'; statLbl.textContent='Total stok semua gudang';
+ stat.append(statVal,statLbl); box.append(stat);
+
+ const metaLines=[];
+ if(data.qr_info?.label_type==='Mother') {
+  const st=data.qr_info.status==='Sealed'?'Utuh':data.qr_info.status==='Partial'?'Terbuka':data.qr_info.status==='Empty'?'Habis':data.qr_info.status;
+  metaLines.push(`Mother Label (${data.qr_info.uom || '-'}) · Status: ${st} · Sisa ${data.qr_info.remaining_child_qty ?? 0}/${data.qr_info.child_qty ?? 0} ${data.qr_info.child_uom || ''}`);
+ } else if(data.matched_uom) {
+  metaLines.push('UOM Barcode: '+data.matched_uom);
+ }
+ if(data.batch_no) metaLines.push('Batch: '+data.batch_no);
+ if(data.expiry_date) metaLines.push('EXP: '+data.expiry_date);
+ if(data.serial_no && !data.qr_info) metaLines.push('Serial: '+data.serial_no);
+ if(metaLines.length) {
+  const meta=document.createElement('div'); meta.className='inquiry-meta';
+  for(const line of metaLines) { const row=document.createElement('div'); row.textContent=line; meta.append(row); }
+  box.append(meta);
+ }
+
+ const locTitle=document.createElement('div'); locTitle.className='inquiry-list-title'; locTitle.textContent='Stok per Gudang / Rak';
+ box.append(locTitle);
+ if(!(data.bins || []).length) {
+  const empty=document.createElement('p'); empty.className='count'; empty.textContent='Stok saat ini 0 di semua gudang.';
+  box.append(empty);
+ } else {
+  for(const b of data.bins) {
+   const row=document.createElement('div'); row.className='inquiry-row';
+   const main=document.createElement('span'); main.className='inquiry-row-main';
+   const strong=document.createElement('strong'); strong.textContent=b.warehouse;
+   main.append(strong);
+   if(b.reserved_qty) { const small=document.createElement('small'); small.textContent='Reserved: '+fmtInquiryQty(b.reserved_qty)+' '+(data.stock_uom || ''); main.append(small); }
+   const qty=document.createElement('span'); qty.className='inquiry-row-qty'; qty.textContent=fmtInquiryQty(b.actual_qty)+' '+(data.stock_uom || '');
+   row.append(main,qty); box.append(row);
+  }
+ }
+
+ if((data.uoms || []).length>1 || (data.barcodes || []).length) {
+  const det=document.createElement('details'); det.className='stock-advanced';
+  const sum=document.createElement('summary'); sum.textContent='Detail UOM & Barcodes'; det.append(sum);
+  if((data.uoms || []).length>1) {
+   const p=document.createElement('p'); p.className='count'; p.style.margin='6px 0';
+   p.textContent='UOM: '+data.uoms.map(u=>u.conversion_factor===1?u.uom:`${u.uom} (${fmtInquiryQty(u.conversion_factor)} ${data.stock_uom})`).join(', ');
+   det.append(p);
+  }
+  if((data.barcodes || []).length) {
+   const p=document.createElement('p'); p.className='count'; p.style.margin='6px 0';
+   p.textContent='Barcodes: '+data.barcodes.map(b=>b.uom?`${b.barcode} (${b.uom})`:b.barcode).join(', ');
+   det.append(p);
+  }
+  box.append(det);
+ }
+
+ const actions=document.createElement('div'); actions.className='inquiry-actions';
+ const moveBtn=document.createElement('button'); moveBtn.type='button'; moveBtn.textContent='Pindah Gudang';
+ moveBtn.addEventListener('click',()=>openStockPreset('Material Transfer'));
+ actions.append(moveBtn); box.append(actions);
+}
+async function runInquiry(rawCode) {
+ const code=String(rawCode || '').trim();
+ if(!code) { message('Scan atau ketik kode terlebih dahulu.','error'); return ''; }
+ if(inquiryBusy) return '';
+ inquiryBusy=true; $('inquiry-submit').disabled=true;
+ try {
+  const data=await call('lookup',{code,company:$('company').value || ''},false,inquiryApi);
+  renderInquiryResult(data);
+  $('inquiry-input').value='';
+  clearStatus();
+  return data.kind==='warehouse' ? `${data.warehouse_name} · ${data.item_count} item` : `${data.item_name} · ${fmtInquiryQty(data.total_qty)} ${data.stock_uom}`;
+ } catch(e) {
+  message(e.message,'error');
+  throw e;
+ } finally {
+  inquiryBusy=false; $('inquiry-submit').disabled=false;
+ }
+}
+async function submitStockManual() {
+ const input=$('stock-manual-input'), code=String(input.value || '').trim();
+ if(!code) return;
+ input.value='';
+ try {
+  const text=await resolveScan(code);
+  message(text,'success');
+ } catch(e) {
+  message(e.message || String(e),'error');
+ }
+ input.focus();
+}
+for(const name of ['pick','delivery','packing','inquiry']) $('choose-'+name).addEventListener('click',()=>navigate(name));
+$('choose-stock').addEventListener('click',()=>openStockPreset('Material Transfer'));
+$('choose-receive').addEventListener('click',()=>openStockPreset('Material Receipt'));
+$('choose-issue').addEventListener('click',()=>openStockPreset('Material Issue'));
+$('choose-repack').addEventListener('click',()=>openStockPreset('Repack'));
+for(const [id,role] of [['repack-role-source','source'],['repack-role-target','target']]) {
+ $(id).addEventListener('click',()=>{ repackRole=role; syncStockHeading(); renderWarehouse(); });
+}
+for(const [id,purposeVal] of [['pill-transfer','Material Transfer'],['pill-receipt','Material Receipt'],['pill-issue','Material Issue']]) {
+ $(id).addEventListener('click',()=>{
+  if(sourceGuide) return;
+  if(rows.size && $('purpose').value!==purposeVal && !window.confirm('Ganti jenis aktivitas? Daftar barang hasil scan akan tetap ada dan perlu dicek ulang.')) return;
+  if(setup?.purposes?.includes(purposeVal)) { $('purpose').value=purposeVal; updatePurpose(); }
+ });
+}
+$('home-quick-scan').addEventListener('keydown',event=>{
+ if(event.key==='Enter') {
+  event.preventDefault();
+  const code=String($('home-quick-scan').value || '').trim();
+  if(!code) return;
+  $('home-quick-scan').value='';
+  setRoute('inquiry',true);
+  runInquiry(code).catch(()=>{});
+ }
+});
+$('home-quick-cam').addEventListener('click',()=>{
+ const code=String($('home-quick-scan').value || '').trim();
+ if(code) {
+  $('home-quick-scan').value='';
+  setRoute('inquiry',true);
+  runInquiry(code).catch(()=>{});
+  return;
+ }
+ setRoute('inquiry',true);
+ startCamera();
+});
+$('inquiry-back').addEventListener('click',()=>navigate('home'));
+$('inquiry-camera-button').addEventListener('click',()=>{
+ const code=String($('inquiry-input').value || '').trim();
+ if(code) { runInquiry(code).catch(()=>{}); return; }
+ startCamera();
+});
+$('inquiry-submit').addEventListener('click',()=>runInquiry($('inquiry-input').value).catch(()=>{}));
+$('inquiry-input').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runInquiry($('inquiry-input').value).catch(()=>{});}});
+$('stock-manual-add').addEventListener('click',()=>submitStockManual());
+$('stock-manual-input').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submitStockManual();}});
 window.addEventListener('hashchange',()=>applyRoute(routeFromHash()));
 $('theme-toggle').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='light'?'dark':'light'; applyTheme(theme); try { localStorage.setItem('scanner-theme',theme); } catch {} });
 $('back').addEventListener('click',()=>navigate('home'));
@@ -1390,11 +1926,26 @@ $('delivery-input').addEventListener('keydown',event=>{if(event.key==='Enter'){e
 $('pick-search').addEventListener('input',()=>{clearTimeout(pickSearchTimer);pickSearchTimer=setTimeout(loadPickNames,300);});
 $('pick-load').addEventListener('click',loadPick); $('pick-clear').addEventListener('click',clearPick);
 $('pick-clear-warehouse').addEventListener('click',()=>{pickWarehouse='';renderPick();});
+$('pick-warehouse-select').addEventListener('change',()=>{pickWarehouse=$('pick-warehouse-select').value;renderPick();});
+async function submitPickManual() {
+ const input=$('pick-manual-input'), code=String(input.value || '').trim();
+ if(!code) return;
+ input.value='';
+ try {
+  const text=await resolvePickScan(code);
+  message(text,'success');
+ } catch(e) {
+  message(e.message || String(e),'error');
+ }
+ input.focus();
+}
+$('pick-manual-add').addEventListener('click',()=>submitPickManual());
+$('pick-manual-input').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submitPickManual();}});
 $('pick-camera-button').addEventListener('click',startCamera); $('pick-save').addEventListener('click',()=>openReview('pick'));
 $('pick-reload').addEventListener('click',reloadPickProgress);
 $('company').addEventListener('change',updateWarehouses); $('purpose').addEventListener('change',updatePurpose);
-$('source').addEventListener('change',()=>applySourceWarehouse('s_warehouse'));
-$('target').addEventListener('change',()=>applySourceWarehouse('t_warehouse'));
+$('source').addEventListener('change',()=>{applySourceWarehouse('s_warehouse');renderWarehouse();});
+$('target').addEventListener('change',()=>{applySourceWarehouse('t_warehouse');renderWarehouse();});
 $('source-type').addEventListener('change',()=>{$('source-purpose').value=''; $('source-search').value=''; $('source-document').replaceChildren(); sourceMessage(''); sourceListRequest++; updateSourceFields();});
 $('source-purpose').addEventListener('change',()=>{if($('source-type').value==='Work Order' && $('source-purpose').value!=='Disassemble') $('source-qty').value=''; $('source-search').value=''; $('source-document').replaceChildren(); sourceMessage(''); sourceListRequest++; updateSourceFields();});
 $('source-search').addEventListener('input',()=>{clearTimeout(sourceSearchTimer);sourceSearchTimer=setTimeout(loadSourceNames,300);});
@@ -1403,11 +1954,11 @@ $('source-modal').addEventListener('click',event=>{if(event.target===$('source-m
 document.addEventListener('keydown',event=>{if(event.key==='Escape' && !$('source-modal').classList.contains('hidden')) closeSource();});
 $('fetch-source').addEventListener('click',fetchSource); $('clear-source').addEventListener('click',clearSource);
 $('clear-warehouse').addEventListener('click',resetRack);
-$('undo-camera').addEventListener('click',undoScan);$('undo-stock').addEventListener('click',undoScan);$('reset-camera-rack').addEventListener('click',resetRack);
+$('undo-camera').addEventListener('click',undoScan);$('undo-stock').addEventListener('click',undoScan);$('reset-camera-rack').addEventListener('click',resetRack);$('torch-camera').addEventListener('click',toggleTorch);
 $('scan-feedback-toggle').addEventListener('click',()=>{feedbackEnabled=!feedbackEnabled;try{localStorage.setItem('scanner-feedback',feedbackEnabled?'on':'off');}catch{}updateCameraPrompt();});
 $('restore-session').addEventListener('click',()=>restoreSession(routeFromHash()));
 $('discard-session').addEventListener('click',()=>{if(restoringSession) return;savedSession=null;try{localStorage.removeItem(sessionKey());}catch{}$('session-banner').classList.add('hidden');for(const name of ['stock','pick']) $(name).inert=false;applyRoute(routeFromHash());});
-$('open-history').addEventListener('click',()=>{if(!$('history-panel').classList.contains('hidden')){setHistoryPanel(false);return;}setSettingsPanel(false);setHistoryPanel(true);if(lastRoute==='packing')$('history-activity').value='Packing Box';loadHistory();});
+$('open-history').addEventListener('click',()=>{if(!$('history-panel').classList.contains('hidden')){setHistoryPanel(false);return;}setSettingsPanel(false);[...($('history-activity').options || [])].forEach(opt=>{if(['Delivery Note','Packing Box'].includes(opt.value)) opt.hidden=true;});setHistoryPanel(true);if(lastRoute==='packing')$('history-activity').value='Packing Box';loadHistory();});
 $('close-history').addEventListener('click',()=>{setHistoryPanel(false);$('open-history').focus();});
 $('open-settings').addEventListener('click',()=>{if(!$('settings-menu').classList.contains('hidden')){setSettingsPanel(false);return;}if(navigationBusy())return;setHistoryPanel(false);setSettingsPanel(true);});
 $('settings-printer-open').addEventListener('click',openPrinterSettings);

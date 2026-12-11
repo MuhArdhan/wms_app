@@ -1,0 +1,465 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.resolve(__dirname, '../../www/wms/index.html'), 'utf8');
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+const appScript = scripts.at(-1)?.[1];
+assert.ok(appScript, 'main inline app script exists');
+
+function makeNode(tag = 'div') {
+  const classes = new Set();
+  const children = [];
+  const node = {
+    tagName: tag.toUpperCase(),
+    id: '',
+    className: '',
+    value: '',
+    textContent: '',
+    innerHTML: '',
+    disabled: false,
+    options: [],
+    dataset: {},
+    style: {},
+    children,
+    classList: {
+      add: (...names) => names.forEach(n => classes.add(n)),
+      remove: (...names) => names.forEach(n => classes.delete(n)),
+      toggle: (name, force) => {
+        const next = force === undefined ? !classes.has(name) : !!force;
+        if (next) classes.add(name);
+        else classes.delete(name);
+        return next;
+      },
+      contains: name => classes.has(name),
+    },
+    addEventListener() {},
+    setAttribute() {},
+    focus() {},
+    replaceChildren(...items) {
+      children.length = 0;
+      children.push(...items);
+      node.options = children.filter(c => c && c.tagName === 'OPTION');
+    },
+    add(opt) {
+      children.push(opt);
+      node.options.push(opt);
+    },
+    append(...items) {
+      children.push(...items);
+    },
+  };
+  return node;
+}
+
+function harness(handlers = {}) {
+  const elements = new Map();
+  const listeners = new Map();
+  const calls = [];
+  const getEl = (id) => {
+    if (!elements.has(id)) {
+      const node = makeNode();
+      node.id = id;
+      node.addEventListener = (name, cb) => { listeners.set(id + ':' + name, cb); };
+      elements.set(id, node);
+    }
+    return elements.get(id);
+  };
+  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'status']) {
+    getEl(id).classList.add('hidden');
+  }
+  const OptionCtor = function (text, value) {
+    return { tagName: 'OPTION', textContent: text, value: value === undefined ? text : value };
+  };
+  const context = {
+    Option: OptionCtor,
+    document: {
+      cookie: '',
+      body: makeNode('body'),
+      getElementById: getEl,
+      createElement: (tag) => makeNode(tag),
+      createTextNode: (t) => ({ textContent: t }),
+      documentElement: { dataset: {} },
+      querySelector: () => ({ content: '' }),
+      addEventListener() {},
+    },
+    window: { frappe: {}, addEventListener() {}, confirm: () => true },
+    location: { pathname: '/wms/', search: '', hash: '#stock' },
+    history: { replaceState() {} },
+    navigator: {},
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    fetch: async () => ({ ok: true, json: async () => ({ message: 'Administrator' }) }),
+    URLSearchParams,
+    Set,
+    Map,
+    JSON,
+    Date,
+    Number,
+    Math,
+    console,
+    setTimeout,
+    clearTimeout,
+  };
+  const instrumented = appScript.replace('init();\n})();', `
+call = async (method, args = {}, post = false, namespace = api) => {
+  window.__calls.push({ method, args, post, namespace });
+  const key = namespace + method;
+  if (window.__handlers[key]) return window.__handlers[key](args);
+  if (window.__handlers[method]) return window.__handlers[method](args);
+  throw new Error('Unexpected call: ' + key);
+};
+setup = {
+  companies: ['Test Co'],
+  default_company: 'Test Co',
+  purposes: ['Material Transfer', 'Material Receipt', 'Material Issue', 'Repack'],
+  warehouses: [
+    { name: 'Gudang Utama - TC', company: 'Test Co' },
+    { name: 'Gudang Produksi - TC', company: 'Test Co' },
+  ],
+  sources: {},
+};
+sessionUser = 'tester';
+routeReady = true;
+fillPurposes();
+fill($('company'), setup.companies, 'Pilih perusahaan');
+$('company').value = 'Test Co';
+updateWarehouses();
+$('purpose').value = 'Material Transfer';
+updatePurpose();
+window.test = {
+  resolveScan,
+  resolvePickScan,
+  startCamera,
+  stopCamera,
+  cameraScannerOptions,
+  cameraScanConfig,
+  setRoute,
+  save,
+  currentRoute: () => lastRoute,
+  rows: () => [...rows.values()],
+  setPickDraft(doc) {
+    pickDraft = doc;
+    pickScans = doc.scans || [];
+    pickWarehouse = '';
+    rebuildQrSets();
+    renderPick();
+  },
+  getPickScans: () => pickScans,
+};
+})();`);
+  context.window.__calls = calls;
+  context.window.__handlers = handlers;
+  vm.runInNewContext(instrumented, context);
+  return { getEl, listeners, calls, context, api: context.window.test };
+}
+
+test('Material Transfer requires selected source and target warehouses before scanning product', async () => {
+  const app = harness({
+    lookup_item: async () => ({ item_code: 'ITEM-001', item_name: 'Tepung Terigu', uom: 'Pcs', conversion_factor: 1, barcode: '8990001' }),
+    validate_source_scan: async () => ({ ok: true }),
+  });
+
+  await assert.rejects(() => app.api.resolveScan('8990001'), /Pilih Gudang asal terlebih dahulu/);
+
+  app.getEl('source').value = 'Gudang Utama - TC';
+  await assert.rejects(() => app.api.resolveScan('8990001'), /Pilih Gudang tujuan terlebih dahulu/);
+
+  app.getEl('target').value = 'Gudang Utama - TC';
+  await assert.rejects(() => app.api.resolveScan('8990001'), /Gudang asal dan gudang tujuan harus berbeda/);
+});
+
+test('Material Transfer scans product label directly without rack QR and increments qty on repeat scan', async () => {
+  const app = harness({
+    lookup_item: async ({ code }) => ({
+      item_code: 'ITEM-001',
+      item_name: 'Tepung Terigu',
+      uom: 'Pcs',
+      conversion_factor: 1,
+      barcode: code,
+    }),
+    validate_source_scan: async () => ({ ok: true }),
+  });
+
+  app.getEl('source').value = 'Gudang Utama - TC';
+  app.getEl('target').value = 'Gudang Produksi - TC';
+  app.listeners.get('source:change')();
+  app.listeners.get('target:change')();
+  assert.equal(app.getEl('warehouse-context').classList.contains('hidden'), true);
+
+  const first = await app.api.resolveScan('8990001');
+  assert.match(first, /Tepung Terigu.*\+1 Pcs.*total 1/);
+  assert.equal(app.api.rows().length, 1);
+  assert.equal(app.api.rows()[0].s_warehouse, 'Gudang Utama - TC');
+  assert.equal(app.api.rows()[0].source_rack_code, 'Gudang Utama - TC');
+  assert.equal(app.api.rows()[0].t_warehouse, 'Gudang Produksi - TC');
+  assert.equal(app.api.rows()[0].target_rack_code, 'Gudang Produksi - TC');
+  assert.equal(app.getEl('save').disabled, false);
+
+  const second = await app.api.resolveScan('8990001');
+  assert.match(second, /total 2/);
+  assert.equal(app.api.rows().length, 1);
+  assert.equal(app.api.rows()[0].qty, 2);
+
+  const validations = app.calls.filter(c => c.method === 'validate_source_scan');
+  assert.equal(validations.length, 2);
+  assert.deepEqual(validations.map(v => ({ wh: v.args.warehouse, qty: v.args.stock_qty })), [
+    { wh: 'Gudang Utama - TC', qty: 1 },
+    { wh: 'Gudang Utama - TC', qty: 2 },
+  ]);
+});
+
+test('Scanning a Warehouse QR in Stock Entry mode shows friendly product-only message', async () => {
+  const app = harness({
+    lookup_item: async () => ({ warehouse: 'Gudang Utama - TC' }),
+  });
+  app.getEl('source').value = 'Gudang Utama - TC';
+  app.getEl('target').value = 'Gudang Produksi - TC';
+
+  await assert.rejects(() => app.api.resolveScan('Gudang Utama - TC'), /Scan label produk, bukan QR gudang/);
+});
+
+test('Material Receipt and Material Issue only require target or source warehouse respectively', async () => {
+  const app = harness({
+    lookup_item: async ({ code }) => ({
+      item_code: 'ITEM-002',
+      item_name: 'Gula Pasir',
+      uom: 'Kg',
+      conversion_factor: 1,
+      barcode: code,
+    }),
+    validate_source_scan: async () => ({ ok: true }),
+  });
+
+  app.getEl('purpose').value = 'Material Receipt';
+  app.listeners.get('purpose:change')();
+  app.getEl('target').value = 'Gudang Utama - TC';
+  await app.api.resolveScan('8990002');
+  assert.equal(app.api.rows()[0].t_warehouse, 'Gudang Utama - TC');
+  assert.equal(app.api.rows()[0].target_rack_code, 'Gudang Utama - TC');
+  assert.equal(app.api.rows()[0].s_warehouse, '');
+  assert.equal(app.calls.filter(c => c.method === 'validate_source_scan').length, 0);
+
+  const issueApp = harness({
+    lookup_item: async ({ code }) => ({
+      item_code: 'ITEM-003',
+      item_name: 'Mentega',
+      uom: 'Kg',
+      conversion_factor: 1,
+      barcode: code,
+    }),
+    validate_source_scan: async () => ({ ok: true }),
+  });
+  issueApp.getEl('purpose').value = 'Material Issue';
+  issueApp.listeners.get('purpose:change')();
+  issueApp.getEl('source').value = 'Gudang Produksi - TC';
+  await issueApp.api.resolveScan('8990003');
+  assert.equal(issueApp.api.rows()[0].s_warehouse, 'Gudang Produksi - TC');
+  assert.equal(issueApp.api.rows()[0].source_rack_code, 'Gudang Produksi - TC');
+  assert.equal(issueApp.api.rows()[0].t_warehouse, '');
+  assert.equal(issueApp.calls.filter(c => c.method === 'validate_source_scan').length, 1);
+});
+
+test('Pick List scans product directly without rack QR using Pick List warehouse or dropdown override', async () => {
+  const savedPayloads = [];
+  const app = harness({
+    lookup_item: async ({ code }) => {
+      if (code === 'WH-QR') return { warehouse: 'Gudang Utama - TC' };
+      return { item_code: 'ITEM-001', item_name: 'Tepung Terigu', uom: 'Pcs', conversion_factor: 1, barcode: code };
+    },
+    validate_source_scan: async () => ({ ok: true }),
+    save_progress: async (args) => {
+      savedPayloads.push(args);
+      return {
+        name: 'PL-001',
+        company: 'Test Co',
+        purpose: 'Delivery',
+        modified: '2026-12-11',
+        items: [{ name: 'ROW-1', item_code: 'ITEM-001', item_name: 'Tepung Terigu', warehouse: 'Gudang Utama - TC', qty: 2, stock_qty: 2, uom: 'Pcs', conversion_factor: 1 }],
+        scans: args.scans,
+      };
+    },
+  });
+
+  app.api.setPickDraft({
+    name: 'PL-001',
+    company: 'Test Co',
+    purpose: 'Delivery',
+    modified: '2026-12-11',
+    items: [{ name: 'ROW-1', item_code: 'ITEM-001', item_name: 'Tepung Terigu', warehouse: 'Gudang Utama - TC', qty: 2, stock_qty: 2, uom: 'Pcs', conversion_factor: 1 }],
+    scans: [],
+  });
+
+  await assert.rejects(() => app.api.resolvePickScan('WH-QR'), /Scan label produk, bukan QR gudang/);
+
+  // Direct scan without selecting dropdown uses row.warehouse
+  const msg = await app.api.resolvePickScan('8990001');
+  assert.match(msg, /Tepung Terigu.*\+1 Pcs/);
+  assert.equal(savedPayloads.length, 1);
+  assert.equal(savedPayloads[0].scans[0].source_rack_code, 'Gudang Utama - TC');
+
+  // Override via dropdown on a fresh Pick List
+  app.api.setPickDraft({
+    name: 'PL-002',
+    company: 'Test Co',
+    purpose: 'Delivery',
+    modified: '2026-12-11',
+    items: [{ name: 'ROW-2', item_code: 'ITEM-001', item_name: 'Tepung Terigu', warehouse: 'Gudang Utama - TC', qty: 1, stock_qty: 1, uom: 'Pcs', conversion_factor: 1 }],
+    scans: [],
+  });
+  app.getEl('pick-warehouse-select').value = 'Gudang Produksi - TC';
+  app.listeners.get('pick-warehouse-select:change')();
+  await app.api.resolvePickScan('8990001');
+  assert.equal(savedPayloads[1].scans[0].source_rack_code, 'Gudang Produksi - TC');
+});
+
+test('Camera config enables native BarcodeDetector, wide rectangular qrbox, HD fallback, and torch toggle', async () => {
+  const app = harness();
+  app.context.window.Html5QrcodeSupportedFormats = {
+    QR_CODE: 0, CODE_128: 5, EAN_13: 9, EAN_8: 10, UPC_A: 14, UPC_E: 15, CODE_39: 3, CODE_93: 4, ITF: 8, CODABAR: 2, DATA_MATRIX: 6,
+  };
+  const opts = app.api.cameraScannerOptions();
+  assert.equal(opts.useBarCodeDetectorIfSupported, true);
+  assert.ok(opts.formatsToSupport.includes(0));
+  assert.ok(opts.formatsToSupport.includes(5));
+  assert.ok(opts.formatsToSupport.includes(9));
+
+  const cfg = app.api.cameraScanConfig(true);
+  assert.equal(cfg.videoConstraints.width.ideal, 1280);
+  const box = cfg.qrbox(360, 270);
+  assert.ok(box.width > box.height, 'qrbox is wide for 1D barcodes');
+  assert.ok(box.width >= 280 && box.height >= 120);
+
+  let startAttempts = 0;
+  let torchApplied = null;
+  let ctorOpts = null;
+  app.context.Html5Qrcode = app.context.window.Html5Qrcode = class {
+    constructor(_id, o) { ctorOpts = o; }
+    async start(_cam, scanCfg) {
+      startAttempts++;
+      if (startAttempts === 1 && scanCfg.videoConstraints) throw new Error('Overconstrained');
+    }
+    getRunningTrackCameraCapabilities() {
+      return { torchFeature: () => ({ isSupported: () => true, apply: async (v) => { torchApplied = v; } }) };
+    }
+    getRunningTrackCapabilities() { return { focusMode: ['continuous'] }; }
+    async applyVideoConstraints() {}
+    async stop() {}
+    clear() {}
+  };
+
+  app.getEl('source').value = 'Gudang Utama - TC';
+  app.getEl('target').value = 'Gudang Produksi - TC';
+  await app.api.startCamera();
+  assert.equal(startAttempts, 2, 'falls back to standard constraints if HD fails');
+  assert.equal(ctorOpts.useBarCodeDetectorIfSupported, true);
+  assert.equal(app.getEl('torch-camera').classList.contains('hidden'), false);
+  await app.listeners.get('torch-camera:click')();
+  assert.equal(torchApplied, true);
+  assert.equal(app.getEl('torch-camera').textContent, 'Senter nyala');
+  await app.api.stopCamera();
+  assert.equal(app.getEl('torch-camera').classList.contains('hidden'), true);
+});
+
+test('Transfer, Receive, and Issue open as separate focused pages with isolated scan drafts', async () => {
+  const app = harness({
+    lookup_item: async ({ code }) => ({ item_code: 'ITEM-001', item_name: 'Tepung', uom: 'Pcs', conversion_factor: 1, barcode: code }),
+    validate_source_scan: async () => ({ ok: true }),
+  });
+
+  app.api.setRoute('transfer', true);
+  assert.equal(app.api.currentRoute(), 'transfer');
+  assert.equal(app.getEl('stock-title').textContent, 'Pindah Gudang');
+  assert.equal(app.getEl('stock').dataset.action, 'transfer');
+  assert.equal(app.getEl('stock-mode-pills').classList.contains('hidden'), true);
+  assert.equal(app.getEl('source-wrap').classList.contains('hidden'), false);
+  assert.equal(app.getEl('target-wrap').classList.contains('hidden'), false);
+
+  app.getEl('source').value = 'Gudang Utama - TC';
+  app.getEl('target').value = 'Gudang Produksi - TC';
+  await app.api.resolveScan('8990001');
+  assert.equal(app.api.rows().length, 1);
+
+  // Switch to Receive page -> fresh empty draft, only target warehouse visible
+  app.api.setRoute('receive', true);
+  assert.equal(app.api.currentRoute(), 'receive');
+  assert.equal(app.getEl('stock-title').textContent, 'Terima Barang');
+  assert.equal(app.getEl('stock').dataset.action, 'receive');
+  assert.equal(app.getEl('source-wrap').classList.contains('hidden'), true);
+  assert.equal(app.getEl('target-wrap').classList.contains('hidden'), false);
+  assert.equal(app.api.rows().length, 0);
+
+  // Switch to Issue page -> only source warehouse visible
+  app.api.setRoute('issue', true);
+  assert.equal(app.api.currentRoute(), 'issue');
+  assert.equal(app.getEl('stock-title').textContent, 'Keluarkan Barang');
+  assert.equal(app.getEl('stock').dataset.action, 'issue');
+  assert.equal(app.getEl('source-wrap').classList.contains('hidden'), false);
+  assert.equal(app.getEl('target-wrap').classList.contains('hidden'), true);
+  assert.equal(app.api.rows().length, 0);
+
+  // Return to Transfer page -> previous scanned item preserved
+  app.api.setRoute('transfer', true);
+  assert.equal(app.api.rows().length, 1);
+  assert.equal(app.getEl('source').value, 'Gudang Utama - TC');
+  assert.equal(app.getEl('target').value, 'Gudang Produksi - TC');
+});
+
+test('Repack page supports 2-step source & target scanning in same warehouse and submits clean Repack payload', async () => {
+  let submittedPayload = null;
+  const app = harness({
+    lookup_item: async ({ code }) => {
+      if (code === 'ZAK-25') return { item_code: 'TEPUNG-ZAK', item_name: 'Tepung 25Kg', uom: 'Zak', conversion_factor: 1, barcode: code };
+      if (code === 'PCS-1') return { item_code: 'TEPUNG-1KG', item_name: 'Tepung 1Kg', uom: 'Pcs', conversion_factor: 1, barcode: code };
+      return { item_code: 'GULA-1KG', item_name: 'Gula 1Kg', uom: 'Pcs', conversion_factor: 1, barcode: code };
+    },
+    validate_source_scan: async () => ({ ok: true }),
+    submit_entry: async (args) => {
+      submittedPayload = args;
+      return { name: 'MAT-STE-0001', docstatus: 1 };
+    },
+  });
+
+  app.api.setRoute('repack', true);
+  assert.equal(app.api.currentRoute(), 'repack');
+  assert.equal(app.getEl('stock-title').textContent, 'Repack');
+  assert.equal(app.getEl('stock').dataset.action, 'repack');
+  assert.equal(app.getEl('repack-role-tabs').classList.contains('hidden'), false);
+
+  // Same warehouse for source & target is allowed on Repack
+  app.getEl('source').value = 'Gudang Utama - TC';
+  app.getEl('target').value = 'Gudang Utama - TC';
+
+  // Step 1: Scan source item
+  await app.api.resolveScan('ZAK-25');
+  assert.equal(app.api.rows().length, 1);
+  assert.equal(app.api.rows()[0].repack_role, 'source');
+  assert.equal(app.api.rows()[0].s_warehouse, 'Gudang Utama - TC');
+  assert.equal(app.api.rows()[0].t_warehouse, '');
+  // Cannot submit yet without target item
+  assert.equal(app.getEl('save').disabled, true);
+
+  // Step 2: Switch to target item tab and scan output item
+  app.listeners.get('repack-role-target:click')();
+  await app.api.resolveScan('PCS-1');
+  assert.equal(app.api.rows().length, 2);
+  assert.equal(app.api.rows()[1].repack_role, 'target');
+  assert.equal(app.api.rows()[1].s_warehouse, '');
+  assert.equal(app.api.rows()[1].t_warehouse, 'Gudang Utama - TC');
+  assert.equal(app.getEl('save').disabled, false);
+
+  // Second different output item is blocked cleanly
+  await assert.rejects(() => app.api.resolveScan('GULA-1'), /1 jenis barang hasil/);
+
+  // Submit sends Repack payload cleanly
+  await app.api.save();
+  assert.ok(submittedPayload);
+  assert.equal(submittedPayload.purpose, 'Repack');
+  assert.equal(submittedPayload.items.length, 2);
+  assert.equal(submittedPayload.items[0].repack_role, 'source');
+  assert.equal(submittedPayload.items[1].repack_role, 'target');
+});
+
+
+
