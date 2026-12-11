@@ -137,6 +137,8 @@ window.test = {
   cameraScanConfig,
   setRoute,
   save,
+  openPickCheckDoc,
+  resolvePickCheckScan,
   currentRoute: () => lastRoute,
   rows: () => [...rows.values()],
   setPickDraft(doc) {
@@ -460,6 +462,129 @@ test('Repack page supports 2-step source & target scanning in same warehouse and
   assert.equal(submittedPayload.items[0].repack_role, 'source');
   assert.equal(submittedPayload.items[1].repack_role, 'target');
 });
+
+test('Mother label scan applies Mother UOM/qty in Transfer and blocks over-pick in Pick List', async () => {
+  const savedPicks = [];
+  const app = harness({
+    lookup_item: async ({ code }) => {
+      if (code === 'MOTHER-1') {
+        return {
+          item_code: 'ITEM-X',
+          item_name: 'Susu UHT',
+          stock_uom: 'Pcs',
+          uom: 'Pcs',
+          conversion_factor: 1,
+          scan_qty: 24,
+          explicit_uom: true,
+          label_type: 'Mother',
+          qr_value: 'ITEM-X-NOBATCH-S001',
+        };
+      }
+      if (code === 'MOTHER-2') {
+        return {
+          item_code: 'ITEM-X',
+          item_name: 'Susu UHT',
+          stock_uom: 'Pcs',
+          uom: 'Pcs',
+          conversion_factor: 1,
+          scan_qty: 24,
+          explicit_uom: true,
+          label_type: 'Mother',
+          qr_value: 'ITEM-X-NOBATCH-S002',
+        };
+      }
+      return { item_code: 'ITEM-X', item_name: 'Susu UHT', stock_uom: 'Pcs', uom: 'Pcs', conversion_factor: 1, scan_qty: 1, label_type: 'Barcode', barcode: code };
+    },
+    validate_source_scan: async () => ({ ok: true }),
+    save_progress: async (args) => {
+      savedPicks.push(args);
+      return {
+        name: 'PL-MOTHER',
+        company: 'Test Co',
+        purpose: 'Delivery',
+        modified: '2026-12-11',
+        items: [{ name: 'ROW-1', item_code: 'ITEM-X', item_name: 'Susu UHT', warehouse: 'Gudang Utama - TC', qty: 30, stock_qty: 30, uom: 'Pcs', conversion_factor: 1 }],
+        scans: args.scans,
+      };
+    },
+  });
+
+  // Transfer: 1 Mother scan adds full 24 Pcs & validates stock_qty = 24
+  app.api.setRoute('transfer', true);
+  app.getEl('source').value = 'Gudang Utama - TC';
+  app.getEl('target').value = 'Gudang Produksi - TC';
+  const toast = await app.api.resolveScan('MOTHER-1');
+  assert.match(toast, /Mother · Susu UHT.*\+24 Pcs/);
+  assert.equal(app.api.rows()[0].qty, 24);
+  assert.equal(app.api.rows()[0].label_type, 'Mother');
+  const valCall = app.calls.find(c => c.method === 'validate_source_scan');
+  assert.equal(valCall.args.stock_qty, 24);
+
+  // Pick List needing 30 Pcs: 1st Mother (24) succeeds; 2nd Mother (24 > 6 remaining) is blocked
+  app.api.setPickDraft({
+    name: 'PL-MOTHER',
+    company: 'Test Co',
+    purpose: 'Delivery',
+    modified: '2026-12-11',
+    items: [{ name: 'ROW-1', item_code: 'ITEM-X', item_name: 'Susu UHT', warehouse: 'Gudang Utama - TC', qty: 30, stock_qty: 30, uom: 'Pcs', conversion_factor: 1 }],
+    scans: [],
+  });
+  const pickMsg = await app.api.resolvePickScan('MOTHER-1');
+  assert.match(pickMsg, /Mother · Susu UHT.*\+24 Pcs/);
+  assert.equal(savedPicks[0].scans[0].qty, 24);
+  await assert.rejects(() => app.api.resolvePickScan('MOTHER-2'), /melebihi sisa Pick List.*Buka Mother/);
+});
+
+test('Ambil Barang (#pickcheck) verifies MR items read-only with zero POST writes', async () => {
+  const app = harness({
+    list_check_docs: async () => [],
+    get_check_items: async () => ({
+      name: 'MAT-MR-0001',
+      material_request_type: 'Material Transfer',
+      status: 'Pending',
+      company: 'Test Co',
+      from_warehouse: 'Gudang Utama - TC',
+      to_warehouse: 'Gudang Produksi - TC',
+      items: [
+        { row_name: 'MRI-1', idx: 1, item_code: 'TEPUNG', item_name: 'Tepung Terigu', qty: 2, uom: 'Zak', stock_uom: 'Kg', conversion_factor: 25, stock_qty: 50, from_warehouse: 'Gudang Utama - TC', to_warehouse: 'Gudang Produksi - TC' },
+      ],
+    }),
+    lookup_check_item: async ({ code }) => {
+      if (code === 'SALAH-99') return { item_code: 'GULA', item_name: 'Gula Pasir', uom: 'Kg', stock_uom: 'Kg', conversion_factor: 1, scan_qty: 1, label_type: 'Barcode' };
+      if (code === 'MOTHER-ZAK-1') return { item_code: 'TEPUNG', item_name: 'Tepung Terigu', uom: 'Zak', stock_uom: 'Kg', conversion_factor: 25, scan_qty: 1, explicit_uom: true, label_type: 'Mother', qr_value: 'TEPUNG-NOBATCH-S001' };
+      return { item_code: 'TEPUNG', item_name: 'Tepung Terigu', uom: 'Zak', stock_uom: 'Kg', conversion_factor: 25, scan_qty: 1, explicit_uom: true, label_type: 'Barcode', barcode: code };
+    },
+  });
+
+  app.api.setRoute('pickcheck', true);
+  assert.equal(app.api.currentRoute(), 'pickcheck');
+  await app.api.openPickCheckDoc('MAT-MR-0001');
+  assert.equal(app.getEl('pickcheck-done-banner').classList.contains('hidden'), true);
+
+  // Wrong item rejected immediately
+  await assert.rejects(() => app.api.resolvePickCheckScan('SALAH-99'), /SALAH BARANG.*Gula Pasir/);
+
+  // 1st scan (Mother Zak) -> 1 / 2 Zak
+  const m1 = await app.api.resolvePickCheckScan('MOTHER-ZAK-1');
+  assert.match(m1, /✓ Mother.*1 \/ 2 Zak/);
+  assert.equal(app.getEl('pickcheck-done-banner').classList.contains('hidden'), true);
+
+  // Duplicate Mother QR rejected
+  await assert.rejects(() => app.api.resolvePickCheckScan('MOTHER-ZAK-1'), /sudah discan/);
+
+  // 2nd scan (Barcode Zak) -> 2 / 2 Zak -> complete banner visible
+  const m2 = await app.api.resolvePickCheckScan('BARCODE-ZAK');
+  assert.match(m2, /✓ Tepung Terigu.*2 \/ 2 Zak/);
+  assert.equal(app.getEl('pickcheck-done-banner').classList.contains('hidden'), false);
+
+  // Over-scan rejected
+  await assert.rejects(() => app.api.resolvePickCheckScan('BARCODE-ZAK'), /sudah lengkap/);
+
+  // Strictly read-only: ZERO POST calls made to ERPNext!
+  assert.equal(app.calls.filter(c => c.post).length, 0);
+});
+
+
 
 
 

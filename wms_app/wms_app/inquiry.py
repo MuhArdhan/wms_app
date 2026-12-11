@@ -290,3 +290,131 @@ def get_dashboard_counts(company=None):
 		)
 
 	return counts
+
+
+@frappe.whitelist(methods=["GET"])
+def list_check_docs(company=None, query=""):
+	"""Read-only list of open Material Requests for crew pick-checking (no ERPNext writes)."""
+	if not frappe.has_permission("Material Request", "read"):
+		frappe.throw(_("Tidak ada izin membaca Material Request."), frappe.PermissionError)
+
+	filters = {
+		"docstatus": 1,
+		"material_request_type": ("in", ["Material Transfer", "Material Issue"]),
+		"status": ("not in", ["Transferred", "Issued", "Cancelled", "Stopped"]),
+	}
+	if company:
+		filters["company"] = company
+
+	rows = frappe.get_list(
+		"Material Request",
+		filters=filters,
+		fields=[
+			"name",
+			"material_request_type",
+			"status",
+			"company",
+			"schedule_date",
+			"set_from_warehouse",
+			"set_warehouse",
+		],
+		order_by="modified desc",
+		limit_page_length=100,
+	)
+	q = str(query or "").strip().lower()
+	if q:
+		rows = [
+			r
+			for r in rows
+			if q in (r.name or "").lower()
+			or q in (r.set_from_warehouse or "").lower()
+			or q in (r.set_warehouse or "").lower()
+			or q in (r.material_request_type or "").lower()
+		]
+	if not rows:
+		return []
+
+	mr_names = [r.name for r in rows]
+	counts_by_mr = {}
+	for row in frappe.get_all(
+		"Material Request Item",
+		filters={"parent": ("in", mr_names)},
+		fields=["parent"],
+		limit_page_length=0,
+	):
+		counts_by_mr[row.parent] = counts_by_mr.get(row.parent, 0) + 1
+
+	return [
+		{
+			"name": r.name,
+			"material_request_type": r.material_request_type or "",
+			"status": r.status or "",
+			"company": r.company or "",
+			"schedule_date": str(r.schedule_date) if r.schedule_date else "",
+			"from_warehouse": r.set_from_warehouse or "",
+			"to_warehouse": r.set_warehouse or "",
+			"item_count": counts_by_mr.get(r.name, 0),
+		}
+		for r in rows
+	]
+
+
+@frappe.whitelist(methods=["GET"])
+def get_check_items(mr_name):
+	"""Read-only item checklist for a submitted Material Request (never edits any document)."""
+	if not frappe.has_permission("Material Request", "read"):
+		frappe.throw(_("Tidak ada izin membaca Material Request."), frappe.PermissionError)
+	mr_name = str(mr_name or "").strip()
+	if not mr_name or not frappe.db.exists("Material Request", mr_name):
+		frappe.throw(_("Material Request {0} tidak ditemukan.").format(frappe.bold(mr_name or "")))
+	doc = frappe.get_doc("Material Request", mr_name)
+	doc.check_permission("read")
+	if doc.docstatus != 1:
+		frappe.throw(_("Pilih Material Request yang sudah disubmit."))
+	if doc.status in ("Transferred", "Issued", "Cancelled", "Stopped"):
+		frappe.throw(_("Material Request {0} sudah selesai atau dibatalkan.").format(frappe.bold(doc.name)))
+
+	items = []
+	for row in doc.get("items") or []:
+		cf = flt(row.conversion_factor) or 1.0
+		total_qty = flt(row.qty, 6)
+		ordered_qty = flt(row.ordered_qty, 6)
+		remaining_qty = flt(max(0.0, total_qty - ordered_qty), 6)
+		if remaining_qty <= 0:
+			continue
+		items.append(
+			{
+				"row_name": row.name,
+				"idx": cint(row.idx),
+				"item_code": row.item_code,
+				"item_name": row.item_name or row.item_code,
+				"qty": remaining_qty,
+				"uom": row.uom or row.stock_uom,
+				"stock_uom": row.stock_uom or row.uom,
+				"conversion_factor": cf,
+				"stock_qty": flt(remaining_qty * cf, 6),
+				"from_warehouse": row.from_warehouse or doc.set_from_warehouse or "",
+				"to_warehouse": row.warehouse or doc.set_warehouse or "",
+			}
+		)
+
+	return {
+		"name": doc.name,
+		"material_request_type": doc.material_request_type or "",
+		"status": doc.status or "",
+		"company": doc.company or "",
+		"schedule_date": str(doc.schedule_date) if doc.schedule_date else "",
+		"from_warehouse": doc.set_from_warehouse or "",
+		"to_warehouse": doc.set_warehouse or "",
+		"items": items,
+	}
+
+
+@frappe.whitelist(methods=["GET"])
+def lookup_check_item(code, company=None):
+	"""Read-only product lookup (Mother/Unit QR + Item Barcode UOM) for Ambil Barang checklist."""
+	if not frappe.has_permission("Item", "read"):
+		frappe.throw(_("Tidak ada izin membaca data Item."), frappe.PermissionError)
+	from wms_app.wms_app.stock_entry_scan import resolve_item
+
+	return resolve_item(code, company)

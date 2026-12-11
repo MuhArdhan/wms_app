@@ -156,6 +156,25 @@
 .repack-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;margin-right:6px;vertical-align:middle}
 .repack-badge.source{background:color-mix(in srgb,#f59e0b 18%,var(--card));color:#d97706}
 .repack-badge.target{background:color-mix(in srgb,#22c55e 18%,var(--card));color:#16a34a}
+.repack-badge.mother{background:color-mix(in srgb,#8b5cf6 18%,var(--card));color:#7c3aed}
+.destination-icon.pickcheck{background:color-mix(in srgb,#10b981 15%,var(--card));color:#10b981}
+#pickcheck{--field-bg:color-mix(in srgb,var(--card) 82%,var(--bg));--accent-bg:color-mix(in srgb,#10b981 8%,var(--card))}
+#pickcheck .card{padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px rgb(0 0 0 / 5%)}
+#pickcheck .card>.bar{margin-bottom:14px;align-items:center}
+#pickcheck h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin-bottom:0}
+#pickcheck input{min-height:46px;border-radius:11px;background:var(--field-bg);font-size:16px}
+#pickcheck button{min-height:44px;border-radius:11px}
+#pickcheck .secondary{background:color-mix(in srgb,var(--card) 70%,var(--line));color:var(--text);border:1px solid var(--line)}
+#pickcheck #pickcheck-back{font-size:12px;padding:8px 12px;min-height:36px!important}
+#pickcheck .pickcheck-readonly-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+#pickcheck .pickcheck-done-banner{padding:14px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,var(--card));border:1px solid color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green);font-weight:700;text-align:center;margin-top:12px}
+#pickcheck .pick-row{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);min-width:0;margin-bottom:10px}
+#pickcheck .pick-row.done{border-color:color-mix(in srgb,var(--green) 35%,var(--line));background:color-mix(in srgb,var(--green) 5%,var(--card))}
+#pickcheck .pick-row .bar{margin:0 0 6px;align-items:flex-start;gap:12px}
+#pickcheck .pick-row strong{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+#pickcheck .pick-row small{font-size:12px;color:var(--muted)}
+#pickcheck .pick-row button{margin-top:8px;min-height:34px;font-size:11px;padding:6px 10px}
+#pickcheck-camera-button{min-height:48px;font-size:14px;background:#10b981;color:#fff}
 #stock .item{padding:14px 0;gap:10px;align-items:flex-start}
 #stock .item-info strong{font-size:14px;line-height:1.5;margin-bottom:4px}
 #stock .item-info small{display:block;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
@@ -291,10 +310,11 @@
 <button id="home-quick-cam" type="button" aria-label="Scan cek stok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg><span>Cek Stok</span></button>
 </div>
 <div class="wms-tile-grid">
+<button id="choose-pickcheck" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pickcheck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span id="badge-pickcheck" class="wms-tile-badge green hidden"></span></div><strong>Ambil Barang</strong></button>
 <button id="choose-stock" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7v4M6 17v-4"/></svg></span><span id="badge-transfers" class="wms-tile-badge hidden"></span></div><strong>Pindah Gudang</strong></button>
 <button id="choose-repack" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon repack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M12 12 4 7m8 5 8-5m-8 5v9"/></svg></span></div><strong>Repack</strong></button>
 <button id="choose-issue" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon issue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span></div><strong>Keluarkan Barang</strong></button>
-<button id="choose-pick" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 3h6v3H9zM6 5H4v16h16V5h-2M8 11l2 2 4-4M8 18h8"/></svg></span><span id="badge-picks" class="wms-tile-badge amber hidden"></span></div><strong>Ambil Barang</strong></button>
+<button id="choose-pick" class="wms-tile wms-tile-wide" type="button"><div class="wms-tile-top"><span class="destination-icon pick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 3h6v3H9zM6 5H4v16h16V5h-2M8 11l2 2 4-4M8 18h8"/></svg></span><span id="badge-picks" class="wms-tile-badge amber hidden"></span></div><strong>Pick List</strong></button>
 </div>
 <div class="hidden" aria-hidden="true">
 <button id="choose-receive" type="button" tabindex="-1"><span id="badge-receipts" class="hidden"></span></button>
@@ -386,6 +406,30 @@
 </div>
 <div id="inquiry-result" class="card hidden"></div>
 </section>
+<section id="pickcheck" class="hidden">
+<div class="card"><div class="bar"><h2>Ambil Barang</h2><button id="pickcheck-back" class="secondary" type="button">Kembali</button></div>
+<div id="pickcheck-picker-wrap">
+<input id="pickcheck-search" type="search" placeholder="Cari nomor Material Request atau gudang…" aria-label="Cari Material Request">
+<p id="pickcheck-list-status" class="count" role="status" aria-live="polite" style="margin:12px 0 0"></p>
+<div id="pickcheck-doc-list"></div>
+</div>
+<div id="pickcheck-active-wrap" class="hidden">
+<div id="pickcheck-summary" class="source-summary"></div>
+<div class="pick-actions" style="margin-top:12px"><button id="pickcheck-clear" class="secondary" type="button">Ganti MR</button><button id="pickcheck-reset" class="secondary" type="button">Reset</button></div>
+</div>
+</div>
+<section id="pickcheck-guide-section" class="card hidden">
+<div class="bar"><h2>Daftar Ambil</h2><span id="pickcheck-guide-count" class="count"></span></div>
+<div id="pickcheck-guide-list"></div>
+<div id="pickcheck-done-banner" class="pickcheck-done-banner hidden">✓ Semua barang sudah lengkap!</div>
+</section>
+<div id="pickcheck-scan-section" class="card hidden">
+<details class="stock-manual" style="margin-top:0;margin-bottom:12px"><summary>Input manual / handheld</summary>
+<div class="row" style="margin-top:8px"><input id="pickcheck-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pickcheck-manual-add" type="button">Cek</button></div>
+</details>
+<button id="pickcheck-camera-button" class="full" type="button">Scan Barang</button>
+</div>
+</section>
 </main>
 <div id="settings-panel" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="source-panel"><div class="bar"><h2 id="settings-title">Pengaturan printer</h2><button id="close-settings" class="secondary icon-button" type="button" aria-label="Tutup pengaturan printer">×</button></div>
 <label for="packing-qz-mode">Cetak melalui</label><select id="packing-qz-mode"><option value="local">PC ini — QZ Tray lokal (tes di komputer)</option><option value="remote">PC lain melalui LAN — WSS (HP)</option></select>
@@ -451,10 +495,11 @@ let packingBox=null, packingBusy=false, packingSubmitting=false, inquiryBusy=fal
  let packingQzClient=null, packingQzLoading=null, packingQzSettingsLoaded=false, packingPrintBoxName=null;
 let setup, rows = new Map(), rowId = 0, scannedWarehouse = '', sourceGuide = null, sourceSearchTimer = null, sourceListRequest = 0, busy = false, camera = null, cameraActive = false, lastCode = '', lastSeen = 0, scanTask = null, sourceRack = '';
 let mode='stock', pickDraft=null, pickScans=[], pickWarehouse='', pickListRequest=0, pickSearchTimer=null, pickBusy=false;
+let pickCheckDoc=null, pickCheckScans=[], pickCheckQrValues=new Set(), pickCheckBusy=false, pickCheckListRequest=0, pickCheckSearchTimer=null;
  let routeReady=false, lastRoute='home', sourceLoading=false, pickLoading=false, cameraStarting=false;
  const STOCK_ROUTES={transfer:'Material Transfer',receive:'Material Receipt',issue:'Material Issue',repack:'Repack'};
- const topSections=['home','stock','pick','delivery','packing','inquiry'];
- const routes=new Set(['home','stock','transfer','receive','issue','repack','pick','delivery','packing','inquiry']);
+ const topSections=['home','stock','pick','pickcheck','delivery','packing','inquiry'];
+ const routes=new Set(['home','stock','transfer','receive','issue','repack','pick','pickcheck','delivery','packing','inquiry']);
  const stockWorkspaces={transfer:null,receive:null,issue:null,repack:null};
  let activeStockKey='transfer', repackRole='source';
  function stockKeyForPurpose(purpose) {
@@ -506,7 +551,7 @@ let mode='stock', pickDraft=null, pickScans=[], pickWarehouse='', pickListReques
  }
  function routeFromHash() { const route=location.hash.slice(1).toLowerCase(); return routes.has(route)?route:'home'; }
  function navigationBusy() {
-   return packingBusy || packingSubmitting || packingPrintConfirming || printerSettingsOpen || inquiryBusy || camera || cameraActive || cameraStarting || scanTask || busy || pickBusy || deliveryBusy || restoringSession || sourceLoading || pickLoading || !$('camera-modal').classList.contains('hidden');
+   return packingBusy || packingSubmitting || packingPrintConfirming || printerSettingsOpen || inquiryBusy || pickCheckBusy || camera || cameraActive || cameraStarting || scanTask || busy || pickBusy || deliveryBusy || restoringSession || sourceLoading || pickLoading || !$('camera-modal').classList.contains('hidden');
  }
  function setRoute(route, replace=false) {
   if(!routeReady) return;
@@ -538,6 +583,7 @@ let mode='stock', pickDraft=null, pickScans=[], pickWarehouse='', pickListReques
   else if(route==='stock') $('stock').dataset.action=stockKeyForPurpose($('purpose').value);
   if(route==='delivery') {clearStatus();renderDeliveryHistory();}
   if(route==='pick' && !pickDraft && !savedSession) loadPickNames();
+  if(route==='pickcheck') {clearStatus();if(!pickCheckDoc) loadPickCheckDocs(); else renderPickCheck();}
   if(route==='delivery') $('delivery-input').focus();
   if(route==='inquiry') {clearStatus();$('inquiry-input').focus();}
    if(route==='packing' && !packingBox) {
@@ -804,7 +850,8 @@ function rebuildQrSets() {
 }
 async function undoScan() {
  if(scanTask || busy || pickBusy) return;
- if(mode==='pick') { if(!pickScans.length) return; try {await savePickProgress(pickScans.slice(0,-1));} catch(e) {message(e.message,'error');} }
+ if(mode==='pickcheck') { if(!pickCheckScans.length) return; pickCheckScans=pickCheckScans.slice(0,-1); persistPickCheck(); renderPickCheck(); }
+ else if(mode==='pick') { if(!pickScans.length) return; try {await savePickProgress(pickScans.slice(0,-1));} catch(e) {message(e.message,'error');} }
  else if(stockUndo.length) { const snapshot=stockUndo.pop(); rows=new Map(snapshot.rows);rowId=snapshot.rowId;sourceRack=snapshot.sourceRack;rebuildQrSets();render(); }
  lastCode='';
 }
@@ -980,6 +1027,12 @@ function updateCameraPrompt() {
  if(mode==='delivery') {
   $('camera-title').textContent='Scan Delivery Note';
   $('camera-help').textContent='Arahkan kamera ke QR Delivery Note.';
+ } else if(mode==='pickcheck') {
+  const doneCount=pickCheckDoc?pickCheckDoc.items.filter(r=>Math.abs(pickCheckProgress(r)-r.stock_qty)<=0.000001).length:0;
+  $('camera-title').textContent='Ambil Barang';
+  $('camera-help').textContent='Scan barcode atau QR produk yang diambil.';
+  $('camera-expected').textContent=pickCheckDoc?'MR: '+pickCheckDoc.name:'';
+  $('camera-count').textContent=pickCheckDoc?(doneCount+' / '+pickCheckDoc.items.length+' lengkap'):'';
  } else if(mode==='pick') {
   const chosenWh=$('pick-warehouse-select')?.value || pickWarehouse;
   $('camera-title').textContent='Scan Label Produk';
@@ -998,9 +1051,9 @@ function updateCameraPrompt() {
   $('camera-expected').textContent=routeText?'Gudang: '+routeText:'';
  }
  $('camera-steps').replaceChildren();
- const pick=mode==='pick';
+ const pick=mode==='pick', pickCheck=mode==='pickcheck';
  if(mode==='delivery') $('camera-expected').textContent='';
- $('undo-camera').classList.toggle('hidden',mode==='delivery');$('undo-camera').disabled=!!scanTask || busy || pickBusy || (pick?!pickScans.length:!stockUndo.length);
+ $('undo-camera').classList.toggle('hidden',mode==='delivery');$('undo-camera').disabled=!!scanTask || busy || pickBusy || (pickCheck?!pickCheckScans.length:pick?!pickScans.length:!stockUndo.length);
  $('undo-stock').disabled=!!scanTask || busy || !stockUndo.length;
  $('undo-stock').classList.toggle('hidden',!stockUndo.length);
  $('pick-reload').disabled=pickBusy || !!scanTask;
@@ -1246,11 +1299,20 @@ function render() {
   const div = document.createElement('div'); div.className = 'item';
   const info = document.createElement('div'); info.className = 'item-info';
   const name = document.createElement('strong');
-  if(item.repack_role) {
-   const badge=document.createElement('span');
-   badge.className='repack-badge '+item.repack_role;
-   badge.textContent=item.repack_role==='source'?'ASAL':'HASIL';
-   name.append(badge, document.createTextNode(item.item_name || item.item_code));
+  if(item.repack_role || item.label_type==='Mother') {
+   if(item.repack_role) {
+    const badge=document.createElement('span');
+    badge.className='repack-badge '+item.repack_role;
+    badge.textContent=item.repack_role==='source'?'ASAL':'HASIL';
+    name.append(badge);
+   }
+   if(item.label_type==='Mother') {
+    const mBadge=document.createElement('span');
+    mBadge.className='repack-badge mother';
+    mBadge.textContent='MOTHER';
+    name.append(mBadge);
+   }
+   name.append(document.createTextNode(item.item_name || item.item_code));
   } else {
    name.textContent = item.item_name || item.item_code;
   }
@@ -1327,14 +1389,25 @@ async function resolveScan(code) {
    const matchRow=(row,key)=>row.item_code===item.item_code && (!key || row.guide_key===key) && (!manualRepack || row.repack_role===repackRole) && (sourceGuide || !item.explicit_uom || row.uom===item.uom) && (!!row.qr_values?.length===!!item.qr_value) && (item.qr_value ? (row.batch_no || '')===(item.batch_no || '') : (!item.batch_no || !row.batch_no || row.batch_no===item.batch_no)) && (!needsSource || row.s_warehouse===selectedSource) && (!needsTarget || row.t_warehouse===selectedTarget);
  const existing=[...rows.values()].find(row=>matchRow(row,guide?.key));
   const record=existing || {...item, qty:0, qr_values:[], uom:guide?.uom || item.uom, conversion_factor:guide ? guide.stock_qty/guide.qty : item.conversion_factor, guide_key:guide?.key || '', repack_role:manualRepack?repackRole:'', s_warehouse:selectedSource, t_warehouse:selectedTarget};
- const remaining=guide?Math.max(0,guide.stock_qty-guideProgress(guide.key)):1;
-  const scanQty=guide?Math.min(1,remaining/(guide.stock_qty/guide.qty)):1;
+ const itemScanQty=Number(item.scan_qty)>0?Number(item.scan_qty):1;
+ const itemStockQty=itemScanQty*(Number(item.conversion_factor)||1);
+ let scanQty=itemScanQty;
+ if(guide) {
+  const guideFactor=guide.stock_qty/guide.qty;
+  const remaining=Math.max(0,guide.stock_qty-guideProgress(guide.key));
+  if(item.label_type==='Mother' && itemStockQty>remaining+0.000001) {
+   throw new Error('Isi Mother ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa panduan ('+Number(remaining.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Mother terlebih dahulu untuk ambil sebagian.');
+  }
+  const desiredStock=(item.label_type==='Mother' || item.explicit_uom)?itemStockQty:guideFactor;
+  scanQty=Math.min(desiredStock,remaining)/guideFactor;
+ }
   if(needsSource) {
    const total=[...rows.values()].filter(row=>row.item_code===item.item_code && row.s_warehouse===selectedSource && (row.batch_no || '')===(item.batch_no || '')).reduce((sum,row)=>sum+row.qty*row.conversion_factor,0)+scanQty*record.conversion_factor;
    await call('validate_source_scan',{code,company:$('company').value,warehouse:selectedSource,stock_qty:total});
   }
   checkpointStock();
  record.qty=Number((record.qty + scanQty).toFixed(6));
+ if (item.label_type==='Mother') record.label_type='Mother';
  if (item.barcode) record.barcode=item.barcode;
  if (item.batch_no) record.batch_no=item.batch_no;
  if (item.qr_value) { record.qr_values.push(item.qr_value); scannedQrValues.add(item.qr_value); }
@@ -1343,7 +1416,8 @@ async function resolveScan(code) {
  if (needsTarget) { record.t_warehouse=selectedTarget; record.target_rack_code=selectedTarget; }
  if (!existing) rows.set(++rowId, record);
  render();
- return (item.item_name || item.item_code) + ' · +' + Number(scanQty.toFixed(3)) + ' ' + record.uom + ' · total ' + record.qty;
+ const tag=item.label_type==='Mother'?'Mother · ':'';
+ return tag + (item.item_name || item.item_code) + ' · +' + Number(scanQty.toFixed(3)) + ' ' + record.uom + ' · total ' + record.qty;
 }
 function enqueueScan(code) {
  if (scanQueue.length >= 30) { scanToast('Terlalu banyak scan menunggu. Arahkan kamera sebentar lagi.', 'error'); return; }
@@ -1358,7 +1432,7 @@ function enqueueScan(code) {
        scanToast(summary);
        setTimeout(()=>finishCamera(),250);
       } else if(mode==='delivery') { await submitDelivery(value); scanToast($('status').textContent,$('status').classList.contains('error')?'error':''); }
-      else scanToast(await (mode==='packing'?submitPackingScan(value):mode==='pick'?resolvePickScan(value):resolveScan(value)));
+      else scanToast(await (mode==='pickcheck'?resolvePickCheckScan(value):mode==='packing'?submitPackingScan(value):mode==='pick'?resolvePickScan(value):resolveScan(value)));
      }
     catch(e) { scanToast(e.message || String(e), 'error'); }
    }
@@ -1405,7 +1479,7 @@ async function stopCamera() {
  lastCode='';
 }
 async function startCamera() {
-  if (mode!=='delivery' && mode!=='packing' && mode!=='inquiry' && (mode==='pick' ? !pickDraft : !$('company').value)) { message(mode==='pick'?'Ambil draft Pick List sebelum scan.':'Pilih perusahaan sebelum scan.', 'error'); return; }
+  if (mode!=='delivery' && mode!=='packing' && mode!=='inquiry' && (mode==='pickcheck' ? !pickCheckDoc : mode==='pick' ? !pickDraft : !$('company').value)) { message(mode==='pickcheck'?'Pilih Material Request sebelum scan.':mode==='pick'?'Ambil draft Pick List sebelum scan.':'Pilih perusahaan sebelum scan.', 'error'); return; }
   if (mode==='stock' && !sourceGuide) {
    const p=$('purpose').value;
    if (p==='Repack') {
@@ -1422,7 +1496,7 @@ async function startCamera() {
  try {const Audio=window.AudioContext || window.webkitAudioContext;if(Audio && !audioContext) audioContext=new Audio();audioContext?.resume().catch(()=>{});} catch {}
   updateCameraPrompt();
  $('scan-toasts').replaceChildren(); $('camera-modal').classList.remove('hidden'); document.body.classList.add('scanning');
-  const button=$(mode==='inquiry'?'inquiry-camera-button':mode==='delivery'?'delivery-camera-button':mode==='pick'?'pick-camera-button':mode==='packing'?'packing-camera-button':'camera-button'); button.disabled=true;
+  const button=$(mode==='inquiry'?'inquiry-camera-button':mode==='pickcheck'?'pickcheck-camera-button':mode==='delivery'?'delivery-camera-button':mode==='pick'?'pick-camera-button':mode==='packing'?'packing-camera-button':'camera-button'); button.disabled=true;
  try {
   cameraStarting=true;
   const current=new Html5Qrcode('scanner-camera',cameraScannerOptions()); camera=current;
@@ -1646,11 +1720,19 @@ async function resolvePickScan(code) {
  if(item.serial_no && pickScans.some(scan=>scan.serial_no===item.serial_no)) throw new Error('Serial No ini sudah discan.');
  const rowBatch=pickScans.find(scan=>scan.row_name===row.name && scan.batch_no)?.batch_no;
  if(rowBatch && item.batch_no && rowBatch!==item.batch_no) throw new Error('Baris Pick List sudah memakai batch lain.');
-  const qty=Math.min(1,(row.stock_qty-pickProgress(row))/row.conversion_factor);
+  const remainingStock=Math.max(0,row.stock_qty-pickProgress(row));
+  const itemScanQty=Number(item.scan_qty)>0?Number(item.scan_qty):1;
+  const itemStockQty=itemScanQty*(Number(item.conversion_factor)||1);
+  if(item.label_type==='Mother' && itemStockQty>remainingStock+0.000001) {
+   throw new Error('Isi Mother ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa Pick List ('+Number(remainingStock.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Mother terlebih dahulu.');
+  }
+  const desiredStock=(item.label_type==='Mother' || item.explicit_uom)?itemStockQty:row.conversion_factor;
+  const qty=Number((Math.min(desiredStock,remainingStock)/row.conversion_factor).toFixed(6));
   const total=pickScans.filter(scan=>scan.source_rack_code===effectiveWh && (scan.batch_no || '')===(item.batch_no || '') && pickDraft.items.find(entry=>entry.name===scan.row_name)?.item_code===item.item_code).reduce((sum,scan)=>sum+scan.qty*pickDraft.items.find(entry=>entry.name===scan.row_name).conversion_factor,0)+qty*row.conversion_factor;
   await call('validate_source_scan',{code,company:pickDraft.company,warehouse:effectiveWh,stock_qty:total},false,pickApi);
   await savePickProgress([...pickScans,{row_name:row.name,code,qty,source_rack_code:effectiveWh,serial_no:item.serial_no || '',batch_no:item.batch_no || '',qr_value:item.qr_value || ''}]);
- return (item.item_name || item.item_code)+' · +'+Number(qty.toFixed(3))+' '+row.uom;
+ const tag=item.label_type==='Mother'?'Mother · ':'';
+ return tag+(item.item_name || item.item_code)+' · +'+Number(qty.toFixed(3))+' '+row.uom;
 }
 async function submitPick() {
  if(pickBusy || !pickComplete()) return;
@@ -1670,7 +1752,7 @@ function loadDashboardCounts() {
  const company=$('company')?.value || '';
  call('get_dashboard_counts',company?{company}:{},false,inquiryApi).then(counts=>{
   if(!counts || typeof counts!=='object') return;
-  for(const [id,val] of [['badge-transfers',counts.pending_transfers],['badge-receipts',counts.pending_receipts],['badge-picks',counts.pending_picks]]) {
+  for(const [id,val] of [['badge-pickcheck',counts.pending_transfers],['badge-transfers',counts.pending_transfers],['badge-receipts',counts.pending_receipts],['badge-picks',counts.pending_picks]]) {
    const n=Number(val)||0, el=$(id);
    if(!el) continue;
    el.textContent=n>99?'99+':String(n);
@@ -1681,7 +1763,10 @@ function loadDashboardCounts() {
 async function init() {
   try {
    const r=await fetch('/api/method/frappe.auth.get_logged_user',{credentials:'include'}); const data=await r.json(); if(!r.ok || !data.message || data.message==='Guest') return;
-   sessionUser=data.message;$('user').textContent=data.message; $('login').classList.add('hidden'); setup=await call('get_setup'); fillPurposes(); fill($('company'),setup.companies,'Pilih perusahaan'); fill($('source-company'),setup.companies,'Pilih perusahaan'); if(setup.companies.includes(setup.default_company)) $('company').value=setup.default_company; $('stock-advanced').classList.toggle('hidden',(setup.companies || []).length<=1); updateWarehouses(); updatePurpose(); updateSourceTypes(); loadDashboardCounts();
+   sessionUser=data.message;$('user').textContent=data.message; $('login').classList.add('hidden');
+   try { setup=await call('get_setup'); } catch { setup={companies:[],default_company:'',purposes:[],warehouses:[],sources:{}}; }
+   if(setup.purposes.length) fillPurposes();
+   fill($('company'),setup.companies,'Pilih perusahaan'); fill($('source-company'),setup.companies,'Pilih perusahaan'); if(setup.companies.includes(setup.default_company)) $('company').value=setup.default_company; $('stock-advanced').classList.toggle('hidden',(setup.companies || []).length<=1); updateWarehouses(); updatePurpose(); updateSourceTypes(); loadDashboardCounts();
    try {const saved=JSON.parse(localStorage.getItem(sessionKey()) || 'null');if(saved?.version===1 && Array.isArray(saved.stock?.rows) && Array.isArray(saved.pick?.scans)) savedSession=saved;} catch {}
    const requestedRoute=location.hash ? routeFromHash() : savedSession?.mode==='pick'?'pick':savedSession?'stock':'home';
    routeReady=true;
@@ -1822,7 +1907,165 @@ async function submitStockManual() {
  }
  input.focus();
 }
-for(const name of ['pick','delivery','packing','inquiry']) $('choose-'+name).addEventListener('click',()=>navigate(name));
+function pickCheckStorageKey(mrName) { return 'wms-pickcheck-v1:'+(sessionUser || 'user')+':'+mrName; }
+function persistPickCheck() {
+ if(!pickCheckDoc) return;
+ pickCheckQrValues.clear();
+ pickCheckScans.forEach(s=>{if(s.qr_value) pickCheckQrValues.add(s.qr_value);});
+ try {
+  if(!pickCheckScans.length) localStorage.removeItem(pickCheckStorageKey(pickCheckDoc.name));
+  else localStorage.setItem(pickCheckStorageKey(pickCheckDoc.name),JSON.stringify({scans:pickCheckScans}));
+ } catch {}
+}
+function pickCheckProgress(row) {
+ return pickCheckScans.filter(s=>s.row_name===row.row_name).reduce((sum,s)=>sum+s.stock_qty,0);
+}
+function renderPickCheck() {
+ const hasDoc=!!pickCheckDoc;
+ $('pickcheck-picker-wrap').classList.toggle('hidden',hasDoc);
+ $('pickcheck-active-wrap').classList.toggle('hidden',!hasDoc);
+ $('pickcheck-guide-section').classList.toggle('hidden',!hasDoc);
+ $('pickcheck-scan-section').classList.toggle('hidden',!hasDoc);
+ const list=$('pickcheck-guide-list'); list.replaceChildren();
+ if(!pickCheckDoc) return;
+ const route=[pickCheckDoc.from_warehouse,pickCheckDoc.to_warehouse].filter(Boolean).join(' → ');
+ $('pickcheck-summary').textContent=[pickCheckDoc.name,pickCheckDoc.material_request_type,route].filter(Boolean).join(' · ');
+ let done=0;
+ pickCheckDoc.items.forEach(row=>{
+  const progressStock=pickCheckProgress(row);
+  const complete=Math.abs(progressStock-row.stock_qty)<=0.000001;
+  if(complete) done++;
+  const div=document.createElement('div'); div.className='pick-row'+(complete?' done':'');
+  const heading=document.createElement('div'); heading.className='bar';
+  const name=document.createElement('strong'); name.textContent=(complete?'✓ ':'')+(row.item_name || row.item_code);
+  const scannedUom=Number((progressStock/(row.conversion_factor || 1)).toFixed(3));
+  const targetUom=Number((row.qty || 0).toFixed(3));
+  const count=document.createElement('span'); count.textContent=scannedUom+' / '+targetUom+' '+row.uom;
+  heading.append(name,count);
+  const whLine=[row.from_warehouse?'Ambil: '+row.from_warehouse:'',row.to_warehouse?'Ke: '+row.to_warehouse:''].filter(Boolean).join(' → ');
+  const meta=document.createElement('small'); meta.textContent=[row.item_code,whLine].filter(Boolean).join(' · ');
+  div.append(heading,meta);
+  let last=-1; for(let i=pickCheckScans.length-1;i>=0;i--) if(pickCheckScans[i].row_name===row.row_name) {last=i;break;}
+  if(last>=0) {
+   const undoBtn=document.createElement('button'); undoBtn.type='button'; undoBtn.className='secondary'; undoBtn.textContent='Batalkan scan terakhir';
+   undoBtn.addEventListener('click',()=>{ if(scanTask) return; pickCheckScans=pickCheckScans.filter((_,idx)=>idx!==last); persistPickCheck(); renderPickCheck(); });
+   div.append(undoBtn);
+  }
+  list.append(div);
+ });
+ $('pickcheck-guide-count').textContent=done+' / '+pickCheckDoc.items.length+' lengkap';
+ $('pickcheck-done-banner').classList.toggle('hidden',!pickCheckDoc.items.length || done<pickCheckDoc.items.length);
+ updateCameraPrompt();
+}
+async function loadPickCheckDocs() {
+ const request=++pickCheckListRequest;
+ $('pickcheck-list-status').textContent='Memuat Material Request…';
+ $('pickcheck-doc-list').replaceChildren();
+ try {
+  const company=$('company')?.value || '';
+  const docs=await call('list_check_docs',{...(company?{company}:{}),query:$('pickcheck-search').value || ''},false,inquiryApi);
+  if(request!==pickCheckListRequest) return;
+  const list=$('pickcheck-doc-list'); list.replaceChildren();
+  docs.forEach(doc=>{
+   const card=document.createElement('div'); card.className='pick-document-card'; card.style.cssText='border:1px solid var(--line);border-radius:12px;background:var(--field-bg);margin-top:10px';
+   const bar=document.createElement('div'); bar.className='bar';
+   const title=document.createElement('strong'); title.textContent=doc.name;
+   const badge=document.createElement('span'); badge.className='picking-badge'; badge.textContent=doc.item_count+' item';
+   bar.append(title,badge); card.append(bar);
+   const route=[doc.from_warehouse?'Asal: '+doc.from_warehouse:'',doc.to_warehouse?'Tujuan: '+doc.to_warehouse:''].filter(Boolean).join(' → ');
+   for(const text of [[doc.material_request_type,doc.status].filter(Boolean).join(' · '),route,doc.schedule_date?'Jadwal: '+doc.schedule_date:'']) {
+    if(!text) continue; const p=document.createElement('p'); p.textContent=text; card.append(p);
+   }
+   const btn=document.createElement('button'); btn.type='button'; btn.textContent='Mulai Ambil';
+   btn.addEventListener('click',()=>openPickCheckDoc(doc.name));
+   card.append(btn); list.append(card);
+  });
+  $('pickcheck-list-status').textContent=docs.length?docs.length+' Material Request terbuka':'Tidak ada Material Request terbuka.';
+ } catch(e) {
+  if(request===pickCheckListRequest) { $('pickcheck-list-status').textContent=e.message; message(e.message,'error'); }
+ }
+}
+async function openPickCheckDoc(mrName) {
+ if(pickCheckBusy) return;
+ pickCheckBusy=true;
+ try {
+  const doc=await call('get_check_items',{mr_name:mrName},false,inquiryApi);
+  pickCheckDoc=doc;
+  pickCheckScans=[];
+  try {
+   const saved=JSON.parse(localStorage.getItem(pickCheckStorageKey(doc.name)) || 'null');
+   if(Array.isArray(saved?.scans)) {
+    const validRows=new Set(doc.items.map(r=>r.row_name));
+    pickCheckScans=saved.scans.filter(s=>validRows.has(s.row_name) && Number(s.stock_qty)>0);
+   }
+  } catch {}
+  persistPickCheck();
+  renderPickCheck();
+  clearStatus();
+ } catch(e) {
+  message(e.message,'error');
+ } finally {
+  pickCheckBusy=false;
+ }
+}
+function clearPickCheck() {
+ if(scanTask || pickCheckBusy) return;
+ pickCheckDoc=null; pickCheckScans=[]; pickCheckQrValues.clear();
+ renderPickCheck(); loadPickCheckDocs(); clearStatus();
+}
+function resetPickCheck() {
+ if(!pickCheckDoc || scanTask || pickCheckBusy) return;
+ if(pickCheckScans.length && !window.confirm('Reset daftar ambil untuk '+pickCheckDoc.name+'?')) return;
+ pickCheckScans=[]; persistPickCheck(); renderPickCheck(); clearStatus();
+}
+async function resolvePickCheckScan(code) {
+ if(!pickCheckDoc) throw new Error('Pilih Material Request terlebih dahulu.');
+ const rawCode=String(code || '').trim();
+ if(!rawCode) throw new Error('Kode scan kosong.');
+ if(pickCheckQrValues.has(rawCode)) throw new Error('QR ini sudah discan.');
+ const item=await call('lookup_check_item',{code:rawCode,company:pickCheckDoc.company || ''},false,inquiryApi);
+ if(item.warehouse) throw new Error('Scan label produk, bukan QR gudang.');
+ if(item.qr_value && pickCheckQrValues.has(item.qr_value)) throw new Error('QR ini sudah discan.');
+ const matching=pickCheckDoc.items.filter(r=>r.item_code===item.item_code);
+ if(!matching.length) throw new Error('SALAH BARANG! '+(item.item_name || item.item_code)+' tidak ada di '+pickCheckDoc.name+'.');
+ const row=matching.find(r=>pickCheckProgress(r)<r.stock_qty-0.000001);
+ if(!row) throw new Error('Jumlah '+(item.item_name || item.item_code)+' sudah lengkap.');
+ const remainingStock=Math.max(0,row.stock_qty-pickCheckProgress(row));
+ const itemScanQty=Number(item.scan_qty)>0?Number(item.scan_qty):1;
+ const itemStockQty=itemScanQty*(Number(item.conversion_factor)||1);
+ if(item.label_type==='Mother' && itemStockQty>remainingStock+0.000001) {
+  throw new Error('Isi Mother ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa ambil ('+Number(remainingStock.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Mother terlebih dahulu.');
+ }
+ const desiredStock=(item.label_type==='Mother' || item.explicit_uom)?itemStockQty:(row.conversion_factor || 1);
+ const addStock=Math.min(desiredStock,remainingStock);
+ pickCheckScans.push({row_name:row.row_name,code:rawCode,stock_qty:addStock,qr_value:item.qr_value || ''});
+ persistPickCheck();
+ renderPickCheck();
+ const nowUom=Number((pickCheckProgress(row)/(row.conversion_factor || 1)).toFixed(3));
+ const targetUom=Number((row.qty || 0).toFixed(3));
+ const tag=item.label_type==='Mother'?'Mother · ':'';
+ return '✓ '+tag+(item.item_name || item.item_code)+' · '+nowUom+' / '+targetUom+' '+row.uom;
+}
+async function submitPickCheckManual() {
+ const input=$('pickcheck-manual-input'), code=String(input.value || '').trim();
+ if(!code) return;
+ input.value='';
+ try {
+  const text=await resolvePickCheckScan(code);
+  message(text,'success');
+ } catch(e) {
+  message(e.message || String(e),'error');
+ }
+ input.focus();
+}
+for(const name of ['pick','pickcheck','delivery','packing','inquiry']) $('choose-'+name).addEventListener('click',()=>navigate(name));
+$('pickcheck-back').addEventListener('click',()=>navigate('home'));
+$('pickcheck-clear').addEventListener('click',clearPickCheck);
+$('pickcheck-reset').addEventListener('click',resetPickCheck);
+$('pickcheck-search').addEventListener('input',()=>{clearTimeout(pickCheckSearchTimer);pickCheckSearchTimer=setTimeout(loadPickCheckDocs,300);});
+$('pickcheck-camera-button').addEventListener('click',startCamera);
+$('pickcheck-manual-add').addEventListener('click',submitPickCheckManual);
+$('pickcheck-manual-input').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submitPickCheckManual();}});
 $('choose-stock').addEventListener('click',()=>openStockPreset('Material Transfer'));
 $('choose-receive').addEventListener('click',()=>openStockPreset('Material Receipt'));
 $('choose-issue').addEventListener('click',()=>openStockPreset('Material Issue'));

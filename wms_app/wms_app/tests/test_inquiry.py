@@ -175,6 +175,56 @@ class TestWmsInquiry(unittest.TestCase):
 		res = self.inquiry.get_dashboard_counts(company="ROPI")
 		self.assertEqual(res, {"pending_transfers": 2, "pending_picks": 1, "pending_receipts": 3})
 
+	def test_list_and_get_check_items_are_read_only(self):
+		self.frappe.get_list = lambda dt, **kw: [
+			_Doc(
+				name="MAT-MR-0001",
+				material_request_type="Material Transfer",
+				status="Pending",
+				company="ROPI",
+				schedule_date="2026-12-12",
+				set_from_warehouse="Gudang Utama - R",
+				set_warehouse="Gudang Produksi - R",
+			)
+		]
+		self.frappe.get_all = lambda dt, **kw: [_Doc(parent="MAT-MR-0001"), _Doc(parent="MAT-MR-0001")]
+		docs = self.inquiry.list_check_docs(company="ROPI")
+		self.assertEqual(len(docs), 1)
+		self.assertEqual(docs[0]["item_count"], 2)
+
+		mr_doc = _Doc(
+			name="MAT-MR-0001",
+			docstatus=1,
+			status="Pending",
+			material_request_type="Material Transfer",
+			company="ROPI",
+			schedule_date="2026-12-12",
+			set_from_warehouse="Gudang Utama - R",
+			set_warehouse="Gudang Produksi - R",
+			items=[
+				_Doc(
+					name="MRI-1",
+					idx=1,
+					item_code="SKU-001",
+					item_name="Tepung Terigu",
+					qty=5,
+					ordered_qty=2,
+					uom="Zak",
+					stock_uom="Kg",
+					conversion_factor=25,
+					from_warehouse="Gudang Utama - R",
+					warehouse="Gudang Produksi - R",
+				)
+			],
+		)
+		self.frappe.db.exists = lambda dt, name=None: dt == "Material Request"
+		self.frappe.get_doc = lambda dt, name: mr_doc
+		detail = self.inquiry.get_check_items("MAT-MR-0001")
+		self.assertEqual(detail["name"], "MAT-MR-0001")
+		self.assertEqual(len(detail["items"]), 1)
+		self.assertEqual(detail["items"][0]["qty"], 3.0)
+		self.assertEqual(detail["items"][0]["stock_qty"], 75.0)
+
 
 if __name__ == "__main__":
 	unittest.main()

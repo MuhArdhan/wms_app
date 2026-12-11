@@ -109,8 +109,59 @@ def _find_product_label(code):
 	return find_serial(code)
 
 
+def _item_uom_factor(item, uom):
+	"""Return item's conversion factor for uom, or 0 if uom is not configured on item."""
+	if not uom:
+		return 0.0
+	if uom == item.stock_uom:
+		return 1.0
+	return next((flt(row.conversion_factor) for row in (item.uoms or []) if row.uom == uom and flt(row.conversion_factor) > 0), 0.0)
+
+
+def _resolve_label_uom_qty(item, label):
+	"""Resolve UOM, conversion_factor, scan_qty, and explicit_uom for a Product QR Serial."""
+	label_type = (label.get("label_type") or "Unit").strip()
+	status = (label.get("status") or ("Sealed" if label_type == "Mother" else "Active")).strip()
+
+	if label_type == "Mother":
+		child_qty = int(label.get("child_qty") or 0)
+		remaining_qty = label.get("remaining_child_qty")
+		remaining_qty = child_qty if remaining_qty is None else int(remaining_qty)
+		if status == "Empty" or (child_qty > 0 and remaining_qty <= 0):
+			frappe.throw(_("Label Mother {0} sudah habis (Empty).").format(frappe.bold(label.get("qr_value") or "")))
+
+		label_uom = (label.get("uom") or "").strip()
+		label_cf = flt(label.get("conversion_factor"))
+		child_uom = (label.get("child_uom") or "").strip()
+		child_cf = flt(label.get("child_conversion_factor"))
+		is_partial = status == "Partial" or (child_qty > 0 and remaining_qty < child_qty)
+
+		if not is_partial:
+			item_cf = _item_uom_factor(item, label_uom)
+			if item_cf > 0 and (label_cf <= 0 or abs(item_cf - label_cf) <= 1e-4):
+				return label_uom, item_cf, 1.0, True
+			child_item_cf = _item_uom_factor(item, child_uom)
+			if child_qty > 0 and child_item_cf > 0 and (child_cf <= 0 or abs(child_item_cf - child_cf) <= 1e-4):
+				return child_uom, child_item_cf, float(child_qty), True
+			total_stock = label_cf if label_cf > 0 else (flt(child_qty * child_cf, 6) if child_qty > 0 and child_cf > 0 else 1.0)
+			return item.stock_uom, 1.0, flt(total_stock, 6), True
+
+		child_item_cf = _item_uom_factor(item, child_uom)
+		if remaining_qty > 0 and child_item_cf > 0 and (child_cf <= 0 or abs(child_item_cf - child_cf) <= 1e-4):
+			return child_uom, child_item_cf, float(remaining_qty), True
+		rem_stock = flt(remaining_qty * (child_cf if child_cf > 0 else 1.0), 6)
+		return item.stock_uom, 1.0, max(rem_stock, 0.000001), True
+
+	label_uom = (label.get("uom") or "").strip()
+	item_cf = _item_uom_factor(item, label_uom)
+	if item_cf > 0:
+		return label_uom, item_cf, 1.0, True
+	uom = default_inventory_uom(item)
+	return uom, _conversion_factor(item, uom), 1.0, False
+
+
 def _validate_label_scans(row, item, batch_no, seen_labels):
-	"""Reject reused QR labels within this Stock Entry before posting stock."""
+	"""Reject reused or empty QR labels within this Stock Entry before posting stock."""
 	labels = row.get("qr_values")
 	if labels is None:
 		return
@@ -126,6 +177,11 @@ def _validate_label_scans(row, item, batch_no, seen_labels):
 		label = _find_product_label(code)
 		if not label:
 			frappe.throw(_("QR {0} is not registered.").format(frappe.bold(code)))
+		if label.get("label_type") == "Mother" and (
+			label.get("status") == "Empty"
+			or (int(label.get("child_qty") or 0) > 0 and label.get("remaining_child_qty") is not None and int(label.get("remaining_child_qty")) <= 0)
+		):
+			frappe.throw(_("Label Mother {0} sudah habis (Empty).").format(frappe.bold(code)))
 		if label["item_code"] != item.name or (label["batch_no"] or "") != batch_no:
 			frappe.throw(_("QR {0} does not match its Item and Batch.").format(frappe.bold(code)))
 		seen_labels.add(code)
@@ -205,19 +261,26 @@ def resolve_item(code, company=None):
 	label = _find_product_label(code)
 	if label:
 		item = _get_item(label["item_code"])
-		uom = default_inventory_uom(item)
 		batch = label["batch_no"] or ""
 		if batch and (not item.has_batch_no or frappe.db.get_value("Batch", batch, "item") != item.name):
 			frappe.throw(_("The QR batch does not belong to this Item's stock settings."))
 		if item.has_batch_no and not batch:
 			frappe.throw(_("This Item requires a Batch, but the QR contains NOBATCH."))
+		uom, cf, scan_qty, explicit_uom = _resolve_label_uom_qty(item, label)
+		label_type = (label.get("label_type") or "Unit").strip()
 		return {
 			"item_code": item.name,
 			"item_name": item.item_name,
 			"stock_uom": item.stock_uom,
 			"uom": uom,
-			"conversion_factor": _conversion_factor(item, uom),
-			"explicit_uom": False,
+			"conversion_factor": cf,
+			"scan_qty": scan_qty,
+			"explicit_uom": explicit_uom,
+			"label_type": label_type,
+			"mother_status": label.get("status") if label_type == "Mother" else "",
+			"child_uom": label.get("child_uom") or "",
+			"child_qty": label.get("child_qty"),
+			"remaining_child_qty": label.get("remaining_child_qty"),
 			"barcode": "",
 			"serial_no": "",
 			"batch_no": batch,
@@ -241,14 +304,22 @@ def resolve_item(code, company=None):
 		return {"warehouse": warehouse}
 
 	item = _get_item(result.get("item_code"))
-	uom = default_inventory_uom(item)
+	barcode_uom = (result.get("uom") or "").strip()
+	barcode_cf = _item_uom_factor(item, barcode_uom)
+	if barcode_cf > 0:
+		uom, cf, explicit_uom = barcode_uom, barcode_cf, True
+	else:
+		uom = default_inventory_uom(item)
+		cf, explicit_uom = _conversion_factor(item, uom), False
 	return {
 		"item_code": item.name,
 		"item_name": item.item_name,
 		"stock_uom": item.stock_uom,
 		"uom": uom,
-		"conversion_factor": _conversion_factor(item, uom),
-		"explicit_uom": False,
+		"conversion_factor": cf,
+		"scan_qty": 1.0,
+		"explicit_uom": explicit_uom,
+		"label_type": "Barcode" if result.get("barcode") else "Unit",
 		"barcode": result.get("barcode") or "",
 		"serial_no": result.get("serial_no") or "",
 		"batch_no": result.get("batch_no") or "",
