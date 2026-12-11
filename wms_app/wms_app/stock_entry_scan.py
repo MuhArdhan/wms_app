@@ -280,6 +280,7 @@ def resolve_item(code, company=None):
 			"mother_status": label.get("status") if label_type == "Mother" else "",
 			"child_uom": label.get("child_uom") or "",
 			"child_qty": label.get("child_qty"),
+			"child_conversion_factor": flt(label.get("child_conversion_factor")),
 			"remaining_child_qty": label.get("remaining_child_qty"),
 			"barcode": "",
 			"serial_no": "",

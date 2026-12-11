@@ -67,7 +67,7 @@ function harness(handlers = {}) {
     }
     return elements.get(id);
   };
-  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'history-panel', 'settings-panel', 'scanner-settings-panel', 'status']) {
+  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'history-panel', 'settings-panel', 'scanner-settings-panel', 'mother-unpack-modal', 'status']) {
     getEl(id).classList.add('hidden');
   }
   const OptionCtor = function (text, value) {
@@ -700,6 +700,121 @@ test('Hardware scanner captures barcodes globally without focusing any input and
   });
   assert.equal(prevented, true);
 });
+
+test('Pick List scanning oversized Mother opens Buka Mother Label modal, unpacks, prints or skips print, and saves child scans', async () => {
+  const savedPicks = [];
+  const unpackCalls = [];
+  const app = harness({
+    lookup_item: async ({ code }) => ({
+      item_code: 'BB260025',
+      item_name: 'Susu Dough',
+      stock_uom: 'g',
+      uom: 'zak',
+      conversion_factor: 25000,
+      scan_qty: 1,
+      explicit_uom: true,
+      label_type: 'Mother',
+      mother_status: 'Sealed',
+      child_uom: 'Kg',
+      child_qty: 25,
+      child_conversion_factor: 1000,
+      remaining_child_qty: 25,
+      qr_value: code,
+    }),
+    validate_source_scan: async () => ({ ok: true }),
+    unpack_mother_labels: async (args) => {
+      unpackCalls.push(args);
+      const labels = Array.from({ length: args.qty }, (_, i) => ({
+        name: `PQR-CHILD-${i + 1}`,
+        item_code: 'BB260025',
+        item_name: 'Susu Dough',
+        label_type: 'Unit',
+        uom: 'Kg',
+        conversion_factor: 1000,
+        qr_value: `BB260025-NOBATCH-C00${i + 1}`,
+      }));
+      return {
+        source: 'Mother Unpack',
+        mother: { name: 'PQR-M1', status: 'Partial', remaining_child_qty: 25 - args.qty, child_qty: 25, child_uom: 'Kg' },
+        label_count: labels.length,
+        layouts: { unit: {}, mother: {} },
+        labels,
+      };
+    },
+    save_progress: async (args) => {
+      savedPicks.push(args);
+      return {
+        name: 'PL-UNPACK-1',
+        company: 'Test Co',
+        purpose: 'Material Transfer',
+        modified: '2026-12-11',
+        items: [{ name: 'ROW-1', item_code: 'BB260025', item_name: 'Susu Dough', warehouse: 'Gudang Utama - TC', qty: 3, stock_qty: 3000, uom: 'Kg', conversion_factor: 1000 }],
+        scans: args.scans,
+      };
+    },
+  });
+
+  app.api.setPickDraft({
+    name: 'PL-UNPACK-1',
+    company: 'Test Co',
+    purpose: 'Material Transfer',
+    modified: '2026-12-11',
+    items: [{ name: 'ROW-1', item_code: 'BB260025', item_name: 'Susu Dough', warehouse: 'Gudang Utama - TC', qty: 3, stock_qty: 3000, uom: 'Kg', conversion_factor: 1000 }],
+    scans: [],
+  });
+
+  // Scanning Mother (25 Kg) for Pick List needing 3 Kg opens #mother-unpack-modal pre-filled with 3
+  const scanMsg = await app.api.resolvePickScan('BB260025-NOBATCH-S001');
+  assert.match(scanMsg, /Buka Mother Label.*Susu Dough/);
+  assert.equal(app.getEl('mother-unpack-modal').classList.contains('hidden'), false);
+  assert.equal(app.getEl('mother-unpack-qty').value, '3');
+  assert.match(app.getEl('mother-unpack-after').textContent, /Sisa Mother nanti: 22 Kg/);
+
+  // Confirm "Buka Tanpa Cetak" -> validates stock (3000 g), unpacks 3 children, saves all 3 to Pick List
+  await app.listeners.get('mother-unpack-noprint:click')();
+  assert.equal(app.getEl('mother-unpack-modal').classList.contains('hidden'), true);
+  assert.equal(unpackCalls.length, 1);
+  assert.equal(unpackCalls[0].mother_identifier, 'BB260025-NOBATCH-S001');
+  assert.equal(unpackCalls[0].qty, 3);
+  assert.equal(savedPicks.length, 1);
+  assert.equal(savedPicks[0].scans.length, 3);
+  assert.equal(savedPicks[0].scans[0].code, 'BB260025-NOBATCH-C001');
+  assert.equal(savedPicks[0].scans[0].qty, 1);
+  assert.match(app.getEl('status').textContent, /Mother dibuka \(3 Kg\) tanpa cetak.*sisa Mother 22 Kg/);
+
+  // Also test "Buka & Cetak Label Satuan" in Bluetooth HP (browser print) mode
+  let printedHtml = '';
+  let printTriggered = false;
+  app.storage.set('wms-printer-method-v1', 'bluetooth');
+  app.context.window.product_qr_printer = {
+    normalizeLayouts: (x) => x || { unit: {}, mother: {} },
+    buildBrowserHtml: (_m, units) => `<html>${units.map(u => u.qr_value).join(',')}</html>`,
+  };
+  app.context.document.body.appendChild = (frame) => {
+    printedHtml = frame.srcdoc;
+    frame.contentWindow = {
+      addEventListener() {},
+      focus() {},
+      print() { printTriggered = true; },
+    };
+    frame.onload();
+  };
+  app.api.setPickDraft({
+    name: 'PL-UNPACK-1',
+    company: 'Test Co',
+    purpose: 'Material Transfer',
+    modified: '2026-12-11',
+    items: [{ name: 'ROW-1', item_code: 'BB260025', item_name: 'Susu Dough', warehouse: 'Gudang Utama - TC', qty: 2, stock_qty: 2000, uom: 'Kg', conversion_factor: 1000 }],
+    scans: [],
+  });
+  await app.api.resolvePickScan('BB260025-NOBATCH-S001');
+  assert.equal(app.getEl('mother-unpack-qty').value, '2');
+  await app.listeners.get('mother-unpack-print:click')();
+  assert.equal(printTriggered, true);
+  assert.match(printedHtml, /BB260025-NOBATCH-C001,BB260025-NOBATCH-C002/);
+  assert.match(app.getEl('status').textContent, /2 label dialog cetak dibuka & masuk Pick List/);
+});
+
 
 
 

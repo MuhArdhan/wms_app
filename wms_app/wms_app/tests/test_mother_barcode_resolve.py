@@ -88,6 +88,7 @@ class TestMotherAndBarcodeResolution(unittest.TestCase):
 		self.assertEqual(res["uom"], "Pack")
 		self.assertEqual(res["conversion_factor"], 2.0)
 		self.assertEqual(res["scan_qty"], 12.0)
+		self.assertEqual(res["child_conversion_factor"], 2.0)
 
 	def test_partial_mother_resolves_only_remaining_child_qty(self):
 		item = self._item()

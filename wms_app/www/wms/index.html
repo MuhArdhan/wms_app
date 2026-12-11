@@ -300,6 +300,10 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 #scanner-test-box h3{margin:0 0 6px;font-size:14px}
 #scanner-test-result{margin-top:8px;padding:10px 12px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
 #scanner-test-result.ok{border-color:color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green)}
+#mother-unpack-modal h2{font-size:18px;margin:0}
+#mother-unpack-modal input{background:var(--card);font-size:16px;min-height:46px}
+.mother-unpack-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.mother-unpack-actions button{width:100%;min-height:46px}
 #settings-menu button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){ #settings-menu #theme-toggle::before,#settings-menu #theme-toggle::after{transition:none}}
 #settings-panel h2{font-size:18px;margin:0}
@@ -520,6 +524,20 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <div id="scanner-test-box"><h3>Tes Scanner Langsung</h3><p class="count" style="margin:0">Tembak 1 barcode / QR sekarang tanpa klik apa pun.</p><div id="scanner-test-result" role="status" aria-live="polite">Menunggu scan…</div></div>
 <p class="count" style="margin:12px 0 0">Pengaturan disimpan otomatis di perangkat ini. Pada mode Otomatis &amp; Alat Scanner, kru bisa langsung tembak tanpa perlu klik kolom input.</p>
 </div></div>
+<div id="mother-unpack-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="mother-unpack-title">
+ <div class="source-panel">
+  <div class="bar"><h2 id="mother-unpack-title">Buka Mother Label</h2><button id="close-mother-unpack" class="secondary icon-button" type="button" aria-label="Tutup Buka Mother Label"><span aria-hidden="true">×</span></button></div>
+  <div id="mother-unpack-info" class="source-summary" style="margin:12px 0;white-space:pre-line"></div>
+  <label id="mother-unpack-qty-label" for="mother-unpack-qty">Jumlah yang diambil</label>
+  <input id="mother-unpack-qty" type="number" min="1" step="1" inputmode="numeric">
+  <p id="mother-unpack-after" class="count" style="margin:8px 0 0"></p>
+  <div id="mother-unpack-error" class="status error hidden" role="alert"></div>
+  <div class="mother-unpack-actions">
+   <button id="mother-unpack-print" type="button">Buka &amp; Cetak Label Satuan</button>
+   <button id="mother-unpack-noprint" class="secondary" type="button">Buka Tanpa Cetak</button>
+  </div>
+ </div>
+</div>
 <script src="/assets/frappe/node_modules/html5-qrcode/html5-qrcode.min.js"></script>
 <div id="packing-print-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="packing-print-title" aria-describedby="packing-print-intro packing-print-warning">
 <div class="packing-print-panel"><div class="bar"><h2 id="packing-print-title">Cetak label box</h2><button id="packing-print-close" class="secondary icon-button" type="button" aria-label="Tutup konfirmasi cetak">×</button></div>
@@ -542,6 +560,7 @@ let packingBox=null, packingBusy=false, packingSubmitting=false, inquiryBusy=fal
  let packingPrintConfirming=false,packingPrintResolve=null,packingPrintReturnFocus=null,packingMainWasInert=false;
  let printerSettingsOpen=false,printerSettingsMainWasInert=false;
  let scannerSettingsOpen=false,scannerSettingsMainWasInert=false;
+ let motherUnpackOpen=false,motherUnpackBusy=false,motherUnpackCtx=null,motherUnpackMainWasInert=false,productQrPrinterLoading=null,unitPrintFrame=null;
  let packingPending=[], packingRequestKey=null;
  let packingQzClient=null, packingQzLoading=null, packingQzSettingsLoaded=false, packingPrintBoxName=null;
 let setup, rows = new Map(), rowId = 0, scannedWarehouse = '', sourceGuide = null, sourceSearchTimer = null, sourceListRequest = 0, busy = false, camera = null, cameraActive = false, lastCode = '', lastSeen = 0, scanTask = null, sourceRack = '';
@@ -602,7 +621,7 @@ let pickCheckDoc=null, pickCheckScans=[], pickCheckQrValues=new Set(), pickCheck
  }
  function routeFromHash() { const route=location.hash.slice(1).toLowerCase(); return routes.has(route)?route:'home'; }
  function navigationBusy() {
-   return packingBusy || packingSubmitting || packingPrintConfirming || printerSettingsOpen || scannerSettingsOpen || inquiryBusy || pickCheckBusy || camera || cameraActive || cameraStarting || scanTask || busy || pickBusy || deliveryBusy || restoringSession || sourceLoading || pickLoading || !$('camera-modal').classList.contains('hidden');
+   return packingBusy || packingSubmitting || packingPrintConfirming || printerSettingsOpen || scannerSettingsOpen || motherUnpackOpen || motherUnpackBusy || inquiryBusy || pickCheckBusy || camera || cameraActive || cameraStarting || scanTask || busy || pickBusy || deliveryBusy || restoringSession || sourceLoading || pickLoading || !$('camera-modal').classList.contains('hidden');
  }
  function setRoute(route, replace=false) {
   if(!routeReady) return;
@@ -959,7 +978,7 @@ function isEditableTarget(el) {
  return tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || !!el.isContentEditable;
 }
 function hasBlockingOverlayForHardware() {
- return printerSettingsOpen || packingPrintConfirming
+ return printerSettingsOpen || motherUnpackOpen || packingPrintConfirming
   || !$('camera-modal').classList.contains('hidden')
   || !$('source-modal').classList.contains('hidden')
   || !$('review-modal').classList.contains('hidden')
@@ -1979,6 +1998,185 @@ function clearPick() {
  for(const id of ['pick-guide-section','pick-scan-section','pick-submit-section']) $(id).classList.add('hidden');
    renderPick();loadPickNames(); clearStatus();persistSession();
 }
+const motherUnpackApi='product_qr.pr_labels.labels.';
+function loadProductQrPrinter() {
+ window.frappe=window.frappe || {};
+ window.frappe.utils=window.frappe.utils || {};
+ if(!window.frappe.utils.escape_html) {
+  window.frappe.utils.escape_html=s=>String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ }
+ if(window.product_qr_printer) return Promise.resolve(window.product_qr_printer);
+ if(!productQrPrinterLoading) {
+  productQrPrinterLoading=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='/assets/product_qr/js/pr_label_printer.js?v=20261211-2';
+   script.onload=()=>window.product_qr_printer?resolve(window.product_qr_printer):reject(new Error('Printer label Product QR tidak termuat.'));
+   script.onerror=()=>reject(new Error('Gagal memuat modul cetak label Product QR.'));
+   document.head?.appendChild?.(script) || document.body?.append?.(script);
+  }).catch(e=>{ productQrPrinterLoading=null; throw e; });
+ }
+ return productQrPrinterLoading;
+}
+async function printUnitLabelsViaBrowser(html) {
+ if(unitPrintFrame) { try { unitPrintFrame.remove(); } catch {} unitPrintFrame=null; }
+ const frame=document.createElement('iframe');
+ unitPrintFrame=frame;
+ frame.title='Cetak Label Satuan';
+ frame.setAttribute('aria-hidden','true');
+ frame.style.cssText='position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0';
+ try {
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('Halaman cetak tidak selesai dimuat.')),15000);
+   frame.onload=()=>{ clearTimeout(timer); resolve(); };
+   frame.onerror=()=>{ clearTimeout(timer); reject(new Error('Gagal memuat halaman cetak.')); };
+   frame.srcdoc=html;
+   document.body.appendChild(frame);
+  });
+  frame.contentWindow.addEventListener('afterprint',()=>{ try { frame.remove(); } catch {} if(unitPrintFrame===frame) unitPrintFrame=null; },{once:true});
+  frame.contentWindow.focus();
+  frame.contentWindow.print();
+ } catch(e) {
+  try { frame.remove(); } catch {}
+  if(unitPrintFrame===frame) unitPrintFrame=null;
+  throw e;
+ }
+}
+async function printUnitLabelsFromWms(payload) {
+ const labels=(payload?.labels || []).filter(l=>l.label_type!=='Mother');
+ if(!labels.length) return {printed:false};
+ const printer=await loadProductQrPrinter();
+ const layouts=printer.normalizeLayouts(payload?.layouts);
+ let method='qz';
+ try { method=localStorage.getItem('wms-printer-method-v1')==='bluetooth'?'bluetooth':'qz'; } catch {}
+ if(method==='qz') {
+  try {
+   initPackingQzSettings();
+   const config=getPackingQzSettings();
+   const qz=await getPackingQzClient().connect(config);
+   const targetPrinter=config.printer || await qz.printers.getDefault();
+   if(!targetPrinter) throw new Error('Printer QZ belum dipilih.');
+   const jobs=printer.buildZplJobsForGroup(labels,'Unit',layouts.unit);
+   await qz.print(qz.configs.create(targetPrinter,{encoding:'UTF-8'}),jobs);
+   return {printed:true,method:'qz',printer:targetPrinter};
+  } catch(qzErr) {
+   console.warn('WMS QZ print fallback to browser:',qzErr);
+  }
+ }
+ const html=printer.buildBrowserHtml([],labels,layouts);
+ await printUnitLabelsViaBrowser(html);
+ return {printed:true,method:'browser'};
+}
+function motherUnpackMessage(text='') {
+ const el=$('mother-unpack-error');
+ if(!el) return;
+ el.textContent=text;
+ el.classList.toggle('hidden',!text);
+}
+function updateMotherUnpackPreview() {
+ if(!motherUnpackCtx) return;
+ const {remainingChildQty,maxPickChildQty,childUom}=motherUnpackCtx;
+ const qty=Number($('mother-unpack-qty').value);
+ const valid=Number.isInteger(qty) && qty>=1 && qty<=maxPickChildQty;
+ const rem=valid?(remainingChildQty-qty):remainingChildQty;
+ $('mother-unpack-after').textContent=valid
+  ? (rem===0?`Sisa Mother nanti: 0 ${childUom} (habis / Empty)`:`Sisa Mother nanti: ${rem} ${childUom} (Partial)`)
+  : `Masukkan angka bulat 1 sampai ${maxPickChildQty} ${childUom}.`;
+ $('mother-unpack-print').disabled=motherUnpackBusy || !valid;
+ $('mother-unpack-noprint').disabled=motherUnpackBusy || !valid;
+}
+function openMotherUnpack(ctx) {
+ motherUnpackCtx=ctx;
+ motherUnpackOpen=true;
+ motherUnpackMessage('');
+ const lines=[
+  (ctx.item.item_name || ctx.item.item_code)+' · '+ctx.item.item_code,
+  'Mother: '+ctx.item.qr_value+(ctx.item.batch_no?' · Batch '+ctx.item.batch_no:''),
+  'Sisa Mother: '+ctx.remainingChildQty+' / '+(ctx.item.child_qty || ctx.remainingChildQty)+' '+ctx.childUom,
+  'Kebutuhan Pick List: '+Number((ctx.remainingStock / ctx.row.conversion_factor).toFixed(3))+' '+ctx.row.uom+' (maks '+ctx.maxPickChildQty+' '+ctx.childUom+')',
+ ];
+ $('mother-unpack-info').textContent=lines.join('\n');
+ $('mother-unpack-qty-label').textContent='Jumlah diambil ('+ctx.childUom+')';
+ const input=$('mother-unpack-qty');
+ input.min='1';
+ input.max=String(ctx.maxPickChildQty);
+ input.value=String(ctx.maxPickChildQty);
+ updateMotherUnpackPreview();
+ const main=document.querySelector('main');
+ motherUnpackMainWasInert=!!main?.inert;
+ if(main) main.inert=true;
+ $('mother-unpack-modal').classList.remove('hidden');
+ $('mother-unpack-print').focus();
+ if(!$('camera-modal').classList.contains('hidden')) setTimeout(()=>finishCamera(),0);
+}
+function closeMotherUnpack() {
+ if(!motherUnpackOpen || motherUnpackBusy) return;
+ motherUnpackOpen=false;
+ motherUnpackCtx=null;
+ motherUnpackMessage('');
+ $('mother-unpack-modal').classList.add('hidden');
+ const main=document.querySelector('main');
+ if(main) main.inert=motherUnpackMainWasInert;
+}
+async function confirmMotherUnpack(shouldPrint) {
+ if(!motherUnpackCtx || motherUnpackBusy) return;
+ const ctx=motherUnpackCtx;
+ const qty=Number($('mother-unpack-qty').value);
+ if(!Number.isInteger(qty) || qty<1 || qty>ctx.maxPickChildQty) {
+  motherUnpackMessage('Jumlah harus bilangan bulat antara 1 sampai '+ctx.maxPickChildQty+' '+ctx.childUom+'.');
+  return;
+ }
+ motherUnpackBusy=true;
+ motherUnpackMessage('');
+ $('mother-unpack-print').disabled=true;
+ $('mother-unpack-noprint').disabled=true;
+ $('mother-unpack-print').textContent=shouldPrint?'Membuka & mencetak…':'Buka & Cetak Label Satuan';
+ $('mother-unpack-noprint').textContent=shouldPrint?'Buka Tanpa Cetak':'Membuka…';
+ try {
+  const existingTotal=pickScans.filter(scan=>scan.source_rack_code===ctx.effectiveWh && (scan.batch_no || '')===(ctx.item.batch_no || '') && pickDraft.items.find(entry=>entry.name===scan.row_name)?.item_code===ctx.item.item_code).reduce((sum,scan)=>sum+scan.qty*pickDraft.items.find(entry=>entry.name===scan.row_name).conversion_factor,0);
+  const unpackStockQty=qty*ctx.childCf;
+  await call('validate_source_scan',{code:ctx.item.qr_value,company:pickDraft.company,warehouse:ctx.effectiveWh,stock_qty:existingTotal+unpackStockQty},false,pickApi);
+  const res=await call('unpack_mother_labels',{mother_identifier:ctx.item.qr_value,qty},true,motherUnpackApi);
+  const labels=Array.isArray(res?.labels)?res.labels:[];
+  if(!labels.length) throw new Error('Tidak ada label satuan yang diterbitkan dari Mother Label.');
+  const addedScans=labels.map(child=>{
+   const cStock=Number(child.conversion_factor)>0?Number(child.conversion_factor):ctx.childCf;
+   const cRowQty=Number((cStock/ctx.row.conversion_factor).toFixed(6));
+   return {
+    row_name:ctx.row.name,
+    code:child.qr_value,
+    qty:cRowQty,
+    source_rack_code:ctx.effectiveWh,
+    serial_no:'',
+    batch_no:child.batch_no || ctx.item.batch_no || '',
+    qr_value:child.qr_value || '',
+   };
+  });
+  await savePickProgress([...pickScans,...addedScans]);
+  motherUnpackBusy=false;
+  closeMotherUnpack();
+  const remAfter=res?.mother?.remaining_child_qty ?? (ctx.remainingChildQty-qty);
+  if(shouldPrint) {
+   try {
+    const printed=await printUnitLabelsFromWms(res);
+    const via=printed?.method==='qz'?`terkirim ke ${printed.printer}`:'dialog cetak dibuka';
+    message(`Mother dibuka (${qty} ${ctx.childUom}) · ${labels.length} label ${via} & masuk Pick List (sisa Mother ${remAfter} ${ctx.childUom}).`,'success');
+   } catch(printErr) {
+    message(`Mother dibuka (${qty} ${ctx.childUom}) & masuk Pick List, namun cetak gagal: ${printErr.message || printErr}`,'error');
+   }
+  } else {
+   message(`Mother dibuka (${qty} ${ctx.childUom}) tanpa cetak & masuk Pick List (sisa Mother ${remAfter} ${ctx.childUom}).`,'success');
+  }
+  scanFeedback(false);
+ } catch(e) {
+  motherUnpackMessage(e.message || String(e));
+  scanFeedback(true);
+ } finally {
+  motherUnpackBusy=false;
+  $('mother-unpack-print').textContent='Buka & Cetak Label Satuan';
+  $('mother-unpack-noprint').textContent='Buka Tanpa Cetak';
+  if(motherUnpackOpen) updateMotherUnpackPreview();
+ }
+}
 async function resolvePickScan(code) {
  if(!pickDraft) throw new Error('Ambil draft Pick List terlebih dahulu.');
  if(pickQrValues.has(code)) throw new Error('QR ini sudah discan dalam Pick List ini.');
@@ -2005,6 +2203,14 @@ async function resolvePickScan(code) {
   const itemScanQty=Number(item.scan_qty)>0?Number(item.scan_qty):1;
   const itemStockQty=itemScanQty*(Number(item.conversion_factor)||1);
   if(item.label_type==='Mother' && itemStockQty>remainingStock+0.000001) {
+   const remainingChildQty=Number(item.remaining_child_qty ?? item.child_qty ?? 0);
+   const childCf=Number(item.child_conversion_factor || 0);
+   const childUom=item.child_uom || item.stock_uom || '';
+   const maxPickChildQty=(remainingChildQty>0 && childCf>0)?Math.min(remainingChildQty,Math.floor((remainingStock+0.000001)/childCf)):0;
+   if(maxPickChildQty>=1) {
+    openMotherUnpack({item,row,effectiveWh,remainingStock,remainingChildQty,childCf,childUom,maxPickChildQty});
+    return 'Buka Mother Label ('+(item.item_name || item.item_code)+')…';
+   }
    throw new Error('Isi Mother ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa Pick List ('+Number(remainingStock.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Mother terlebih dahulu.');
   }
   const desiredStock=(item.label_type==='Mother' || item.explicit_uom)?itemStockQty:row.conversion_factor;
@@ -2487,6 +2693,11 @@ $('open-settings').addEventListener('click',()=>{if(!$('settings-menu').classLis
 $('settings-scanner-open').addEventListener('click',openScannerSettings);
 $('close-scanner-settings').addEventListener('click',closeScannerSettings);
 $('scanner-settings-panel').addEventListener('click',event=>{if(event.target===$('scanner-settings-panel'))closeScannerSettings();});
+$('close-mother-unpack').addEventListener('click',closeMotherUnpack);
+$('mother-unpack-modal').addEventListener('click',event=>{if(event.target===$('mother-unpack-modal'))closeMotherUnpack();});
+$('mother-unpack-qty').addEventListener('input',updateMotherUnpackPreview);
+$('mother-unpack-print').addEventListener('click',()=>confirmMotherUnpack(true));
+$('mother-unpack-noprint').addEventListener('click',()=>confirmMotherUnpack(false));
 $('scanner-mode').addEventListener('change',e=>{scannerSettings={...scannerSettings,mode:$('scanner-mode').value};saveScannerSettings();applyScannerSettingsUI();e?.target?.blur?.();});
 $('scanner-suffix').addEventListener('change',e=>{scannerSettings={...scannerSettings,suffix:$('scanner-suffix').value};saveScannerSettings();applyScannerSettingsUI();e?.target?.blur?.();});
 $('scanner-max-gap').addEventListener('change',e=>{scannerSettings={...scannerSettings,maxGap:Number($('scanner-max-gap').value)||80};saveScannerSettings();applyScannerSettingsUI();e?.target?.blur?.();});
@@ -2499,7 +2710,8 @@ $('settings-panel').addEventListener('click',event=>{if(event.target===$('settin
 document.addEventListener('click',event=>{if(!$('settings-menu').classList.contains('hidden')&&!$('settings-menu').contains(event.target)&&!$('open-settings').contains(event.target))setSettingsPanel(false);});
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
-  if(scannerSettingsOpen){event.preventDefault();closeScannerSettings();}
+  if(motherUnpackOpen){event.preventDefault();closeMotherUnpack();}
+  else if(scannerSettingsOpen){event.preventDefault();closeScannerSettings();}
   else if(printerSettingsOpen){event.preventDefault();closePrinterSettings();}
   else if(!$('settings-menu').classList.contains('hidden')){setSettingsPanel(false);$('open-settings').focus();}
  }
