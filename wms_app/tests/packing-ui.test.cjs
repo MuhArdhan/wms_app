@@ -21,7 +21,7 @@ function harness(options={}) {
   };
   const context = {
     document:{getElementById:id=>[...elements.values()].reverse().find(node=>node.id===id)||element(id),createElement:()=>element('created-'+created++),querySelector:selector=>selector==='main'?main:({content:''}),addEventListener(){},documentElement:{dataset:{}}},
-    window:{addEventListener(){},mockCall:async (method,args)=>{calls.push({method,args});if(method==='get_layout')return {layout:{...PackingLabel.defaults,qr_scale:8},can_write:!!options.layoutWritable};if(method==='save_layout')return {layout:args.layout,can_write:true};if(method==='list_boxes')return options.listBoxes?options.listBoxes():[];if(method==='read_box')return options.box;if(method==='get_history')return {rows:[],next_start:0,can_view_all:false,has_more:false};throw Error('Unexpected '+method);}},localStorage:{getItem:key=>key==='scanner-packing-pending'&&options.savedPending?JSON.stringify({children:options.savedPending}):null,setItem(){},removeItem(){}},
+    window:{addEventListener(){},mockCall:async (method,args)=>{calls.push({method,args});if(method==='get_layout')return {layout:{...PackingLabel.defaults,qr_scale:8},can_write:!!options.layoutWritable};if(method==='save_layout')return {layout:args.layout,can_write:true};if(method==='get_label_settings')return {available:true,can_read:true,can_write:!!options.layoutWritable,layouts:{unit:{width_mm:50,height_mm:20,columns:2,gap_mm:0,dpi:203,margin_mm:0,code_format:'Barcode 1D (Code 128)',qr_size_mm:16,qr_x_mm:0,qr_y_mm:0,text_x_mm:0,text_y_mm:0,product_font_pt:9.22,detail_font_pt:7.45,footer:''},mother:{width_mm:60,height_mm:40,columns:1,gap_mm:0,dpi:203,margin_mm:2,qr_size_mm:22,qr_x_mm:0,qr_y_mm:0,text_x_mm:0,text_y_mm:0,product_font_pt:10.5,detail_font_pt:8,footer:''}},defaults:{unit:{},mother:{}}};if(method==='list_boxes')return options.listBoxes?options.listBoxes():[];if(method==='read_box')return options.box;if(method==='get_history')return {rows:[],next_start:0,can_view_all:false,has_more:false};throw Error('Unexpected '+method);}},localStorage:{getItem:key=>key==='scanner-packing-pending'&&options.savedPending?JSON.stringify({children:options.savedPending}):null,setItem(){},removeItem(){}},
     PackingLabel,location:{hash:'#packing'},history:{replaceState(){}},navigator:{},URLSearchParams,console,setTimeout,clearTimeout,
   };
   const instrumented = script.replace(/init\(\);\s*\}\)\(\);\s*$/, `
@@ -81,14 +81,14 @@ test('new packing action is in the header and back retains a border',()=>{
   assert.ok(heading.indexOf('id="packing-create"')<heading.indexOf('id="packing-back"'));
   assert.match(html,/#packing #packing-back\{[^}]*border:1px solid var\(--line\)/);
 });
-test('gear dropdown opens scanner and printer modals without dark mode toggle',()=>{
+test('gear dropdown opens scanner modal and dedicated printer & layout page without dark mode toggle',()=>{
   const packing=html.slice(html.indexOf('<section id="packing"'),html.indexOf('<section id="pick"'));
-  const settings=html.slice(html.indexOf('<div id="settings-panel"'),html.indexOf('<div id="source-modal"'));
+  const printerPage=html.slice(html.indexOf('<section id="printer"'),html.indexOf('</main>'));
   const menu=html.slice(html.indexOf('<div id="settings-menu"'),html.indexOf('<div id="status"'));
   assert.ok(!packing.includes('packing-qz-mode'));assert.ok(!html.includes('id="packing-list"'));
-  for(const id of ['packing-qz-mode','packing-qz-connect','packing-qz-printer'])assert.ok(settings.includes(`id="${id}"`));
+  for(const id of ['printer-method','packing-qz-mode','packing-qz-connect','packing-qz-printer','label-layout-card','label-tab-unit','label-tab-mother','label-layout-save'])assert.ok(printerPage.includes(`id="${id}"`),id);
   for(const id of ['settings-scanner-open','settings-printer-open'])assert.ok(menu.includes(`id="${id}"`));
-  assert.ok(!menu.includes('theme-toggle'));assert.ok(!settings.includes('theme-toggle'));assert.match(settings,/role="dialog"/);
+  assert.ok(!menu.includes('theme-toggle'));assert.ok(!printerPage.includes('theme-toggle'));
   const header=html.slice(html.indexOf('<div class="bar app-header"'),html.indexOf('<div id="status"'));
   assert.ok(header.indexOf('id="open-settings"')>header.indexOf('id="open-history"'));
   assert.ok(html.includes('<option>Packing Box</option>'));
@@ -125,21 +125,17 @@ test('box history uses its API and supports search and pagination',async()=>{
  assert.equal(app.calls[0].method,'list_boxes');assert.equal(app.calls[0].args.search,'AIR');
  assert.equal(app.calls[1].args.start,20);assert.equal(app.elements.get('history-list').children.length,40);
 });
-test('gear toggles dropdown, printer action opens modal, and close restores background',()=>{
+test('gear toggles dropdown and printer action opens dedicated printer page',()=>{
  const app=harness();app.ui.historyPanel(true);
  app.listeners.get('open-settings:click')();
  assert.equal(app.elements.get('settings-menu').classList.contains('hidden'),false);
- assert.equal(app.elements.get('settings-panel').classList.contains('hidden'),true);
  assert.equal(app.elements.get('history-panel').classList.contains('hidden'),true);
  app.listeners.get('open-settings:click')();
  assert.equal(app.elements.get('settings-menu').classList.contains('hidden'),true);
  app.listeners.get('open-settings:click')();app.listeners.get('settings-printer-open:click')();
  assert.equal(app.elements.get('settings-menu').classList.contains('hidden'),true);
- assert.equal(app.elements.get('settings-panel').classList.contains('hidden'),false);
- assert.equal(app.main.inert,true);
- app.listeners.get('close-settings:click')();
- assert.equal(app.elements.get('settings-panel').classList.contains('hidden'),true);
- assert.equal(app.main.inert,false);
+ assert.equal(app.elements.get('printer').classList.contains('hidden'),false);
+ assert.equal(app.elements.get('home').classList.contains('hidden'),true);
 });
 test('opening a history box loads it without printing and protects locally saved scans',async()=>{
  const box={name:'BOX-1210261',box_id:'BOX-1210261',item_code:'AIR',item_name:'Air',total_qty:12,label_uom:'Galon',status:'Sealed',children:[]};

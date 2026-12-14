@@ -38,3 +38,21 @@ class QzSigningTests(unittest.TestCase):
 			with self.assertRaises(ValueError):
 				qz_signing.connection_sign('invalid')
 			files.assert_not_called()
+
+	def test_files_falls_back_to_product_qr_when_site_dir_empty(self):
+		import tempfile
+		from pathlib import Path
+
+		with tempfile.TemporaryDirectory() as site_dir, tempfile.TemporaryDirectory() as app_dir:
+			(Path(app_dir) / 'digital-certificate.txt').write_text('CERT', encoding='ascii')
+			(Path(app_dir) / 'private-key.pem').write_text('KEY', encoding='ascii')
+			frappe_mock.get_site_path = lambda *parts: site_dir
+			frappe_mock.get_app_path = lambda *parts: app_dir
+			cert, key = qz_signing._files()
+			self.assertEqual(cert, Path(app_dir) / 'digital-certificate.txt')
+			self.assertEqual(key, Path(app_dir) / 'private-key.pem')
+
+			(Path(site_dir) / 'digital-certificate.txt').write_text('SITE_CERT', encoding='ascii')
+			cert, key = qz_signing._files()
+			self.assertEqual(cert, Path(site_dir) / 'digital-certificate.txt')
+			self.assertEqual(key, Path(site_dir) / 'private-key.pem')

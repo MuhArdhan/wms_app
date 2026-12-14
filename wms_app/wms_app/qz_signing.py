@@ -16,6 +16,13 @@ from wms_app.wms_app.box_packing import _box, _require_stock_role
 
 def _files():
 	base = Path(frappe.get_site_path("private", "qz_signing"))
+	if not any((base / name).exists() for name in ("digital-certificate.txt", "private-key.pem")):
+		try:
+			fallback = Path(frappe.get_app_path("product_qr", "qz_signing"))
+			if any((fallback / name).exists() for name in ("digital-certificate.txt", "private-key.pem")):
+				base = fallback
+		except Exception:
+			pass
 	return base / "digital-certificate.txt", base / "private-key.pem"
 
 

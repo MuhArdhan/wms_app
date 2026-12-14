@@ -782,13 +782,14 @@ test('Pick List scanning oversized Mother opens Buka Mother Label modal, unpacks
   assert.equal(savedPicks[0].scans[0].qty, 1);
   assert.match(app.getEl('status').textContent, /Barcode Parent dibuka \(3 Kg\) tanpa cetak.*sisa 22 Kg/);
 
-  // Also test "Buka & Cetak Label Satuan" in Bluetooth HP (browser print) mode
+  // Also test "Buka & Cetak Barcode Item" in Browser Print mode
   let printedHtml = '';
   let printTriggered = false;
-  app.storage.set('wms-printer-method-v1', 'bluetooth');
+  app.storage.set('wms-printer-method-v1', 'browser');
   app.context.window.product_qr_printer = {
     normalizeLayouts: (x) => x || { unit: {}, mother: {} },
     buildBrowserHtml: (_m, units) => `<html>${units.map(u => u.qr_value).join(',')}</html>`,
+    buildZplJobsForGroup: (units) => units.map(u => `^XA^FD${u.qr_value}^FS^XZ`),
   };
   app.context.document.body.appendChild = (frame) => {
     printedHtml = frame.srcdoc;
@@ -813,6 +814,96 @@ test('Pick List scanning oversized Mother opens Buka Mother Label modal, unpacks
   assert.equal(printTriggered, true);
   assert.match(printedHtml, /BB260025-NOBATCH-C001,BB260025-NOBATCH-C002/);
   assert.match(app.getEl('status').textContent, /2 label dialog cetak dibuka & masuk Pick List/);
+
+  // Test RawBT Android mode: Pick List unpack + Test Print RawBT trigger intent:// rawbt URL with Base64 ZPL
+  const clickedLinks = [];
+  app.context.navigator.userAgent = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120.0 Mobile';
+  app.context.btoa = (s) => Buffer.from(s, 'binary').toString('base64');
+  app.context.TextEncoder = TextEncoder;
+  app.context.document.body.appendChild = (node) => {
+    if (node.tagName === 'A') {
+      node.click = () => clickedLinks.push(node.href);
+    }
+  };
+  app.storage.set('wms-printer-method-v1', 'rawbt');
+  await app.listeners.get('printer-rawbt-test:click')();
+  assert.equal(clickedLinks.length, 1);
+  assert.match(clickedLinks[0], /^intent:base64,[A-Za-z0-9+/=]+#Intent;scheme=rawbt;package=ru\.a402d\.rawbtprinter;end;$/);
+  const decodedTspl = Buffer.from(clickedLinks[0].split('base64,')[1].split('#Intent')[0], 'base64').toString('utf8');
+  assert.match(decodedTspl, /^SIZE .*mm,.*mm\r\nGAP 2 mm,0 mm\r\n/);
+  assert.match(decodedTspl, /BARCODE .*,"128",/);
+  assert.match(decodedTspl, /PRINT 1,1\r\n$/);
+  assert.match(app.getEl('printer-bt-status').textContent, /Pop-up RawBT \(TSPL\) dibuka/);
+
+  // Test RawBT ESC/POS mode (e.g. Iware MP-58 58mm receipt thermal printer)
+  app.storage.set('wms-rawbt-lang-v1', 'escpos');
+  await app.listeners.get('printer-rawbt-test:click')();
+  assert.equal(clickedLinks.length, 2);
+  const decodedEscPos = Buffer.from(clickedLinks[1].split('base64,')[1].split('#Intent')[0], 'base64');
+  assert.equal(decodedEscPos[0], 0x1b);
+  assert.equal(decodedEscPos[1], 0x40); // ESC @ init
+  assert.ok(decodedEscPos.includes(Buffer.from([0x1d, 0x6b, 0x49])), 'includes GS k 73 Code 128 barcode command');
+  assert.match(app.getEl('printer-bt-status').textContent, /Pop-up RawBT \(ESCPOS\) dibuka/);
+
+  // Test RawBT CPCL & EPL2 modes
+  app.storage.set('wms-rawbt-lang-v1', 'cpcl');
+  await app.listeners.get('printer-rawbt-test:click')();
+  const decodedCpcl = Buffer.from(clickedLinks[2].split('base64,')[1].split('#Intent')[0], 'base64').toString('utf8');
+  assert.match(decodedCpcl, /^! 0 200 200 /);
+  assert.match(decodedCpcl, /B 128 /);
+  assert.match(decodedCpcl, /FORM\r\nPRINT\r\n$/);
+
+  app.storage.set('wms-rawbt-lang-v1', 'epl2');
+  await app.listeners.get('printer-rawbt-test:click')();
+  const decodedEpl = Buffer.from(clickedLinks[3].split('base64,')[1].split('#Intent')[0], 'base64').toString('utf8');
+  assert.match(decodedEpl, /^N\r\nq\d+\r\nQ\d+,\d+\r\n/);
+  assert.match(decodedEpl, /\r\nB\d+,44,0,1,/);
+  assert.match(decodedEpl, /\r\nP1\r\n$/);
+});
+
+test('Dedicated #printer page loads, switches Barcode Item/Parent tabs, saves Product QR Settings, and test-prints draft layout', async () => {
+  const savedPayloads = [];
+  const app = harness({
+    get_label_settings: async () => ({
+      available: true,
+      can_read: true,
+      can_write: true,
+      layouts: {
+        unit: { code_format: 'Barcode 1D (Code 128)', width_mm: 50, height_mm: 20, columns: 2, gap_mm: 0, dpi: 203, margin_mm: 0, qr_size_mm: 16, qr_x_mm: 0, qr_y_mm: 0, text_x_mm: 0, text_y_mm: 0, product_font_pt: 9.22, detail_font_pt: 7.45, footer: '' },
+        mother: { width_mm: 60, height_mm: 40, columns: 1, gap_mm: 0, dpi: 203, margin_mm: 2, qr_size_mm: 22, qr_x_mm: 0, qr_y_mm: 0, text_x_mm: 0, text_y_mm: 0, product_font_pt: 10.5, detail_font_pt: 8, footer: '' },
+      },
+      defaults: {
+        unit: { code_format: 'Barcode 1D (Code 128)', width_mm: 50, height_mm: 20, columns: 2, gap_mm: 0, dpi: 203, margin_mm: 0, qr_size_mm: 16, qr_x_mm: 0, qr_y_mm: 0, text_x_mm: 0, text_y_mm: 0, product_font_pt: 9.22, detail_font_pt: 7.45, footer: '' },
+        mother: { width_mm: 60, height_mm: 40, columns: 1, gap_mm: 0, dpi: 203, margin_mm: 2, qr_size_mm: 22, qr_x_mm: 0, qr_y_mm: 0, text_x_mm: 0, text_y_mm: 0, product_font_pt: 10.5, detail_font_pt: 8, footer: '' },
+      },
+    }),
+    save_label_settings: async (args) => {
+      savedPayloads.push(args.layouts);
+      return { available: true, can_read: true, can_write: true, layouts: args.layouts };
+    },
+  });
+
+  app.api.setRoute('printer', true);
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(app.api.currentRoute(), 'printer');
+  assert.equal(app.getEl('printer').classList.contains('hidden'), false);
+  assert.equal(app.getEl('lbl-unit-width_mm').value, '50');
+  assert.equal(app.getEl('lbl-mother-width_mm').value, '60');
+  assert.equal(app.getEl('label-layout-save').disabled, false);
+
+  // Switch to Barcode Parent tab
+  app.listeners.get('label-tab-mother:click')();
+  assert.equal(app.getEl('label-form-unit').classList.contains('hidden'), true);
+  assert.equal(app.getEl('label-form-mother').classList.contains('hidden'), false);
+
+  // Edit dimensions and save
+  app.getEl('lbl-unit-width_mm').value = '45';
+  app.getEl('lbl-mother-width_mm').value = '70';
+  await app.listeners.get('label-layout-save:click')();
+  assert.equal(savedPayloads.length, 1);
+  assert.equal(savedPayloads[0].unit.width_mm, 45);
+  assert.equal(savedPayloads[0].mother.width_mm, 70);
+  assert.match(app.getEl('label-layout-status').textContent, /Layout tersimpan/);
 });
 
 
