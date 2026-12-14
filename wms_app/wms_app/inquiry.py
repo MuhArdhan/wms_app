@@ -193,7 +193,7 @@ def lookup(code, company=None):
 		}
 		return _build_item_payload(
 			item,
-			scan_source="Product QR Mother" if qr_info["label_type"] == "Mother" else "Product QR",
+			scan_source="Barcode Parent" if qr_info["label_type"] == "Mother" else "Product QR",
 			matched_code=qr.get("qr_value") or code,
 			matched_uom=qr_info["uom"],
 			batch_no=qr.get("batch_no"),

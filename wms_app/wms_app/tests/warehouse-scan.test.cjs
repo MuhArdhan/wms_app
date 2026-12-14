@@ -539,7 +539,7 @@ test('Mother label scan applies Mother UOM/qty in Transfer and blocks over-pick 
   app.getEl('source').value = 'Gudang Utama - TC';
   app.getEl('target').value = 'Gudang Produksi - TC';
   const toast = await app.api.resolveScan('MOTHER-1');
-  assert.match(toast, /Mother · Susu UHT.*\+24 Pcs/);
+  assert.match(toast, /Parent · Susu UHT.*\+24 Pcs/);
   assert.equal(app.api.rows()[0].qty, 24);
   assert.equal(app.api.rows()[0].label_type, 'Mother');
   const valCall = app.calls.find(c => c.method === 'validate_source_scan');
@@ -555,9 +555,9 @@ test('Mother label scan applies Mother UOM/qty in Transfer and blocks over-pick 
     scans: [],
   });
   const pickMsg = await app.api.resolvePickScan('MOTHER-1');
-  assert.match(pickMsg, /Mother · Susu UHT.*\+24 Pcs/);
+  assert.match(pickMsg, /Parent · Susu UHT.*\+24 Pcs/);
   assert.equal(savedPicks[0].scans[0].qty, 24);
-  await assert.rejects(() => app.api.resolvePickScan('MOTHER-2'), /melebihi sisa Pick List.*Buka Mother/);
+  await assert.rejects(() => app.api.resolvePickScan('MOTHER-2'), /melebihi sisa Pick List.*Buka Barcode Parent/);
 });
 
 test('Ambil Barang (#pickcheck) verifies MR items read-only with zero POST writes', async () => {
@@ -591,7 +591,7 @@ test('Ambil Barang (#pickcheck) verifies MR items read-only with zero POST write
 
   // 1st scan (Mother Zak) -> 1 / 2 Zak
   const m1 = await app.api.resolvePickCheckScan('MOTHER-ZAK-1');
-  assert.match(m1, /✓ Mother.*1 \/ 2 Zak/);
+  assert.match(m1, /✓ Parent.*1 \/ 2 Zak/);
   assert.equal(app.getEl('pickcheck-done-banner').classList.contains('hidden'), true);
 
   // Duplicate Mother QR rejected
@@ -765,10 +765,10 @@ test('Pick List scanning oversized Mother opens Buka Mother Label modal, unpacks
 
   // Scanning Mother (25 Kg) for Pick List needing 3 Kg opens #mother-unpack-modal pre-filled with 3
   const scanMsg = await app.api.resolvePickScan('BB260025-NOBATCH-S001');
-  assert.match(scanMsg, /Buka Mother Label.*Susu Dough/);
+  assert.match(scanMsg, /Buka Barcode Parent.*Susu Dough/);
   assert.equal(app.getEl('mother-unpack-modal').classList.contains('hidden'), false);
   assert.equal(app.getEl('mother-unpack-qty').value, '3');
-  assert.match(app.getEl('mother-unpack-after').textContent, /Sisa Mother nanti: 22 Kg/);
+  assert.match(app.getEl('mother-unpack-after').textContent, /Sisa Barcode Parent nanti: 22 Kg/);
 
   // Confirm "Buka Tanpa Cetak" -> validates stock (3000 g), unpacks 3 children, saves all 3 to Pick List
   await app.listeners.get('mother-unpack-noprint:click')();
@@ -780,7 +780,7 @@ test('Pick List scanning oversized Mother opens Buka Mother Label modal, unpacks
   assert.equal(savedPicks[0].scans.length, 3);
   assert.equal(savedPicks[0].scans[0].code, 'BB260025-NOBATCH-C001');
   assert.equal(savedPicks[0].scans[0].qty, 1);
-  assert.match(app.getEl('status').textContent, /Mother dibuka \(3 Kg\) tanpa cetak.*sisa Mother 22 Kg/);
+  assert.match(app.getEl('status').textContent, /Barcode Parent dibuka \(3 Kg\) tanpa cetak.*sisa 22 Kg/);
 
   // Also test "Buka & Cetak Label Satuan" in Bluetooth HP (browser print) mode
   let printedHtml = '';

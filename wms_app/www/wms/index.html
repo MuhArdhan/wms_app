@@ -482,7 +482,7 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <p id="packing-qz-status" class="count" role="status" aria-live="polite"></p>
 </div>
 <div id="printer-bt-section" class="hidden">
-<p class="count" style="margin:12px 0 0">Untuk cetak langsung dari HP ke printer thermal Bluetooth saat bongkar Mother Label: pastikan printer sudah ter-pair di Bluetooth HP dan aktifkan layanan cetak Bluetooth (mis. RawBT / Print Service).</p>
+<p class="count" style="margin:12px 0 0">Untuk cetak langsung dari HP ke printer thermal Bluetooth saat bongkar Barcode Parent: pastikan printer sudah ter-pair di Bluetooth HP dan aktifkan layanan cetak Bluetooth (mis. RawBT / Print Service).</p>
 </div>
 <details class="packing-help"><summary>Bantuan printer</summary><p>QZ Tray di PC mendukung printer USB maupun Bluetooth yang sudah ter-pair. Untuk cetak langsung dari HP ke printer thermal Bluetooth tanpa PC, pilih mode Bluetooth HP (RawBT / Browser Print).</p></details>
 <section class="layout-section hidden" aria-hidden="true" aria-labelledby="packing-layout-title"><h3 id="packing-layout-title">Layout label</h3><p class="count">Disimpan di server untuk semua HP/PC. Printer 203 dpi: 8 dots = 1 mm.</p><div id="packing-layout-fields" class="layout-grid"></div><div class="layout-actions"><button id="packing-layout-save" type="button" disabled>Simpan layout</button><button id="packing-layout-reset" class="secondary" type="button" disabled>Kembalikan default</button></div><p id="packing-layout-status" class="count" role="status" aria-live="polite"></p></section>
@@ -526,14 +526,14 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 </div></div>
 <div id="mother-unpack-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="mother-unpack-title">
  <div class="source-panel">
-  <div class="bar"><h2 id="mother-unpack-title">Buka Mother Label</h2><button id="close-mother-unpack" class="secondary icon-button" type="button" aria-label="Tutup Buka Mother Label"><span aria-hidden="true">×</span></button></div>
+  <div class="bar"><h2 id="mother-unpack-title">Buka Barcode Parent</h2><button id="close-mother-unpack" class="secondary icon-button" type="button" aria-label="Tutup Buka Barcode Parent"><span aria-hidden="true">×</span></button></div>
   <div id="mother-unpack-info" class="source-summary" style="margin:12px 0;white-space:pre-line"></div>
   <label id="mother-unpack-qty-label" for="mother-unpack-qty">Jumlah yang diambil</label>
   <input id="mother-unpack-qty" type="number" min="1" step="1" inputmode="numeric">
   <p id="mother-unpack-after" class="count" style="margin:8px 0 0"></p>
   <div id="mother-unpack-error" class="status error hidden" role="alert"></div>
   <div class="mother-unpack-actions">
-   <button id="mother-unpack-print" type="button">Buka &amp; Cetak Label Satuan</button>
+   <button id="mother-unpack-print" type="button">Buka &amp; Cetak Barcode Item</button>
    <button id="mother-unpack-noprint" class="secondary" type="button">Buka Tanpa Cetak</button>
   </div>
  </div>
@@ -1607,7 +1607,7 @@ function render() {
    if(item.label_type==='Mother') {
     const mBadge=document.createElement('span');
     mBadge.className='repack-badge mother';
-    mBadge.textContent='MOTHER';
+    mBadge.textContent='PARENT';
     name.append(mBadge);
    }
    name.append(document.createTextNode(item.item_name || item.item_code));
@@ -1694,7 +1694,7 @@ async function resolveScan(code) {
   const guideFactor=guide.stock_qty/guide.qty;
   const remaining=Math.max(0,guide.stock_qty-guideProgress(guide.key));
   if(item.label_type==='Mother' && itemStockQty>remaining+0.000001) {
-   throw new Error('Isi Mother ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa panduan ('+Number(remaining.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Mother terlebih dahulu untuk ambil sebagian.');
+   throw new Error('Isi Barcode Parent ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa panduan ('+Number(remaining.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Barcode Parent terlebih dahulu untuk ambil sebagian.');
   }
   const desiredStock=(item.label_type==='Mother' || item.explicit_uom)?itemStockQty:guideFactor;
   scanQty=Math.min(desiredStock,remaining)/guideFactor;
@@ -1714,7 +1714,7 @@ async function resolveScan(code) {
  if (needsTarget) { record.t_warehouse=selectedTarget; record.target_rack_code=selectedTarget; }
  if (!existing) rows.set(++rowId, record);
  render();
- const tag=item.label_type==='Mother'?'Mother · ':'';
+ const tag=item.label_type==='Mother'?'Parent · ':'';
  return tag + (item.item_name || item.item_code) + ' · +' + Number(scanQty.toFixed(3)) + ' ' + record.uom + ' · total ' + record.qty;
 }
 function enqueueScan(code) {
@@ -2009,7 +2009,7 @@ function loadProductQrPrinter() {
  if(!productQrPrinterLoading) {
   productQrPrinterLoading=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='/assets/product_qr/js/pr_label_printer.js?v=20261211-2';
+   script.src='/assets/product_qr/js/pr_label_printer.js?v=20261214-2';
    script.onload=()=>window.product_qr_printer?resolve(window.product_qr_printer):reject(new Error('Printer label Product QR tidak termuat.'));
    script.onerror=()=>reject(new Error('Gagal memuat modul cetak label Product QR.'));
    document.head?.appendChild?.(script) || document.body?.append?.(script);
@@ -2021,7 +2021,7 @@ async function printUnitLabelsViaBrowser(html) {
  if(unitPrintFrame) { try { unitPrintFrame.remove(); } catch {} unitPrintFrame=null; }
  const frame=document.createElement('iframe');
  unitPrintFrame=frame;
- frame.title='Cetak Label Satuan';
+ frame.title='Cetak Barcode Item';
  frame.setAttribute('aria-hidden','true');
  frame.style.cssText='position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0';
  try {
@@ -2079,7 +2079,7 @@ function updateMotherUnpackPreview() {
  const valid=Number.isInteger(qty) && qty>=1 && qty<=maxPickChildQty;
  const rem=valid?(remainingChildQty-qty):remainingChildQty;
  $('mother-unpack-after').textContent=valid
-  ? (rem===0?`Sisa Mother nanti: 0 ${childUom} (habis / Empty)`:`Sisa Mother nanti: ${rem} ${childUom} (Partial)`)
+  ? (rem===0?`Sisa Barcode Parent nanti: 0 ${childUom} (habis / Empty)`:`Sisa Barcode Parent nanti: ${rem} ${childUom} (Partial)`)
   : `Masukkan angka bulat 1 sampai ${maxPickChildQty} ${childUom}.`;
  $('mother-unpack-print').disabled=motherUnpackBusy || !valid;
  $('mother-unpack-noprint').disabled=motherUnpackBusy || !valid;
@@ -2090,8 +2090,8 @@ function openMotherUnpack(ctx) {
  motherUnpackMessage('');
  const lines=[
   (ctx.item.item_name || ctx.item.item_code)+' · '+ctx.item.item_code,
-  'Mother: '+ctx.item.qr_value+(ctx.item.batch_no?' · Batch '+ctx.item.batch_no:''),
-  'Sisa Mother: '+ctx.remainingChildQty+' / '+(ctx.item.child_qty || ctx.remainingChildQty)+' '+ctx.childUom,
+  'Barcode Parent: '+ctx.item.qr_value+(ctx.item.batch_no?' · Batch '+ctx.item.batch_no:''),
+  'Sisa Barcode Parent: '+ctx.remainingChildQty+' / '+(ctx.item.child_qty || ctx.remainingChildQty)+' '+ctx.childUom,
   'Kebutuhan Pick List: '+Number((ctx.remainingStock / ctx.row.conversion_factor).toFixed(3))+' '+ctx.row.uom+' (maks '+ctx.maxPickChildQty+' '+ctx.childUom+')',
  ];
  $('mother-unpack-info').textContent=lines.join('\n');
@@ -2129,7 +2129,7 @@ async function confirmMotherUnpack(shouldPrint) {
  motherUnpackMessage('');
  $('mother-unpack-print').disabled=true;
  $('mother-unpack-noprint').disabled=true;
- $('mother-unpack-print').textContent=shouldPrint?'Membuka & mencetak…':'Buka & Cetak Label Satuan';
+ $('mother-unpack-print').textContent=shouldPrint?'Membuka & mencetak…':'Buka & Cetak Barcode Item';
  $('mother-unpack-noprint').textContent=shouldPrint?'Buka Tanpa Cetak':'Membuka…';
  try {
   const existingTotal=pickScans.filter(scan=>scan.source_rack_code===ctx.effectiveWh && (scan.batch_no || '')===(ctx.item.batch_no || '') && pickDraft.items.find(entry=>entry.name===scan.row_name)?.item_code===ctx.item.item_code).reduce((sum,scan)=>sum+scan.qty*pickDraft.items.find(entry=>entry.name===scan.row_name).conversion_factor,0);
@@ -2137,7 +2137,7 @@ async function confirmMotherUnpack(shouldPrint) {
   await call('validate_source_scan',{code:ctx.item.qr_value,company:pickDraft.company,warehouse:ctx.effectiveWh,stock_qty:existingTotal+unpackStockQty},false,pickApi);
   const res=await call('unpack_mother_labels',{mother_identifier:ctx.item.qr_value,qty},true,motherUnpackApi);
   const labels=Array.isArray(res?.labels)?res.labels:[];
-  if(!labels.length) throw new Error('Tidak ada label satuan yang diterbitkan dari Mother Label.');
+  if(!labels.length) throw new Error('Tidak ada Barcode Item yang diterbitkan dari Barcode Parent.');
   const addedScans=labels.map(child=>{
    const cStock=Number(child.conversion_factor)>0?Number(child.conversion_factor):ctx.childCf;
    const cRowQty=Number((cStock/ctx.row.conversion_factor).toFixed(6));
@@ -2159,12 +2159,12 @@ async function confirmMotherUnpack(shouldPrint) {
    try {
     const printed=await printUnitLabelsFromWms(res);
     const via=printed?.method==='qz'?`terkirim ke ${printed.printer}`:'dialog cetak dibuka';
-    message(`Mother dibuka (${qty} ${ctx.childUom}) · ${labels.length} label ${via} & masuk Pick List (sisa Mother ${remAfter} ${ctx.childUom}).`,'success');
+    message(`Barcode Parent dibuka (${qty} ${ctx.childUom}) · ${labels.length} label ${via} & masuk Pick List (sisa ${remAfter} ${ctx.childUom}).`,'success');
    } catch(printErr) {
-    message(`Mother dibuka (${qty} ${ctx.childUom}) & masuk Pick List, namun cetak gagal: ${printErr.message || printErr}`,'error');
+    message(`Barcode Parent dibuka (${qty} ${ctx.childUom}) & masuk Pick List, namun cetak gagal: ${printErr.message || printErr}`,'error');
    }
   } else {
-   message(`Mother dibuka (${qty} ${ctx.childUom}) tanpa cetak & masuk Pick List (sisa Mother ${remAfter} ${ctx.childUom}).`,'success');
+   message(`Barcode Parent dibuka (${qty} ${ctx.childUom}) tanpa cetak & masuk Pick List (sisa ${remAfter} ${ctx.childUom}).`,'success');
   }
   scanFeedback(false);
  } catch(e) {
@@ -2172,7 +2172,7 @@ async function confirmMotherUnpack(shouldPrint) {
   scanFeedback(true);
  } finally {
   motherUnpackBusy=false;
-  $('mother-unpack-print').textContent='Buka & Cetak Label Satuan';
+  $('mother-unpack-print').textContent='Buka & Cetak Barcode Item';
   $('mother-unpack-noprint').textContent='Buka Tanpa Cetak';
   if(motherUnpackOpen) updateMotherUnpackPreview();
  }
@@ -2209,16 +2209,16 @@ async function resolvePickScan(code) {
    const maxPickChildQty=(remainingChildQty>0 && childCf>0)?Math.min(remainingChildQty,Math.floor((remainingStock+0.000001)/childCf)):0;
    if(maxPickChildQty>=1) {
     openMotherUnpack({item,row,effectiveWh,remainingStock,remainingChildQty,childCf,childUom,maxPickChildQty});
-    return 'Buka Mother Label ('+(item.item_name || item.item_code)+')…';
+    return 'Buka Barcode Parent ('+(item.item_name || item.item_code)+')…';
    }
-   throw new Error('Isi Mother ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa Pick List ('+Number(remainingStock.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Mother terlebih dahulu.');
+   throw new Error('Isi Barcode Parent ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa Pick List ('+Number(remainingStock.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Barcode Parent terlebih dahulu.');
   }
   const desiredStock=(item.label_type==='Mother' || item.explicit_uom)?itemStockQty:row.conversion_factor;
   const qty=Number((Math.min(desiredStock,remainingStock)/row.conversion_factor).toFixed(6));
   const total=pickScans.filter(scan=>scan.source_rack_code===effectiveWh && (scan.batch_no || '')===(item.batch_no || '') && pickDraft.items.find(entry=>entry.name===scan.row_name)?.item_code===item.item_code).reduce((sum,scan)=>sum+scan.qty*pickDraft.items.find(entry=>entry.name===scan.row_name).conversion_factor,0)+qty*row.conversion_factor;
   await call('validate_source_scan',{code,company:pickDraft.company,warehouse:effectiveWh,stock_qty:total},false,pickApi);
   await savePickProgress([...pickScans,{row_name:row.name,code,qty,source_rack_code:effectiveWh,serial_no:item.serial_no || '',batch_no:item.batch_no || '',qr_value:item.qr_value || ''}]);
- const tag=item.label_type==='Mother'?'Mother · ':'';
+ const tag=item.label_type==='Mother'?'Parent · ':'';
  return tag+(item.item_name || item.item_code)+' · +'+Number(qty.toFixed(3))+' '+row.uom;
 }
 async function submitPick() {
@@ -2313,7 +2313,7 @@ function renderInquiryResult(data) {
  const metaLines=[];
  if(data.qr_info?.label_type==='Mother') {
   const st=data.qr_info.status==='Sealed'?'Utuh':data.qr_info.status==='Partial'?'Terbuka':data.qr_info.status==='Empty'?'Habis':data.qr_info.status;
-  metaLines.push(`Mother Label (${data.qr_info.uom || '-'}) · Status: ${st} · Sisa ${data.qr_info.remaining_child_qty ?? 0}/${data.qr_info.child_qty ?? 0} ${data.qr_info.child_uom || ''}`);
+  metaLines.push(`Barcode Parent (${data.qr_info.uom || '-'}) · Status: ${st} · Sisa ${data.qr_info.remaining_child_qty ?? 0}/${data.qr_info.child_qty ?? 0} ${data.qr_info.child_uom || ''}`);
  } else if(data.matched_uom) {
   metaLines.push('UOM Barcode: '+data.matched_uom);
  }
@@ -2521,7 +2521,7 @@ async function resolvePickCheckScan(code) {
  const itemScanQty=Number(item.scan_qty)>0?Number(item.scan_qty):1;
  const itemStockQty=itemScanQty*(Number(item.conversion_factor)||1);
  if(item.label_type==='Mother' && itemStockQty>remainingStock+0.000001) {
-  throw new Error('Isi Mother ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa ambil ('+Number(remainingStock.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Mother terlebih dahulu.');
+  throw new Error('Isi Barcode Parent ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa ambil ('+Number(remainingStock.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Barcode Parent terlebih dahulu.');
  }
  const desiredStock=(item.label_type==='Mother' || item.explicit_uom)?itemStockQty:(row.conversion_factor || 1);
  const addStock=Math.min(desiredStock,remainingStock);
@@ -2530,7 +2530,7 @@ async function resolvePickCheckScan(code) {
  renderPickCheck();
  const nowUom=Number((pickCheckProgress(row)/(row.conversion_factor || 1)).toFixed(3));
  const targetUom=Number((row.qty || 0).toFixed(3));
- const tag=item.label_type==='Mother'?'Mother · ':'';
+ const tag=item.label_type==='Mother'?'Parent · ':'';
  return '✓ '+tag+(item.item_name || item.item_code)+' · '+nowUom+' / '+targetUom+' '+row.uom;
 }
 async function submitPickCheckManual() {

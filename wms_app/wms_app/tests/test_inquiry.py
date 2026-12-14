@@ -143,7 +143,7 @@ class TestWmsInquiry(unittest.TestCase):
 		):
 			res = self.inquiry.lookup("SKU-002-B-01-S0001")
 		self.assertEqual(res["kind"], "item")
-		self.assertEqual(res["scan_source"], "Product QR Mother")
+		self.assertEqual(res["scan_source"], "Barcode Parent")
 		self.assertEqual(res["qr_info"]["status"], "Partial")
 		self.assertEqual(res["qr_info"]["remaining_child_qty"], 7)
 		self.assertEqual(res["expiry_date"], "2027-01-10")

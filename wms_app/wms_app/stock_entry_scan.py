@@ -128,7 +128,7 @@ def _resolve_label_uom_qty(item, label):
 		remaining_qty = label.get("remaining_child_qty")
 		remaining_qty = child_qty if remaining_qty is None else int(remaining_qty)
 		if status == "Empty" or (child_qty > 0 and remaining_qty <= 0):
-			frappe.throw(_("Label Mother {0} sudah habis (Empty).").format(frappe.bold(label.get("qr_value") or "")))
+			frappe.throw(_("Barcode Parent {0} sudah habis (Empty).").format(frappe.bold(label.get("qr_value") or "")))
 
 		label_uom = (label.get("uom") or "").strip()
 		label_cf = flt(label.get("conversion_factor"))
@@ -181,7 +181,7 @@ def _validate_label_scans(row, item, batch_no, seen_labels):
 			label.get("status") == "Empty"
 			or (int(label.get("child_qty") or 0) > 0 and label.get("remaining_child_qty") is not None and int(label.get("remaining_child_qty")) <= 0)
 		):
-			frappe.throw(_("Label Mother {0} sudah habis (Empty).").format(frappe.bold(code)))
+			frappe.throw(_("Barcode Parent {0} sudah habis (Empty).").format(frappe.bold(code)))
 		if label["item_code"] != item.name or (label["batch_no"] or "") != batch_no:
 			frappe.throw(_("QR {0} does not match its Item and Batch.").format(frappe.bold(code)))
 		seen_labels.add(code)
