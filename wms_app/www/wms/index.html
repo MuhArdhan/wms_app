@@ -170,6 +170,19 @@
 #pickcheck #pickcheck-back{font-size:12px;padding:8px 12px;min-height:36px!important}
 #pickcheck .pickcheck-readonly-note{font-size:12px;color:var(--muted);margin:10px 0 0}
 #pickcheck .pickcheck-done-banner{padding:14px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,var(--card));border:1px solid color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green);font-weight:700;text-align:center;margin-top:12px}
+#pickcheck #pickcheck-finish{margin-top:10px;width:100%;background:#10b981;color:#fff}
+#pickcheck-done-modal .pickcheck-done-panel{width:min(100%,420px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card);box-shadow:0 24px 60px rgb(0 0 0 / 28%)}
+#pickcheck-done-modal .pickcheck-done-badge{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--green) 14%,var(--card));color:var(--green);font-size:24px;font-weight:700}
+#pickcheck-done-modal h2{font-size:19px;margin:0;text-align:center}
+#pickcheck-done-modal .pickcheck-done-sub{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 14px;line-height:1.5}
+#pickcheck-done-modal .pickcheck-done-items{margin:0;padding:12px 14px;border-radius:12px;background:var(--bg);list-style:none;max-height:220px;overflow:auto}
+#pickcheck-done-modal .pickcheck-done-items li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line)}
+#pickcheck-done-modal .pickcheck-done-items li:last-child{border-bottom:none}
+#pickcheck-done-modal .pickcheck-done-items strong{font-weight:600;min-width:0;overflow-wrap:anywhere}
+#pickcheck-done-modal .pickcheck-done-items span{color:var(--muted);white-space:nowrap;font-weight:600}
+#pickcheck-done-modal .pickcheck-done-actions{display:flex;gap:10px;margin-top:18px}
+#pickcheck-done-modal .pickcheck-done-actions button{flex:1;min-height:46px}
+#pickcheck-done-modal .secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
 #pickcheck .pick-row{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);min-width:0;margin-bottom:10px}
 #pickcheck .pick-row.done{border-color:color-mix(in srgb,var(--green) 35%,var(--line));background:color-mix(in srgb,var(--green) 5%,var(--card))}
 #pickcheck .pick-row .bar{margin:0 0 6px;align-items:flex-start;gap:12px}
@@ -481,6 +494,7 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <div class="bar"><h2>Daftar Ambil</h2><span id="pickcheck-guide-count" class="count"></span></div>
 <div id="pickcheck-guide-list"></div>
 <div id="pickcheck-done-banner" class="pickcheck-done-banner hidden">✓ Semua barang sudah lengkap!</div>
+<button id="pickcheck-finish" class="hidden" type="button">Selesai</button>
 </section>
 <div id="pickcheck-scan-section" class="card hidden">
 <div id="pickcheck-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap — langsung tembak</span></div>
@@ -634,6 +648,18 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
   </div>
  </div>
 </div>
+<div id="pickcheck-done-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pickcheck-done-title">
+ <div class="pickcheck-done-panel">
+  <div class="pickcheck-done-badge" aria-hidden="true">✓</div>
+  <h2 id="pickcheck-done-title">Ambil Barang Selesai</h2>
+  <p id="pickcheck-done-sub" class="pickcheck-done-sub"></p>
+  <ul id="pickcheck-done-items" class="pickcheck-done-items"></ul>
+  <div class="pickcheck-done-actions">
+   <button id="pickcheck-done-cancel" class="secondary" type="button">Tutup</button>
+   <button id="pickcheck-done-confirm" type="button">Kembali ke Daftar</button>
+  </div>
+ </div>
+</div>
 <script src="/assets/frappe/node_modules/html5-qrcode/html5-qrcode.min.js"></script>
 <div id="packing-print-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="packing-print-title" aria-describedby="packing-print-intro packing-print-warning">
 <div class="packing-print-panel"><div class="bar"><h2 id="packing-print-title">Cetak label box</h2><button id="packing-print-close" class="secondary icon-button" type="button" aria-label="Tutup konfirmasi cetak">×</button></div>
@@ -661,7 +687,7 @@ let packingBox=null, packingBusy=false, packingSubmitting=false, inquiryBusy=fal
  let packingQzClient=null, packingQzLoading=null, packingQzSettingsLoaded=false, packingPrintBoxName=null;
 let setup, rows = new Map(), rowId = 0, scannedWarehouse = '', sourceGuide = null, sourceSearchTimer = null, sourceListRequest = 0, busy = false, camera = null, cameraActive = false, lastCode = '', lastSeen = 0, scanTask = null, sourceRack = '';
 let mode='stock', pickDraft=null, pickScans=[], pickWarehouse='', pickListRequest=0, pickSearchTimer=null, pickBusy=false;
-let pickCheckDoc=null, pickCheckScans=[], pickCheckQrValues=new Set(), pickCheckBusy=false, pickCheckListRequest=0, pickCheckSearchTimer=null;
+let pickCheckDoc=null, pickCheckScans=[], pickCheckQrValues=new Set(), pickCheckBusy=false, pickCheckListRequest=0, pickCheckSearchTimer=null, pickCheckDoneOpen=false;
  let routeReady=false, lastRoute='home', sourceLoading=false, pickLoading=false, cameraStarting=false;
  const STOCK_ROUTES={transfer:'Material Transfer',receive:'Material Receipt',issue:'Material Issue',repack:'Repack'};
  const topSections=['home','stock','pick','pickcheck','delivery','packing','inquiry','printer'];
@@ -740,6 +766,7 @@ let pickCheckDoc=null, pickCheckScans=[], pickCheckQrValues=new Set(), pickCheck
   if(route!==lastRoute) {
    if(!$('source-modal').classList.contains('hidden')) closeSource();
    if(!$('review-modal').classList.contains('hidden')) closeReview();
+   if(pickCheckDoneOpen) closePickCheckDoneModal();
   }
   const isStockRoute=route==='stock' || route in STOCK_ROUTES;
   const visibleSection=isStockRoute?'stock':route;
@@ -1258,7 +1285,7 @@ function isEditableTarget(el) {
  return tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || !!el.isContentEditable;
 }
 function hasBlockingOverlayForHardware() {
- return printerSettingsOpen || motherUnpackOpen || packingPrintConfirming
+ return printerSettingsOpen || motherUnpackOpen || packingPrintConfirming || pickCheckDoneOpen
   || !$('camera-modal').classList.contains('hidden')
   || !$('source-modal').classList.contains('hidden')
   || !$('review-modal').classList.contains('hidden')
@@ -3008,6 +3035,36 @@ function persistPickCheck() {
 function pickCheckProgress(row) {
  return pickCheckScans.filter(s=>s.row_name===row.row_name).reduce((sum,s)=>sum+s.stock_qty,0);
 }
+function isPickCheckComplete() {
+ return !!(pickCheckDoc && pickCheckDoc.items.length && pickCheckDoc.items.every(r=>Math.abs(pickCheckProgress(r)-r.stock_qty)<=0.000001));
+}
+function openPickCheckDoneModal() {
+ if(!pickCheckDoc) return;
+ const route=[pickCheckDoc.from_warehouse,pickCheckDoc.to_warehouse].filter(Boolean).join(' → ');
+ $('pickcheck-done-sub').textContent=[pickCheckDoc.name,pickCheckDoc.items.length+' item lengkap',route].filter(Boolean).join(' · ');
+ const ul=$('pickcheck-done-items'); ul.replaceChildren();
+ pickCheckDoc.items.forEach(row=>{
+  const li=document.createElement('li');
+  const title=document.createElement('strong'); title.textContent=row.item_name || row.item_code;
+  const qty=document.createElement('span'); qty.textContent=Number((row.qty || 0).toFixed(3))+' '+(row.uom || '');
+  li.append(title,qty); ul.append(li);
+ });
+ pickCheckDoneOpen=true;
+ $('pickcheck-done-modal').classList.remove('hidden');
+ if(!$('camera-modal').classList.contains('hidden')) setTimeout(()=>finishCamera(),0);
+}
+function closePickCheckDoneModal() {
+ pickCheckDoneOpen=false;
+ $('pickcheck-done-modal').classList.add('hidden');
+}
+function finishPickCheckAndReturn() {
+ closePickCheckDoneModal();
+ if(pickCheckDoc) {
+  pickCheckScans=[];
+  persistPickCheck();
+ }
+ clearPickCheck();
+}
 function renderPickCheck() {
  const hasDoc=!!pickCheckDoc;
  $('pickcheck-picker-wrap').classList.toggle('hidden',hasDoc);
@@ -3041,8 +3098,10 @@ function renderPickCheck() {
   }
   list.append(div);
  });
+ const allDone=!!(pickCheckDoc.items.length && done>=pickCheckDoc.items.length);
  $('pickcheck-guide-count').textContent=done+' / '+pickCheckDoc.items.length+' lengkap';
- $('pickcheck-done-banner').classList.toggle('hidden',!pickCheckDoc.items.length || done<pickCheckDoc.items.length);
+ $('pickcheck-done-banner').classList.toggle('hidden',!allDone);
+ $('pickcheck-finish').classList.toggle('hidden',!allDone);
  updateCameraPrompt();
 }
 async function loadPickCheckDocs() {
@@ -3124,11 +3183,13 @@ async function resolvePickCheckScan(code) {
  if(item.label_type==='Mother' && itemStockQty>remainingStock+0.000001) {
   throw new Error('Isi Barcode Parent ('+Number(itemStockQty.toFixed(3))+' '+(item.stock_uom || '')+') melebihi sisa ambil ('+Number(remainingStock.toFixed(3))+' '+(item.stock_uom || '')+'). Buka Barcode Parent terlebih dahulu.');
  }
+ const wasComplete=isPickCheckComplete();
  const desiredStock=(item.label_type==='Mother' || item.explicit_uom)?itemStockQty:(row.conversion_factor || 1);
  const addStock=Math.min(desiredStock,remainingStock);
  pickCheckScans.push({row_name:row.row_name,code:rawCode,stock_qty:addStock,qr_value:item.qr_value || ''});
  persistPickCheck();
  renderPickCheck();
+ if(!wasComplete && isPickCheckComplete()) openPickCheckDoneModal();
  const nowUom=Number((pickCheckProgress(row)/(row.conversion_factor || 1)).toFixed(3));
  const targetUom=Number((row.qty || 0).toFixed(3));
  const tag=item.label_type==='Mother'?'Parent · ':'';
@@ -3150,6 +3211,11 @@ for(const name of ['pick','pickcheck','delivery','packing','inquiry']) $('choose
 $('pickcheck-back').addEventListener('click',()=>navigate('home'));
 $('pickcheck-clear').addEventListener('click',clearPickCheck);
 $('pickcheck-reset').addEventListener('click',resetPickCheck);
+$('pickcheck-finish').addEventListener('click',openPickCheckDoneModal);
+$('pickcheck-done-confirm').addEventListener('click',finishPickCheckAndReturn);
+$('pickcheck-done-cancel').addEventListener('click',closePickCheckDoneModal);
+$('pickcheck-done-modal').addEventListener('click',event=>{if(event.target===$('pickcheck-done-modal')) closePickCheckDoneModal();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape' && pickCheckDoneOpen) closePickCheckDoneModal();});
 $('pickcheck-search').addEventListener('input',()=>{clearTimeout(pickCheckSearchTimer);pickCheckSearchTimer=setTimeout(loadPickCheckDocs,300);});
 $('pickcheck-camera-button').addEventListener('click',startCamera);
 $('pickcheck-manual-add').addEventListener('click',submitPickCheckManual);

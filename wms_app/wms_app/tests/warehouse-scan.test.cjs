@@ -67,7 +67,7 @@ function harness(handlers = {}) {
     }
     return elements.get(id);
   };
-  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'history-panel', 'settings-panel', 'scanner-settings-panel', 'mother-unpack-modal', 'status']) {
+  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'history-panel', 'settings-panel', 'scanner-settings-panel', 'mother-unpack-modal', 'pickcheck-done-modal', 'status']) {
     getEl(id).classList.add('hidden');
   }
   const OptionCtor = function (text, value) {
@@ -597,13 +597,32 @@ test('Ambil Barang (#pickcheck) verifies MR items read-only with zero POST write
   // Duplicate Mother QR rejected
   await assert.rejects(() => app.api.resolvePickCheckScan('MOTHER-ZAK-1'), /sudah discan/);
 
-  // 2nd scan (Barcode Zak) -> 2 / 2 Zak -> complete banner visible
+  // 2nd scan (Barcode Zak) -> 2 / 2 Zak -> complete banner, Selesai button, and completion popup visible
   const m2 = await app.api.resolvePickCheckScan('BARCODE-ZAK');
   assert.match(m2, /✓ Tepung Terigu.*2 \/ 2 Zak/);
   assert.equal(app.getEl('pickcheck-done-banner').classList.contains('hidden'), false);
+  assert.equal(app.getEl('pickcheck-finish').classList.contains('hidden'), false);
+  assert.equal(app.getEl('pickcheck-done-modal').classList.contains('hidden'), false);
+  assert.match(app.getEl('pickcheck-done-sub').textContent, /MAT-MR-0001.*1 item lengkap/);
 
   // Over-scan rejected
   await assert.rejects(() => app.api.resolvePickCheckScan('BARCODE-ZAK'), /sudah lengkap/);
+
+  // Closing popup keeps MR active, clicking Selesai re-opens popup
+  app.listeners.get('pickcheck-done-cancel:click')();
+  assert.equal(app.getEl('pickcheck-done-modal').classList.contains('hidden'), true);
+  assert.equal(app.getEl('pickcheck-active-wrap').classList.contains('hidden'), false);
+  app.listeners.get('pickcheck-finish:click')();
+  assert.equal(app.getEl('pickcheck-done-modal').classList.contains('hidden'), false);
+
+  // Confirming "Kembali ke Daftar" closes popup, clears saved scans, and returns to MR list
+  const listCallsBefore = app.calls.filter(c => c.method === 'list_check_docs').length;
+  app.listeners.get('pickcheck-done-confirm:click')();
+  assert.equal(app.getEl('pickcheck-done-modal').classList.contains('hidden'), true);
+  assert.equal(app.getEl('pickcheck-picker-wrap').classList.contains('hidden'), false);
+  assert.equal(app.getEl('pickcheck-active-wrap').classList.contains('hidden'), true);
+  assert.equal(app.calls.filter(c => c.method === 'list_check_docs').length, listCallsBefore + 1);
+  assert.equal(app.storage.has('wms-pickcheck-v1:user:MAT-MR-0001'), false);
 
   // Strictly read-only: ZERO POST calls made to ERPNext!
   assert.equal(app.calls.filter(c => c.post).length, 0);
