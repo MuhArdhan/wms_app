@@ -235,6 +235,9 @@ test('Material Transfer scans product label directly without rack QR and increme
   assert.match(second, /total 2/);
   assert.equal(app.api.rows().length, 1);
   assert.equal(app.api.rows()[0].qty, 2);
+  const rowNode = app.getEl('items').children[0];
+  assert.equal(rowNode.children.some(c => c.tagName === 'INPUT' || c.className === 'qty-stepper'), false, 'qty is scan-only without stepper or manual input');
+  assert.equal(rowNode.children.find(c => c.className === 'item-qty')?.textContent, '2 Pcs');
 
   const validations = app.calls.filter(c => c.method === 'validate_source_scan');
   assert.equal(validations.length, 2);

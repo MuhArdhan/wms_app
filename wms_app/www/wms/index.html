@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f6fa">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WMS App">
@@ -14,428 +14,889 @@
 <script>document.documentElement.dataset.theme = 'light'; try { localStorage.removeItem('scanner-theme'); } catch {}</script>
 <!-- csrf_token -->
 <style>
-:root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--line:#d8deea;--text:#172033;--muted:#5b6678;--blue:#2563eb;--red:#dc2626;--green:#16a34a}
-:root[data-theme="light"]{color-scheme:light;--bg:#f4f6fa;--card:#fff;--line:#d8deea;--text:#172033;--muted:#5b6678;--blue:#2563eb;--red:#dc2626;--green:#16a34a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif}main{max-width:520px;margin:auto;padding:20px 16px 64px}h1{font-size:21px;margin:0 0 5px}h2{font-size:17px;margin:0 0 14px}p{color:var(--muted);line-height:1.45;margin:0 0 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}.hidden{display:none!important}label{display:block;color:var(--muted);font-size:13px;margin:13px 0 6px}select,input{width:100%;background:#111;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit;min-width:0}input:focus,select:focus{outline:2px solid var(--blue)}button,.button{background:var(--blue);border:0;border-radius:9px;color:white;font:600 14px system-ui;padding:12px 16px;cursor:pointer;text-decoration:none;text-align:center}button:disabled{opacity:.5;cursor:wait}.secondary{background:#303030}.danger{background:#6c2525}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row input{flex:1}.row button{flex:none}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{background:#292929;text-align:left;min-height:70px}.choice.active{outline:2px solid var(--blue);background:#213652}.full{width:100%;display:block}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}.bar button{flex:none}.status{border-radius:9px;padding:12px;line-height:1.4;margin:14px 0;background:#213652}.status.error{background:#572020;color:#ffd7d7}.status.success{background:#173b29;color:#c3ffd8}.item{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.item-info{flex:1;min-width:0}.item-info strong{display:block;overflow-wrap:anywhere}.item-info small{color:var(--muted)}.item input{width:78px;text-align:center;padding:9px}.item button{background:#6c2525;padding:9px}.count{font-size:13px;color:var(--muted)}#scanner-camera{width:100%;background:#000;border-radius:10px;margin:12px 0;overflow:hidden}#scanner-camera video{width:100%}a{color:#a9c8ff}#login{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;padding:30px;z-index:20;text-align:center}#login .button{display:block}
-.camera-modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:16px}.camera-panel{position:relative;display:flex;flex-direction:column;width:min(100%,520px);max-height:calc(100dvh - 32px);overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.camera-panel>.bar{flex:none}.camera-panel h2{margin:0}.camera-panel p{margin:0 0 10px;font-size:12px;text-align:center;flex:none}.camera-panel #camera-steps:empty,.camera-panel #camera-expected:empty{display:none}.camera-panel .camera-feed{position:relative;flex:1 1 auto;min-height:min(320px,48dvh);display:flex;align-items:center;justify-content:center;background:#000;border-radius:12px;overflow:hidden;margin:10px 0}.camera-panel #scanner-camera{width:100%;max-height:100%;margin:0;min-height:0;border-radius:12px;overflow:hidden;background:#000}.camera-panel #scanner-camera video{width:100%!important;height:auto!important;max-height:100%!important;object-fit:contain;border-radius:12px;display:block;margin:auto}.camera-panel .camera-actions{flex:none;margin-top:0}.camera-torch-btn{position:absolute;top:10px;right:10px;z-index:6;width:40px;height:40px;min-height:40px;padding:0;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.62);color:#fff;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.camera-torch-btn svg{width:20px;height:20px}.camera-torch-btn[aria-pressed="true"]{background:#f59e0b;border-color:#fde68a;color:#111827;box-shadow:0 0 12px rgba(245,158,11,.55)}.scan-toasts{position:absolute;top:12px;left:12px;right:58px;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none}.scan-toast{padding:12px 14px;border-radius:10px;background:#17432e;color:#e7fff0;box-shadow:0 6px 22px #0009;animation:toast-fade 2.6s ease-out forwards}.scan-toast.error{background:#622525;color:#fff0f0}@keyframes toast-fade{0%{opacity:0;transform:translateY(-8px)}10%,65%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-12px)}}body.scanning{overflow:hidden}@media(max-width:600px){ .camera-modal{padding:0}.camera-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}.camera-panel .camera-feed{min-height:0}}
-.source-actions{display:flex;gap:8px;margin-top:14px}.source-actions button{flex:1}.source-note{font-size:13px;margin:10px 0 0}
-.source-modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:12px}.source-panel{width:min(100%,520px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.source-panel h2{margin:0}.source-panel .source-actions{margin-top:18px}.source-summary{color:var(--muted);font-size:13px;margin:9px 0 0}
-#theme-toggle{white-space:nowrap;padding:9px 11px;font-size:12px}
-:root[data-theme="light"] select,:root[data-theme="light"] input{background:#fff;color:var(--text)}
-:root[data-theme="light"] .secondary{background:#e8edf5;color:var(--text)}
-:root[data-theme="light"] .choice{background:#edf2fa;color:var(--text)}
-:root[data-theme="light"] .choice.active{background:#dbeafe}
-:root[data-theme="light"] .status{background:#dbeafe;color:#1e3a8a}
-:root[data-theme="light"] .status.error{background:#fee2e2;color:#991b1b}
-:root[data-theme="light"] .status.success{background:#dcfce7;color:#166534}
-:root[data-theme="light"] a{color:#1d4ed8}
-:root[data-theme="light"] .item button{background:#b91c1c;color:white}
-.app-header{margin:4px 0 16px}.brand-lockup{display:flex;align-items:center;gap:11px}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--blue) 30%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--blue) 13%,var(--card));color:var(--blue)}.brand-mark svg{width:21px;height:21px}.app-header h1{font-size:17px;letter-spacing:-.02em}.app-header .count{margin-top:3px}.theme-icon{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
-.home{margin:0;padding:0 0 36px;border:0;background:transparent}.destination-list{display:grid;gap:10px}.destination-card{width:100%;min-height:62px;display:grid;grid-template-columns:42px minmax(0,1fr) 18px;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--text);text-align:left;text-decoration:none;transition:border-color .18s ease,transform .18s ease,background .18s ease}.destination-card:hover{border-color:color-mix(in srgb,var(--blue) 65%,var(--line));transform:translateY(-1px)}.destination-card:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}.destination-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue)}.destination-icon.delivery{background:color-mix(in srgb,#22c55e 13%,var(--card));color:#4ade80}.destination-icon svg{width:22px;height:22px}.destination-copy strong{display:block;font-size:15px;line-height:1.3;font-weight:650}.destination-arrow{width:18px;height:18px;color:var(--muted)}
-:root[data-theme="light"] .destination-icon.delivery{background:#dcfce7;color:#15803d}
-.destination-icon.receive{background:color-mix(in srgb,#22c55e 14%,var(--card));color:#4ade80}
-.destination-icon.inquiry{background:color-mix(in srgb,#8b5cf6 15%,var(--card));color:#a78bfa}
-.destination-icon.issue{background:color-mix(in srgb,#ef4444 14%,var(--card));color:#f87171}
-:root[data-theme="light"] .destination-icon.receive{background:#dcfce7;color:#15803d}
-:root[data-theme="light"] .destination-icon.inquiry{background:#ede9fe;color:#6d28d9}
-:root[data-theme="light"] .destination-icon.issue{background:#fee2e2;color:#dc2626}
-.home-group-label{margin:20px 2px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-/* Odoo Barcode & Manhattan Active WM inspired home 2x2 tiles + scan-first bar */
-.wms-quick-scan{display:flex;gap:8px;align-items:center;padding:8px;margin:0 0 18px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--blue) 35%,var(--line));border-radius:14px}
-.wms-quick-scan input{flex:1;min-height:44px;border:0;background:transparent;padding:8px 10px;font-size:15px}
-.wms-quick-scan input:focus{outline:none}
-.wms-quick-scan button{min-height:44px;padding:0 14px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;flex:none}
-.wms-quick-scan button svg{width:18px;height:18px}
-.wms-tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.wms-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:108px;padding:15px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--text);text-align:left;transition:border-color .15s ease,transform .15s ease}
-.wms-tile:hover{border-color:color-mix(in srgb,var(--blue) 65%,var(--line));transform:translateY(-1px)}
-.wms-tile:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
-.wms-tile-top{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:14px}
-.wms-tile .destination-icon{width:44px;height:44px;border-radius:12px}
-.wms-tile .destination-icon svg{width:22px;height:22px}
-.wms-tile-badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--blue) 18%,var(--card));color:var(--blue)}
-.wms-tile-badge.green{background:color-mix(in srgb,#22c55e 18%,var(--card));color:var(--green)}
-.wms-tile-badge.amber{background:color-mix(in srgb,#f59e0b 18%,var(--card));color:#f59e0b}
-.wms-tile strong{display:block;font-size:15px;font-weight:700;line-height:1.25}
-.wms-tile small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.35;font-weight:400}
-/* Persistent route context strip (Asal -> Tujuan) & sticky thumb-zone bottom dock */
-.wms-route-strip{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0 0 14px;border-radius:12px;background:color-mix(in srgb,var(--blue) 9%,var(--card));border:1px solid color-mix(in srgb,var(--blue) 28%,var(--line));font-size:13px;line-height:1.35}
-.wms-route-node{flex:1;min-width:0}
-.wms-route-node span{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
-.wms-route-node strong{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wms-route-arrow{flex:none;color:var(--blue);font-weight:800;font-size:16px}
-.wms-bottom-dock{position:sticky;bottom:10px;z-index:10;display:flex;gap:10px;padding:10px;margin:16px -4px 0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgb(0 0 0 / 22%)}
-.wms-bottom-dock button{flex:1;min-height:52px!important;margin:0!important;font-size:14px!important;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px!important}
-.wms-bottom-dock #save{background:#16a34a;color:#fff}
-.wms-bottom-dock #save:hover:not(:disabled){background:#15803d}
-/* Zero-typing inline qty stepper on item rows */
-.qty-stepper{display:inline-flex;align-items:center;gap:4px;flex:none}
-.qty-stepper button.qty-step{width:34px!important;min-height:38px!important;padding:0!important;font-size:18px!important;font-weight:700;background:var(--field-bg)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:9px!important}
-.qty-stepper input{width:56px!important;min-height:38px!important;padding:6px 4px!important;text-align:center;font-weight:700}
-@media(max-width:360px){ .wms-tile-grid{grid-template-columns:1fr} .wms-bottom-dock{flex-direction:column} }
-.wms-tile-wide{grid-column:1 / -1}
-.stock-mode-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
-.stock-mode-pill{min-height:38px!important;padding:8px 10px!important;font-size:13px!important;font-weight:600;background:var(--field-bg);color:var(--muted);border:1px solid var(--line);border-radius:10px!important}
-.stock-mode-pill.active{background:color-mix(in srgb,var(--blue) 16%,var(--card));color:var(--blue);border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
-.stock-advanced{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
-.stock-advanced>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:8px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
-.stock-advanced>summary::-webkit-details-marker{display:none}
-.stock-advanced>summary::after{content:'+';font-size:16px}
-.stock-advanced[open]>summary::after{content:'−'}
-.stock-manual{margin-top:12px}
-.stock-manual>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:6px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
-.stock-manual>summary::-webkit-details-marker{display:none}
-.stock-manual>summary::after{content:'+';font-size:16px}
-.stock-manual[open]>summary::after{content:'−'}
-#inquiry{--field-bg:color-mix(in srgb,var(--card) 82%,var(--bg));--accent-bg:color-mix(in srgb,var(--blue) 8%,var(--card))}
-#inquiry .card{padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px rgb(0 0 0 / 5%)}
-#inquiry .card>.bar{margin-bottom:14px;align-items:center}
-#inquiry h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin-bottom:0}
-#inquiry input{min-height:46px;border-radius:11px;background:var(--field-bg);font-size:16px}
-#inquiry button{min-height:44px;border-radius:11px}
-#inquiry #inquiry-back{font-size:12px;padding:8px 12px;min-height:36px!important}
-#inquiry .inquiry-scan-card{border-color:color-mix(in srgb,var(--blue) 28%,var(--line));background:var(--accent-bg)}
-.inquiry-badge{display:inline-block;font-size:11px;font-weight:650;padding:4px 9px;border-radius:7px;background:color-mix(in srgb,var(--blue) 15%,var(--card));color:var(--blue);margin-bottom:8px}
-.inquiry-badge.mother{background:color-mix(in srgb,#f59e0b 16%,var(--card));color:#f59e0b}
-.inquiry-badge.warehouse{background:color-mix(in srgb,#22c55e 15%,var(--card));color:var(--green)}
-.inquiry-title{font-size:18px;font-weight:700;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
-.inquiry-sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px;overflow-wrap:anywhere}
-.inquiry-stat{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);margin-bottom:14px}
-.inquiry-stat-val{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
-.inquiry-stat-lbl{font-size:12px;color:var(--muted)}
-.inquiry-meta{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);font-size:13px;line-height:1.5;margin-bottom:14px}
-.inquiry-list-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px}
-.inquiry-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);margin-bottom:8px}
-.inquiry-row.clickable{width:100%;text-align:left;color:var(--text);font-weight:400}
-.inquiry-row.clickable:hover{border-color:var(--blue)}
-.inquiry-row-main{min-width:0;flex:1}
-.inquiry-row-main strong{display:block;font-size:14px;overflow-wrap:anywhere}
-.inquiry-row-main small{display:block;color:var(--muted);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
-.inquiry-row-qty{flex:none;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.inquiry-actions{display:flex;gap:8px;margin-top:16px}
-.inquiry-actions button{flex:1}
-.destination-icon.pick{background:color-mix(in srgb,#f59e0b 15%,var(--card));color:#f59e0b}.pick-meta{color:var(--muted);font-size:13px;line-height:1.5}.pick-row{border-top:1px solid var(--line);padding:12px 0}.pick-row:first-child{border-top:0}.pick-row.done{color:var(--green)}.pick-row strong{display:block}.pick-row small{display:block;color:var(--muted);margin-top:3px}.pick-row .bar{margin-top:5px}.pick-row .bar span:last-child{white-space:nowrap}.pick-row button{margin-top:7px;padding:6px 9px;font-size:12px}.pick-actions{display:flex;gap:8px}.pick-actions button{flex:1}
-.dn-history-row{border-top:1px solid var(--line);padding:12px 0}.dn-history-row:first-child{border-top:0}.dn-history-row strong{display:block}.dn-history-row small{display:block;color:var(--muted);margin-top:4px}
-/* Pick List and Stock Entry share the same visual hierarchy. */
-#pick,#stock{--field-bg:color-mix(in srgb,var(--card) 82%,var(--bg));--accent-bg:color-mix(in srgb,var(--blue) 8%,var(--card))}
-#pick .card,#stock .card{padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px rgb(0 0 0 / 5%)}
-#pick .card>.bar,#stock .card>.bar{margin-bottom:16px;align-items:center}
-#pick h2,#stock h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin-bottom:0}
-#pick .card>h2,#stock .card>h2{margin-bottom:14px}
-#pick label,#stock label{margin:16px 0 7px;font-size:12px;font-weight:600;letter-spacing:.01em}
-#pick input,#pick select,#stock input,#stock select{min-height:46px;border-radius:11px;background:var(--field-bg);font-size:16px;transition:border-color .15s ease}
-#pick input:focus,#pick select:focus,#stock input:focus,#stock select:focus{outline:2px solid color-mix(in srgb,var(--blue) 40%,transparent);outline-offset:2px;border-color:var(--blue)}
-#pick button,#stock button{min-height:44px;border-radius:11px;line-height:1.4}
-#pick button:focus-visible,#stock button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-#pick button:disabled,#stock button:disabled{cursor:default;opacity:.45}
-#pick .secondary,#stock .secondary{background:color-mix(in srgb,var(--card) 70%,var(--line));color:var(--text);border:1px solid var(--line)}
-#pick-back,#back{font-size:12px;padding:8px 12px;min-height:36px!important}
-#pick .pick-meta{margin-bottom:14px;line-height:1.6}
-#pick-summary,#source-summary{padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--field-bg);line-height:1.6;overflow-wrap:anywhere}
-#pick-guide-count,#guide-count,#count{flex:none;padding:5px 9px;border-radius:8px;background:var(--field-bg);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
-#pick-guide-list,#guide-list{display:grid;gap:10px}
-#pick .pick-row,#stock .pick-row{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);min-width:0}
-#pick .pick-row .bar,#stock .pick-row .bar{margin:0 0 7px;align-items:flex-start;gap:12px}
-#pick .pick-row strong,#stock .pick-row strong{font-size:14px;line-height:1.5;min-width:0;overflow-wrap:anywhere;font-weight:600}
-#pick .pick-row .bar span,#stock .pick-row .bar span{font-size:12px;font-weight:600;line-height:1.75;font-variant-numeric:tabular-nums;flex:none}
-#pick .pick-row small,#stock .pick-row small{font-size:12px;line-height:1.65;overflow-wrap:anywhere}
-#pick .pick-row.done,#stock .pick-row.done{border-color:color-mix(in srgb,var(--green) 35%,var(--line));background:color-mix(in srgb,var(--green) 5%,var(--card))}
-#pick .pick-row button{margin-top:10px;min-height:36px;font-size:11px;padding:7px 10px}
-#pick-scan-section,#stock .card:has(>#camera-button){border-color:color-mix(in srgb,var(--blue) 28%,var(--line));background:var(--accent-bg)}
-#pick-warehouse-context,#warehouse-context{padding:12px 14px;margin:12px 0 16px;border:1px solid color-mix(in srgb,var(--blue) 22%,var(--line));background:color-mix(in srgb,var(--blue) 7%,var(--card));color:var(--text);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
-#pick-clear-warehouse,#clear-warehouse{margin-bottom:10px;font-size:12px}
-#pick-camera-button,#camera-button{min-height:48px;font-size:14px;box-shadow:0 3px 10px color-mix(in srgb,var(--blue) 18%,transparent)}
-#pick-submit-section{padding:14px!important}
-#save{margin-top:18px;min-height:48px}
-#stock[data-action="receive"] #save:not(:disabled){background:var(--green)}
-#stock[data-action="issue"] #save:not(:disabled){background:var(--red)}
-#stock[data-action="repack"] #save:not(:disabled){background:#7c3aed}
-.destination-icon.repack{background:color-mix(in srgb,#8b5cf6 15%,var(--card));color:#8b5cf6}
-.repack-role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
-.repack-role-btn{min-height:40px!important;padding:8px 10px!important;font-size:13px!important;font-weight:650;background:var(--field-bg);color:var(--muted);border:1px solid var(--line);border-radius:10px!important}
-.repack-role-btn.active[data-role="source"]{background:color-mix(in srgb,#f59e0b 16%,var(--card));color:#d97706;border-color:color-mix(in srgb,#f59e0b 55%,var(--line))}
-.repack-role-btn.active[data-role="target"]{background:color-mix(in srgb,#22c55e 16%,var(--card));color:#16a34a;border-color:color-mix(in srgb,#22c55e 55%,var(--line))}
-.repack-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;margin-right:6px;vertical-align:middle}
-.repack-badge.source{background:color-mix(in srgb,#f59e0b 18%,var(--card));color:#d97706}
-.repack-badge.target{background:color-mix(in srgb,#22c55e 18%,var(--card));color:#16a34a}
-.repack-badge.mother{background:color-mix(in srgb,#8b5cf6 18%,var(--card));color:#7c3aed}
-.destination-icon.pickcheck{background:color-mix(in srgb,#10b981 15%,var(--card));color:#10b981}
-#pickcheck{--field-bg:color-mix(in srgb,var(--card) 82%,var(--bg));--accent-bg:color-mix(in srgb,#10b981 8%,var(--card))}
-#pickcheck .card{padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px rgb(0 0 0 / 5%)}
-#pickcheck .card>.bar{margin-bottom:14px;align-items:center}
-#pickcheck h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin-bottom:0}
-#pickcheck input{min-height:46px;border-radius:11px;background:var(--field-bg);font-size:16px}
-#pickcheck button{min-height:44px;border-radius:11px}
-#pickcheck .secondary{background:color-mix(in srgb,var(--card) 70%,var(--line));color:var(--text);border:1px solid var(--line)}
-#pickcheck #pickcheck-back{font-size:12px;padding:8px 12px;min-height:36px!important}
-#pickcheck .pickcheck-readonly-note{font-size:12px;color:var(--muted);margin:10px 0 0}
-#pickcheck .pickcheck-done-banner{padding:14px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,var(--card));border:1px solid color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green);font-weight:700;text-align:center;margin-top:12px}
-#pickcheck #pickcheck-finish{margin-top:10px;width:100%;background:#10b981;color:#fff}
-#pickcheck-done-modal .pickcheck-done-panel{width:min(100%,420px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card);box-shadow:0 24px 60px rgb(0 0 0 / 28%)}
-#pickcheck-done-modal .pickcheck-done-badge{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--green) 14%,var(--card));color:var(--green);font-size:24px;font-weight:700}
-#pickcheck-done-modal h2{font-size:19px;margin:0;text-align:center}
-#pickcheck-done-modal .pickcheck-done-sub{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 14px;line-height:1.5}
-#pickcheck-done-modal .pickcheck-done-items{margin:0;padding:12px 14px;border-radius:12px;background:var(--bg);list-style:none;max-height:220px;overflow:auto}
-#pickcheck-done-modal .pickcheck-done-items li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line)}
-#pickcheck-done-modal .pickcheck-done-items li:last-child{border-bottom:none}
-#pickcheck-done-modal .pickcheck-done-items strong{font-weight:600;min-width:0;overflow-wrap:anywhere}
-#pickcheck-done-modal .pickcheck-done-items span{color:var(--muted);white-space:nowrap;font-weight:600}
-#pickcheck-done-modal .pickcheck-done-actions{display:flex;gap:10px;margin-top:18px}
-#pickcheck-done-modal .pickcheck-done-actions button{flex:1;min-height:46px}
-#pickcheck-done-modal .secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
-#pickcheck .pick-row{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);min-width:0;margin-bottom:10px}
-#pickcheck .pick-row.done{border-color:color-mix(in srgb,var(--green) 35%,var(--line));background:color-mix(in srgb,var(--green) 5%,var(--card))}
-#pickcheck .pick-row .bar{margin:0 0 6px;align-items:flex-start;gap:12px}
-#pickcheck .pick-row strong{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
-#pickcheck .pick-row small{font-size:12px;color:var(--muted)}
-#pickcheck .pick-row button{margin-top:8px;min-height:34px;font-size:11px;padding:6px 10px}
-#pickcheck-camera-button{min-height:48px;font-size:14px;background:#10b981;color:#fff}
-#stock .item{padding:14px 0;gap:10px;align-items:flex-start}
-#stock .item-info strong{font-size:14px;line-height:1.5;margin-bottom:4px}
-#stock .item-info small{display:block;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
-#stock .item input{width:70px;flex:none;min-height:40px;font-size:14px}
-#stock .item button{width:36px;min-height:40px;padding:7px;flex:none;font-size:18px;background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red);border:1px solid color-mix(in srgb,var(--red) 25%,var(--line))}
-@media(max-width:380px){ #pick .card,#stock .card{padding:16px}#pick .pick-row .bar,#stock .pick-row .bar{flex-wrap:wrap;gap:4px}#stock .item{flex-wrap:wrap}#stock .item-info{flex-basis:100%}#pick .card>.bar,#stock .card>.bar{gap:8px}}
-@media(prefers-reduced-motion:reduce){ #pick input,#pick select,#stock input,#stock select{transition:none}}
-.scan-steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.scan-step{font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}.scan-step.active{border-color:var(--blue);color:var(--blue)}.scan-step.done{color:var(--green);border-color:var(--green)}.scan-expected{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;margin:8px 0}.scan-corrections{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.scan-corrections button{font-size:12px}.camera-actions{display:flex;gap:8px;margin-top:12px}.camera-actions button{min-height:46px}.camera-actions #finish-camera{flex:1}.camera-actions #undo-camera,.camera-actions #torch-camera{flex:none;font-size:13px;padding:10px 14px}.scan-row-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.scan-row-actions button{width:auto!important;min-height:32px!important;font-size:11px!important;padding:6px 9px!important}.scan-row-state{display:block;font-size:12px;color:var(--muted);margin-top:6px}.session-actions{display:flex;gap:8px;margin-top:10px}
-.camera-feed{position:relative}.camera-feed .scan-toasts{top:12px;left:12px;right:58px}
-.history-controls{display:flex;flex-direction:column;gap:8px;margin:12px 0}.history-search-row{display:flex;gap:8px}.history-search-row input{flex:1;min-width:0;min-height:42px;padding:9px 12px;font-size:14px}.history-search-row button{flex:none;min-height:42px;padding:9px 14px;font-size:13px}.history-controls select{width:100%;min-height:40px;padding:8px 12px;font-size:13px}#history-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}.history-entry{border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--card) 78%,var(--bg));overflow:hidden;overflow-wrap:anywhere}.history-entry>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}.history-entry>summary::-webkit-details-marker{display:none}.history-entry-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.history-entry-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.history-op-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue)}.history-op-badge.receipt{background:color-mix(in srgb,var(--green) 14%,var(--card));color:var(--green)}.history-op-badge.issue{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red)}.history-op-badge.repack{background:color-mix(in srgb,#8b5cf6 16%,var(--card));color:#7c3aed}.history-op-badge.pick{background:color-mix(in srgb,#f59e0b 16%,var(--card));color:#d97706}.history-doc-id{font-size:14px;font-weight:650;color:var(--text)}.history-meta-line{font-size:12px;color:var(--muted)}.history-chevron{color:var(--muted);flex:none;margin-top:2px;transition:transform .15s ease}.history-entry[open]>summary .history-chevron{transform:rotate(180deg)}.history-body{padding:0 14px 12px;border-top:1px solid var(--line)}.history-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.history-links span{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--text)}.history-detail{padding:9px 11px;margin-top:8px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:13px;line-height:1.5}.history-detail-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.history-detail-head strong{font-size:13px;min-width:0}.history-detail-qty{font-size:13px;font-weight:700;color:var(--blue);white-space:nowrap}.history-detail-sub{font-size:12px;color:var(--muted);margin-top:2px}#history-more{width:100%;margin-top:12px}
-.app-header{flex-wrap:wrap;gap:12px}.brand-lockup{min-width:0;flex:1}.brand-lockup>div:last-child{min-width:0}.app-header #user{overflow-wrap:anywhere}.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.header-actions #open-history,.header-actions #theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font-size:12px;white-space:nowrap}.header-actions svg{width:16px;height:16px;flex:none}.header-actions .theme-icon{margin:0}.header-actions button:hover,.header-actions #open-history[aria-expanded="true"]{border-color:var(--blue);color:var(--blue)}.header-actions button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}@media(max-width:380px){ .header-actions{flex-basis:100%;justify-content:flex-end}}
-.icon-button,.header-actions #theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:11px;flex:none}.icon-button{font-size:26px;line-height:1;color:var(--text)}.icon-button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.header-actions #theme-toggle svg{width:20px;height:20px}
-.pick-customer-group{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--field-bg);overflow:hidden}.pick-customer-group>summary{display:flex;align-items:center;gap:10px;padding:15px;cursor:pointer;list-style:none}.pick-customer-group>summary::-webkit-details-marker{display:none}.pick-customer-group>summary strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}.pick-customer-group>summary .customer-chevron{transition:transform .15s;color:var(--muted)}.pick-customer-group[open]>summary .customer-chevron{transform:rotate(180deg)}.pick-customer-group>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}.pick-document-card{padding:14px;border-top:1px solid var(--line)}.pick-document-card .bar{align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}.pick-document-card strong{overflow-wrap:anywhere;font-size:13px}.pick-document-card p{font-size:12px;margin:6px 0;overflow-wrap:anywhere}.pick-document-card button{margin-top:10px;width:100%}.picking-badge{font-size:11px;border-radius:7px;padding:4px 7px;background:var(--card);color:var(--muted)}.picking-badge.partial{color:#f59e0b}.picking-badge.picked{color:var(--green)}#pick-load[hidden]{display:none!important}
-.source-panel{--field-bg:color-mix(in srgb,var(--card) 82%,var(--bg))}.source-panel .pick-document-card.selected{border-left:3px solid var(--blue);background:color-mix(in srgb,var(--blue) 6%,var(--card))}.source-panel .pick-document-card button{min-height:44px}#source-selected{margin:12px 0 0;font-size:13px;color:var(--blue)}
-.packing-steps{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;color:var(--muted);font-size:13px}.packing-steps span{padding:8px 12px;border:1px solid var(--line);border-radius:8px}.packing-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}#packing-summary{background:var(--field-bg);border:1px solid var(--line);border-radius:12px;padding:18px;font-size:16px;line-height:1.8}#packing-children{max-height:45vh;overflow-y:auto}#packing-children .history-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}#packing-children .history-entry span{flex:1}#packing-seal{width:100%;margin-top:18px;min-height:48px}#packing-camera-button{margin:12px 0}#packing-boxes:empty{display:none}#packing-boxes button{display:block;width:100%;text-align:left;margin:8px 0}
-</style>
-<style>
-/* Packing-only visual redesign. No shared page or label-print styles. */
-#packing{--field-bg:color-mix(in srgb,var(--card) 82%,var(--bg));--packing-tint:color-mix(in srgb,var(--blue) 8%,var(--card))}
-#packing .packing-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}
-#packing .packing-heading-actions{display:flex;gap:8px;margin-left:auto}
-#packing .packing-heading-actions button{min-height:36px;padding:8px 10px;font-size:12px;border:1px solid var(--line)}
-#packing .packing-eyebrow{font-size:10px;font-weight:650;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
-#packing h2{font-size:24px;font-weight:650;letter-spacing:-.04em;margin:0;line-height:1.25}
-#packing button{min-height:44px;border-radius:11px;box-shadow:none}
-#packing button:disabled{cursor:default;opacity:.4}
-#packing button:focus-visible,#packing summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
-#packing .secondary{background:transparent;color:var(--muted);border:1px solid var(--line)}
-#packing #packing-back{min-height:36px;padding:8px 10px;font-size:12px;border:1px solid var(--line)}
-#packing .packing-workspace{padding:24px;margin:0;border-radius:20px;border:1px solid var(--line);background:var(--card)}
-#packing .packing-overview{display:flex;align-items:center;gap:20px;margin-bottom:24px;min-width:0}
-#packing .packing-quantity{min-width:78px;flex:none;text-align:center;padding-right:20px;border-right:1px solid var(--line)}
-#packing #packing-total{display:block;font-size:44px;font-weight:650;line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
-#packing .packing-quantity small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
-#packing .packing-product{min-width:0;flex:1}
-#packing #packing-state{display:inline-block;font-size:10px;font-weight:600;border-radius:6px;padding:3px 7px;background:var(--field-bg);color:var(--muted);margin-bottom:8px}
-#packing #packing-state[data-state="active"]{background:var(--packing-tint);color:var(--blue)}
-#packing #packing-state[data-state="sealed"]{background:color-mix(in srgb,var(--green) 10%,var(--card));color:var(--green)}
-#packing #packing-product-name{font-size:16px;font-weight:600;line-height:1.5;letter-spacing:-.015em;margin:0;overflow-wrap:anywhere}
-#packing #packing-product-meta{font-size:11px;line-height:1.6;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}
-#packing #packing-summary{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-#packing #packing-camera-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0;font-size:14px;background:var(--packing-tint);color:var(--blue);border:1px solid color-mix(in srgb,var(--blue) 22%,var(--line))}
-#packing #packing-camera-button svg{width:20px;height:20px;flex:none}
-#packing .packing-manual{margin-top:10px}
-#packing summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;list-style:none;color:var(--muted);font-size:12px;line-height:1.5}
-#packing summary::-webkit-details-marker{display:none}
-#packing summary::after{content:'+';font-size:18px;font-weight:400;flex:none;color:var(--muted)}
-#packing details[open]>summary::after{content:'−'}
-#packing input,#packing select{min-height:46px;border-radius:10px;background:var(--field-bg);font-size:16px}
-#packing input:focus,#packing select:focus{outline:2px solid color-mix(in srgb,var(--blue) 35%,transparent);outline-offset:2px;border-color:var(--blue)}
-#packing label{font-size:12px;margin:14px 0 7px}
-#packing .packing-manual .row{margin:8px 0 12px}
-#packing .packing-manual .row button{padding:12px;font-size:12px}
-#packing .packing-contents{border-top:1px solid var(--line);margin-top:20px;padding-top:4px}
-#packing #packing-children{max-height:32vh;overflow-y:auto;margin:0}
-#packing #packing-children .history-entry{align-items:flex-start;padding:12px 0;gap:12px;font-size:12px}
-#packing #packing-children .history-entry span{overflow-wrap:anywhere;line-height:1.65}
-#packing #packing-children button{min-height:36px;font-size:11px;padding:7px 9px}
-#packing .packing-primary{margin-top:16px}
-#packing #packing-seal,#packing #packing-print{width:100%;min-height:50px;margin:0;font-size:14px}
-#packing #packing-print{color:var(--text);background:var(--field-bg)}
-#packing #packing-print-status{margin:12px 0 0;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
-#packing #packing-print-status:empty{display:none}
-#packing .packing-footnote{font-size:11px;line-height:1.7;margin:8px 0 0}
-#packing-print-modal{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:16px;background:rgb(0 0 0 / 65%)}
-#packing-print-modal .packing-print-panel{width:min(100%,420px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:20px;padding:24px;background:var(--card)}
-#packing-print-modal h2{font-size:19px;margin:0;letter-spacing:-.025em}
-#packing-print-modal .packing-print-intro{font-size:13px;line-height:1.6;margin:14px 0 18px}
-#packing-print-modal dl{margin:0;padding:14px;background:var(--bg);border-radius:12px}
-#packing-print-modal dl>div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:6px 0;font-size:13px;line-height:1.6}
-#packing-print-modal dt{color:var(--muted)}
-#packing-print-modal dd{margin:0;overflow-wrap:anywhere;font-weight:500}
-#packing-print-modal .packing-print-warning{font-size:12px;line-height:1.7;margin:14px 0 0;color:var(--muted)}
-#packing-print-modal .packing-print-actions{display:flex;gap:10px;margin-top:22px}
-#packing-print-modal .packing-print-actions button{flex:1;min-height:46px}
-#packing-print-modal .secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
-#packing-print-modal button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-@media(max-width:380px){ #packing .packing-workspace{padding:18px}#packing .packing-overview{gap:14px}#packing .packing-quantity{padding-right:14px;min-width:64px}#packing #packing-total{font-size:38px}#packing .packing-manual .row{flex-wrap:wrap}#packing .packing-manual .row input{flex:1 1 160px}#packing .packing-manual .row button{flex:1 1 auto}}
-</style>
-<style>
-.header-actions #open-history,.header-actions #open-settings{box-sizing:border-box;height:40px;min-height:40px}
-.header-actions #open-settings{display:inline-flex;align-items:center;justify-content:center;width:40px;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text)}
-.header-actions #open-settings svg{width:20px;height:20px}
-.header-actions #open-settings[aria-expanded="true"]{border-color:var(--blue);color:var(--blue)}
-.header-actions{position:relative}
-#settings-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:248px;max-width:calc(100vw - 40px);padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 8px 28px rgb(0 0 0 / 16%)}
-#settings-menu .settings-theme{min-height:48px;padding:0 8px 0 10px;margin:0;gap:10px}
-#settings-menu .settings-label{display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;font-weight:500;color:var(--text)}
+:root{
+  color-scheme:light;
+  --bg:#F4F6F9;
+  --surface:#FFFFFF;
+  --subtle:#F1F5F9;
+  --field:#F8FAFC;
+  --ink:#0F172A;
+  --muted:#475569;
+  --border:#E2E8F0;
+  --border-ui:#8090A4;
+  --accent:#1D4ED8;
+  --accent-hover:#1E40AF;
+  --accent-soft:#EFF6FF;
+  --scan:#0F172A;
+  --scan-hover:#1E293B;
+  --ok:#047857;
+  --ok-hover:#065F46;
+  --ok-ink:#065F46;
+  --ok-soft:#ECFDF5;
+  --danger:#B91C1C;
+  --danger-hover:#991B1B;
+  --danger-ink:#991B1B;
+  --danger-soft:#FEF2F2;
+  --warn-ink:#92400E;
+  --warn-soft:#FFFBEB;
+  --warn-line:#D97706;
+  --r-sm:6px;
+  --r-md:10px;
+  --r-lg:14px;
+  --r-xl:18px;
+  --shadow-card:0 1px 2px rgb(15 23 42 / 5%),0 4px 12px rgb(15 23 42 / 4%);
+  --shadow-float:0 12px 32px rgb(15 23 42 / 18%),0 2px 6px rgb(15 23 42 / 8%);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --container:540px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+  overflow-x:clip;
+}
+body.scanning{overflow:hidden}
+a[href],button:not(:disabled),summary,select:not(:disabled),label[for],input[type="checkbox"]:not(:disabled){cursor:pointer}
+:disabled{cursor:not-allowed}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+.skip-link{
+  position:absolute;left:-9999px;top:0;z-index:100;
+  padding:10px 14px;background:var(--scan);color:#fff;font-weight:600;text-decoration:none;border-radius:var(--r-md);
+}
+.skip-link:focus{left:10px;top:10px}
+
+/* Typography */
+h1{font-size:clamp(1.02rem,2.4vw,1.15rem);font-weight:800;line-height:1.15;margin:0;letter-spacing:-.025em}
+h2{font-size:clamp(.98rem,2.2vw,1.08rem);font-weight:750;line-height:1.25;margin:0;letter-spacing:-.02em}
+h3{font-size:.92rem;font-weight:700;line-height:1.3;margin:0 0 8px;letter-spacing:-.01em}
+p{color:var(--muted);line-height:1.5;margin:0 0 10px}
+a{color:var(--accent)}
+.count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.empty-state{
+  margin:10px 0 2px;padding:18px 14px;border:1.5px dashed var(--border-ui);border-radius:var(--r-md);
+  background:var(--field);color:var(--muted);font-size:13px;text-align:center;line-height:1.5;
+}
+
+/* Modern App Header */
+.app-header{
+  position:sticky;top:0;z-index:15;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:env(safe-area-inset-top,0px) 0 0;
+}
+.header-inner{
+  max-width:var(--container);margin:0 auto;
+  padding:8px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand-lockup{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand-mark{
+  width:36px;height:36px;flex:none;display:grid;place-items:center;
+  border-radius:var(--r-md);background:var(--scan);color:#fff;
+}
+.brand-mark svg{width:19px;height:19px}
+.brand-copy{min-width:0}
+.app-header #user{
+  font-size:12px;color:var(--muted);line-height:1.2;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.header-actions{position:relative;display:flex;align-items:center;gap:6px;flex:none}
+.header-actions #open-history,
+.header-actions #open-settings{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--field);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap;
+}
+.header-actions #open-history{padding:0 12px}
+.header-actions #open-settings{width:44px;padding:0}
+.header-actions svg{width:17px;height:17px;flex:none}
+.header-actions button:hover,
+.header-actions button[aria-expanded="true"]{
+  border-color:var(--accent);background:var(--accent-soft);color:var(--accent);
+}
+.header-actions button:active{transform:scale(.98)}
+
+#settings-menu{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:25;
+  width:248px;max-width:calc(100vw - 24px);
+  padding:6px;border:1px solid var(--border);border-radius:var(--r-lg);
+  background:var(--surface);box-shadow:var(--shadow-float);
+}
+#settings-menu .settings-divider{height:1px;background:var(--border);margin:4px 8px}
+#settings-menu button{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;min-height:44px;padding:0 10px;border:0;border-radius:var(--r-md);
+  background:transparent;color:var(--ink);text-align:left;font-size:13px;font-weight:600;margin:0;
+}
+#settings-menu button:hover{background:var(--accent-soft);color:var(--accent)}
+#settings-menu button:active{background:var(--subtle)}
+#settings-menu .settings-label{display:flex;align-items:center;gap:9px;min-width:0}
 #settings-menu .settings-label svg{width:17px;height:17px;flex:none;color:var(--muted)}
-#settings-menu .settings-divider{height:1px;background:var(--line);margin:3px 10px}
-#settings-menu #theme-toggle{position:relative;display:block;width:44px;height:44px;min-height:44px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:var(--text)}
-#settings-menu #theme-toggle svg{display:none}
-#settings-menu #theme-toggle::before{content:'';position:absolute;left:3px;top:11px;width:38px;height:22px;border-radius:20px;background:var(--line);transition:background .15s ease}
-#settings-menu #theme-toggle::after{content:'';position:absolute;left:6px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--text);transition:transform .15s ease}
-#settings-menu #theme-toggle[aria-checked="true"]::before{background:var(--blue)}
-#settings-menu #theme-toggle[aria-checked="true"]::after{transform:translateX(16px);background:white}
-#settings-menu #settings-printer-open,#settings-menu #settings-scanner-open,#settings-menu #settings-install-pwa{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left;font-size:13px;margin:0}
-#settings-menu #settings-printer-open>.settings-chevron,#settings-menu #settings-scanner-open>.settings-chevron,#settings-menu #settings-install-pwa>.settings-chevron{width:14px;height:14px;color:var(--muted);flex:none}
-#settings-menu #settings-printer-open:hover,#settings-menu #settings-scanner-open:hover,#settings-menu #settings-install-pwa:hover{background:color-mix(in srgb,var(--text) 5%,var(--card))}
-.pwa-install-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--blue) 30%,var(--line));box-shadow:0 2px 10px rgb(0 0 0 / 4%)}
-.pwa-install-card.hidden{display:none}
+#settings-menu button:hover .settings-label svg{color:var(--accent)}
+#settings-menu .settings-chevron{width:15px;height:15px;color:var(--muted);flex:none}
+
+main{
+  max-width:var(--container);margin:0 auto;
+  padding:14px 14px calc(92px + env(safe-area-inset-bottom,0px));
+}
+
+/* Modern Elevated Cards & Controls */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:16px;
+  margin:0 0 12px;
+  box-shadow:var(--shadow-card);
+}
+.card>.bar{margin-bottom:12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar button{flex:none}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+.row input,.row select{flex:1}
+.row button{flex:none}
+.full{width:100%;display:flex}
+.wh-pair{display:grid;grid-template-columns:1fr;gap:10px}
+.wh-pair>div>label:first-child{margin-top:0}
+
+label{display:block;color:var(--muted);font-size:12px;font-weight:650;margin:12px 0 5px}
+select,input,textarea{
+  width:100%;min-width:0;min-height:46px;
+  background:var(--field);color:var(--ink);
+  border:1.5px solid var(--border-ui);border-radius:var(--r-md);
+  padding:10px 12px;font:inherit;font-size:16px;
+  scroll-margin-bottom:88px;
+  transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease;
+}
+select{
+  appearance:none;-webkit-appearance:none;
+  padding-right:38px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  background-size:16px 16px;
+}
+textarea{min-height:74px;resize:vertical;font-size:14px}
+select:disabled,input:disabled,textarea:disabled{background:var(--subtle);color:var(--muted);border-color:var(--border)}
+input:focus,select:focus,textarea:focus{
+  background:var(--surface);border-color:var(--accent);
+  box-shadow:0 0 0 3px rgb(29 78 216 / 16%);outline:none;
+}
+
+button,.button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:46px;padding:10px 16px;
+  background:var(--accent);color:#fff;
+  border:1.5px solid transparent;border-radius:var(--r-md);
+  font:650 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",Roboto,sans-serif;
+  text-decoration:none;text-align:center;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .08s ease;
+}
+button:hover:not(:disabled),.button:hover{background:var(--accent-hover)}
+button:active:not(:disabled),.button:active{transform:scale(.985)}
+button:disabled{opacity:.42}
+.secondary{
+  background:var(--surface);color:var(--ink);border-color:var(--border-ui);
+}
+.secondary:hover:not(:disabled){background:var(--subtle);border-color:var(--ink)}
+.danger{background:var(--danger);color:#fff}
+.danger:hover:not(:disabled){background:var(--danger-hover)}
+.icon-button{
+  width:44px;height:44px;min-height:44px;padding:0;
+  flex:none;border-radius:var(--r-md);
+}
+.icon-button svg,.back-btn svg,.wms-bottom-dock svg,#pick-camera-button svg,#pickcheck-camera-button svg,#opname-camera-button svg,#delivery-camera-button svg{
+  width:18px;height:18px;flex:none;
+}
+.back-btn{font-size:13px;padding:0 12px 0 9px;min-height:44px;gap:4px;background:var(--field);border-color:var(--border)}
+.back-btn svg{width:16px;height:16px}
+.back-btn:hover:not(:disabled){background:var(--subtle);border-color:var(--border-ui)}
+
+/* Unified Vector Disclosure Chevrons (replaces raw + / - / native triangle / Unicode arrows) */
+details:not(.history-entry):not(.pick-customer-group)>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;list-style:none;color:var(--muted);font-size:13px;font-weight:600;
+}
+details:not(.history-entry):not(.pick-customer-group)>summary::-webkit-details-marker{display:none}
+details:not(.history-entry):not(.pick-customer-group)>summary::after,
+.history-chevron,
+.customer-chevron{
+  content:'';display:inline-block;width:18px;height:18px;flex:none;
+  background-color:var(--muted);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+  transition:transform .16s ease,background-color .14s ease;
+}
+details[open]:not(.history-entry):not(.pick-customer-group)>summary::after,
+.history-entry[open]>summary .history-chevron,
+.pick-customer-group[open]>summary .customer-chevron{
+  transform:rotate(180deg);background-color:var(--ink);
+}
+details:not(.history-entry):not(.pick-customer-group)>summary:hover{color:var(--ink)}
+details:not(.history-entry):not(.pick-customer-group)>summary:hover::after{background-color:var(--ink)}
+
+/* Crisp Vector Delete Icon */
+.btn-icon-remove{font-size:0!important;line-height:0!important}
+.btn-icon-remove::before{
+  content:'';display:block;width:16px;height:16px;background-color:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+}
+
+/* Status Banner (Poka-Yoke Signal) */
+.status{
+  border-radius:var(--r-md);padding:12px 14px;margin:0 0 12px;
+  font-size:13px;line-height:1.45;font-weight:600;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid rgb(29 78 216 / 28%);border-left:4px solid var(--accent);
+  overflow-wrap:anywhere;
+}
+.status.error{background:var(--danger-soft);color:var(--danger-ink);border-color:rgb(185 28 28 / 28%);border-left-color:var(--danger)}
+.status.success{background:var(--ok-soft);color:var(--ok-ink);border-color:rgb(4 120 87 / 28%);border-left-color:var(--ok)}
+
+/* Login Overlay */
+#login{
+  position:fixed;inset:0;z-index:40;background:var(--bg);
+  display:grid;place-content:center;padding:24px;text-align:center;
+}
+#login h1{font-size:22px;margin-bottom:6px}
+#login p{margin-bottom:16px}
+#login .button{min-width:210px}
+
+/* Home Screen: Modern Poka-Yoke 3-Tier Rhythm */
+.home{margin:0;padding:0}
+.wms-quick-scan{
+  display:flex;align-items:center;gap:6px;
+  padding:6px;margin:0 0 16px;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow-card);
+  transition:border-color .14s ease,box-shadow .14s ease;
+}
+.wms-quick-scan:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgb(29 78 216 / 16%),var(--shadow-card);
+}
+.wms-quick-scan input{
+  flex:1;min-height:44px;border:0;background:transparent;padding:8px 10px;font-size:15px;box-shadow:none;
+}
+.wms-quick-scan input:focus{outline:none;border:0;box-shadow:none;background:transparent}
+.wms-quick-scan button{
+  min-height:44px;padding:0 15px;flex:none;border-radius:var(--r-md);
+  background:var(--scan);color:#fff;
+}
+.wms-quick-scan button:hover:not(:disabled){background:var(--scan-hover)}
+.wms-quick-scan button svg{width:18px;height:18px}
+
+.wms-tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wms-tile{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  min-height:100px;padding:14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-card);
+  color:var(--ink);text-align:left;font-weight:600;
+}
+.wms-tile:hover:not(:disabled){border-color:var(--accent);background:var(--surface);box-shadow:0 4px 16px rgb(15 23 42 / 8%)}
+.wms-tile-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.destination-icon{
+  width:38px;height:38px;display:grid;place-items:center;border-radius:var(--r-md);
+  background:var(--accent-soft);color:var(--accent);flex:none;
+}
+.destination-icon.pickcheck{background:var(--ok-soft);color:var(--ok)}
+.destination-icon.pick{background:var(--warn-soft);color:var(--warn-ink)}
+.destination-icon.opname{background:var(--subtle);color:var(--ink)}
+.destination-icon.repack{background:var(--warn-soft);color:var(--warn-ink)}
+.destination-icon.issue{background:var(--danger-soft);color:var(--danger)}
+.destination-icon svg{width:20px;height:20px}
+.wms-tile-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:24px;padding:0 7px;border-radius:999px;
+  font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;
+  background:var(--accent-soft);color:var(--accent);
+}
+.wms-tile-badge.green{background:var(--ok-soft);color:var(--ok-ink)}
+.wms-tile-badge.amber{background:var(--warn-soft);color:var(--warn-ink)}
+.wms-tile strong{display:block;font-size:14.5px;font-weight:750;line-height:1.25;color:var(--ink)}
+.wms-tile small{display:block;margin-top:2px;font-size:12px;font-weight:450;line-height:1.3;color:var(--muted)}
+
+/* PWA Install Strip */
+.pwa-install-card{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:14px;padding:12px 14px;border-radius:var(--r-lg);
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-card);
+}
 .pwa-install-info{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.pwa-install-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue)}
+.pwa-install-icon{
+  width:36px;height:36px;border-radius:var(--r-md);display:grid;place-items:center;flex:none;
+  background:var(--accent-soft);color:var(--accent);
+}
 .pwa-install-icon svg{width:19px;height:19px}
 .pwa-install-text{min-width:0}
-.pwa-install-text strong{display:block;font-size:13px;font-weight:650;color:var(--text)}
-.pwa-install-text span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.pwa-install-text strong{display:block;font-size:13px;font-weight:700;color:var(--ink)}
+.pwa-install-text span{display:block;font-size:12px;color:var(--muted)}
 .pwa-install-actions{display:flex;align-items:center;gap:6px;flex:none}
-.pwa-install-actions button{min-height:36px;padding:7px 12px;font-size:12px;border-radius:9px}
-.pwa-install-actions .pwa-dismiss{width:34px;padding:0;font-size:18px;line-height:1}
-.hw-ready-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 12px;border-radius:11px;background:color-mix(in srgb,var(--green) 12%,var(--card));border:1px solid color-mix(in srgb,var(--green) 36%,var(--line));color:var(--green);font-size:13px;font-weight:600}
-.hw-ready-banner.hidden{display:none}
+.pwa-install-actions button{min-height:44px;padding:0 13px;font-size:13px}
+.pwa-install-actions .pwa-dismiss{width:44px;padding:0;font-size:20px}
+
+/* Session Restore Banner */
+.session-actions{display:flex;gap:8px;margin-top:12px}
+.session-actions button{flex:1}
+
+/* Poka-Yoke Mode & Route Context Strip */
+#stock .stock-setup-card{border-top:4px solid var(--accent)}
+#stock[data-action="receive"] .stock-setup-card{border-top-color:var(--ok)}
+#stock[data-action="issue"] .stock-setup-card{border-top-color:var(--danger)}
+#stock[data-action="repack"] .stock-setup-card{border-top-color:var(--warn-line)}
+.stock-mode-tag{
+  display:inline-flex;align-items:center;font-size:11px;font-weight:750;
+  padding:3px 8px;border-radius:var(--r-sm);margin-left:8px;vertical-align:middle;
+  background:var(--accent-soft);color:var(--accent);
+}
+#stock[data-action="receive"] .stock-mode-tag{background:var(--ok-soft);color:var(--ok-ink)}
+#stock[data-action="issue"] .stock-mode-tag{background:var(--danger-soft);color:var(--danger-ink)}
+#stock[data-action="repack"] .stock-mode-tag{background:var(--warn-soft);color:var(--warn-ink)}
+
+.wms-route-strip{
+  display:flex;align-items:center;gap:8px;margin:0 0 12px;
+}
+.wms-route-node{
+  flex:1;min-width:0;padding:9px 11px;border-radius:var(--r-md);
+  background:var(--warn-soft);border:1.5px dashed var(--warn-line);
+}
+.wms-route-node[data-ready="1"]{
+  background:var(--ok-soft);border:1.5px solid var(--ok);
+}
+.wms-route-node span{display:block;font-size:11px;font-weight:700;color:var(--warn-ink)}
+.wms-route-node[data-ready="1"] span{color:var(--ok-ink)}
+.wms-route-node strong{
+  display:block;font-size:13px;font-weight:700;color:var(--ink);margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.wms-route-arrow{
+  flex:none;width:28px;height:28px;border-radius:999px;
+  display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--border);color:var(--muted);
+}
+.wms-route-arrow svg{width:15px;height:15px}
+
+.hw-ready-banner{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0 0 12px;
+  border-radius:var(--r-md);background:var(--ok-soft);border:1px solid rgb(4 120 87 / 30%);
+  color:var(--ok-ink);font-size:13px;font-weight:650;
+}
 .hw-ready-dot{display:inline-flex;align-items:center;gap:8px}
-.hw-ready-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
-body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-camera-button,body.scanner-hardware-only #pick-camera-button,body.scanner-hardware-only #delivery-camera-button,body.scanner-hardware-only #packing-camera-button{display:none!important}
-#scanner-settings-panel h2{font-size:18px;margin:0}
-#scanner-settings-panel select{background:var(--card);font-size:15px;min-height:46px}
-#scanner-settings-panel .scanner-check-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:500;cursor:pointer}
-#scanner-settings-panel .scanner-check-row input{width:20px;height:20px;min-height:20px;margin:0;flex:none}
-#scanner-test-box{margin-top:18px;padding:14px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue) 6%,var(--card))}
-#scanner-test-box h3{margin:0 0 6px;font-size:14px}
-#scanner-test-result{margin-top:8px;padding:10px 12px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
-#scanner-test-result.ok{border-color:color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green)}
-#mother-unpack-modal h2{font-size:18px;margin:0}
-#mother-unpack-modal input{background:var(--card);font-size:16px;min-height:46px}
-.mother-unpack-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-.mother-unpack-actions button{width:100%;min-height:46px}
-#printer .card{padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px rgb(0 0 0 / 5%)}
-#printer .card>.bar{margin-bottom:14px;align-items:center}
-#printer h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin:0}
-#printer #printer-back{font-size:12px;padding:8px 12px;min-height:36px!important}
-#printer select,#printer input{background:color-mix(in srgb,var(--card) 82%,var(--bg));font-size:15px;min-height:44px;border-radius:11px}
-#printer button{min-height:44px;border-radius:11px}
-#printer .secondary{background:color-mix(in srgb,var(--card) 70%,var(--line));color:var(--text);border:1px solid var(--line)}
-#printer #packing-qz-connect{width:100%;margin-top:14px}
-#printer #packing-qz-status{font-size:12px;line-height:1.65;margin:10px 0 0;overflow-wrap:anywhere}
-#printer .packing-help{font-size:12px;line-height:1.65;margin-top:12px}
-#printer .packing-help summary{cursor:pointer;color:var(--muted);padding:8px 0}
-#printer .packing-help p{margin:6px 0 0}
-#printer .layout-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
-#printer .layout-tab-btn{min-height:40px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--card) 70%,var(--line));color:var(--muted);border:1px solid var(--line)}
-#printer .layout-tab-btn.active{background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
-#printer .layout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-#printer .layout-grid label{font-size:12px;margin:0 0 5px}
-#printer .layout-adv{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
-#printer .layout-adv summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);padding:6px 0}
-#printer .layout-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-#printer .layout-actions #label-layout-save{flex:1 1 160px}
-#printer .layout-actions #label-layout-test,#printer .layout-actions #label-layout-reset{flex:0 1 auto}
-#settings-menu button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
-@media(prefers-reduced-motion:reduce){ #settings-menu #theme-toggle::before,#settings-menu #theme-toggle::after{transition:none}}
-#settings-panel h2{font-size:18px;margin:0}
-#settings-panel input,#settings-panel select{background:var(--card);font-size:16px;min-height:46px}
-#settings-panel #packing-qz-connect{width:100%;margin-top:16px}
-#settings-panel #packing-qz-status{font-size:12px;line-height:1.65;margin:12px 0;overflow-wrap:anywhere}
-#settings-panel .packing-help{font-size:12px;line-height:1.7;margin-top:12px}
-#settings-panel .packing-help summary{cursor:pointer;color:var(--muted);padding:10px 0}
-#settings-panel .packing-help p{margin:8px 0 0}
-#settings-panel .layout-section{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
-#settings-panel .layout-section h3{margin:0 0 8px;font-size:14px}
-#settings-panel .layout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
-#settings-panel .layout-grid label{font-size:12px}
-#settings-panel .layout-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#history-list .box-history-action{margin-top:10px;font-size:12px}
-.destination-icon.opname{background:color-mix(in srgb,#0ea5e9 14%,var(--card));color:#0284c7}
-#opname .card{padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px rgb(0 0 0 / 5%)}
-#opname .card>.bar{margin-bottom:14px;align-items:center}
-#opname h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin:0}
-#opname h3{font-size:14px;font-weight:650;margin:0 0 10px}
-#opname #opname-back{font-size:12px;padding:8px 12px;min-height:36px!important}
-#opname select,#opname input{background:color-mix(in srgb,var(--card) 82%,var(--bg));font-size:15px;min-height:44px;border-radius:11px}
-#opname button{min-height:44px;border-radius:11px}
-#opname .secondary{background:color-mix(in srgb,var(--card) 70%,var(--line));color:var(--text);border:1px solid var(--line)}
-#opname #opname-camera-button{min-height:48px;font-size:14px;background:#0284c7;color:#fff;width:100%}
-#opname .opname-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:10px}
-#opname .opname-grid label{font-size:12px;margin:0 0 5px}
-#opname .opname-weigh-box{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.hw-ready-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+body.scanner-hardware-only #camera-button,
+body.scanner-hardware-only #pickcheck-camera-button,
+body.scanner-hardware-only #pick-camera-button,
+body.scanner-hardware-only #delivery-camera-button,
+body.scanner-hardware-only #packing-camera-button{display:none!important}
+
+/* Tactile Poka-Yoke Bottom Action Dock */
+.wms-bottom-dock{
+  position:sticky;bottom:0;z-index:12;
+  display:flex;gap:10px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+  margin:14px -14px -14px;
+  background:var(--surface);border-top:1px solid var(--border);
+  box-shadow:0 -6px 20px rgb(15 23 42 / 8%);
+}
+.wms-bottom-dock button{flex:1;min-height:50px;margin:0;font-size:14.5px;font-weight:700;border-radius:var(--r-md)}
+.wms-bottom-dock #camera-button{background:var(--scan);color:#fff}
+.wms-bottom-dock #camera-button:hover:not(:disabled){background:var(--scan-hover)}
+.wms-bottom-dock #save{background:var(--ok);color:#fff}
+.wms-bottom-dock #save:hover:not(:disabled){background:var(--ok-hover)}
+#stock[data-action="issue"] .wms-bottom-dock #save:not(:disabled){background:var(--danger)}
+#stock[data-action="issue"] .wms-bottom-dock #save:not(:disabled):hover{background:var(--danger-hover)}
+
+.stock-mode-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.stock-mode-pill{min-height:44px;padding:6px 8px;font-size:13px;background:var(--field);color:var(--muted);border-color:var(--border)}
+.stock-mode-pill.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+
+.repack-role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.repack-role-btn{min-height:46px;padding:8px 10px;font-size:13px;font-weight:700;background:var(--field);color:var(--muted);border:1.5px solid var(--border)}
+.repack-role-btn.active[data-role="source"]{background:var(--warn-soft);color:var(--warn-ink);border-color:var(--warn-line)}
+.repack-role-btn.active[data-role="target"]{background:var(--ok-soft);color:var(--ok-ink);border-color:var(--ok)}
+.repack-badge{
+  display:inline-block;font-size:10px;font-weight:750;padding:2px 6px;
+  border-radius:var(--r-sm);margin-right:6px;vertical-align:middle;
+}
+.repack-badge.source{background:var(--warn-soft);color:var(--warn-ink)}
+.repack-badge.target{background:var(--ok-soft);color:var(--ok-ink)}
+.repack-badge.mother{background:var(--accent-soft);color:var(--accent)}
+
+.stock-advanced,.stock-manual{margin-top:8px}
+.stock-advanced{border-top:1px solid var(--border);padding-top:4px}
+
+/* Scanned Item Rows (Scan-Only Read-Only Qty) */
+.item{
+  display:flex;align-items:center;gap:10px;
+  border-top:1px solid var(--border);padding:12px 0;
+}
+.item:first-child{border-top:0;padding-top:4px}
+.item-info{flex:1;min-width:0}
+.item-info strong{display:block;font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.item-info small{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.item-qty{
+  flex:none;padding:6px 10px;border-radius:var(--r-sm);
+  background:var(--accent-soft);color:var(--accent);
+  font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.item>button{
+  width:44px;height:44px;min-height:44px;padding:0;flex:none;font-size:20px;line-height:1;
+  background:var(--danger-soft);color:var(--danger-ink);border:1px solid rgb(185 28 28 / 30%);
+}
+.item>button:hover:not(:disabled){background:var(--danger);color:#fff;border-color:var(--danger)}
+
+/* Pick List, Pick Check, Guide Rows */
+.pick-meta,.source-summary{
+  padding:11px 13px;border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--field);color:var(--ink);font-size:13px;line-height:1.5;overflow-wrap:anywhere;
+}
+.source-summary{margin:10px 0 0}
+.pick-actions,.source-actions,.inquiry-actions{display:flex;gap:8px;margin-top:12px}
+.pick-actions button,.source-actions button,.inquiry-actions button{flex:1}
+.source-note{font-size:12px;margin:10px 0 0}
+#pick-guide-count,#guide-count,#pickcheck-guide-count,#count{
+  flex:none;padding:4px 9px;border-radius:999px;
+  background:var(--subtle);color:var(--ink);font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+#pick-guide-list,#guide-list,#pickcheck-guide-list{display:flex;flex-direction:column;gap:8px}
+.pick-row{
+  padding:12px;border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--field);min-width:0;
+}
+.pick-row .bar{margin:0 0 4px;align-items:flex-start}
+.pick-row strong{display:block;font-size:14px;font-weight:700;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.pick-row .bar span{font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;color:var(--accent)}
+.pick-row small{display:block;font-size:12px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.pick-row.done{
+  border-color:rgb(4 120 87 / 35%);border-left:4px solid var(--ok);
+  background:var(--ok-soft);color:var(--ok-ink);
+}
+.pick-row.done .bar span,.pick-row.done small{color:var(--ok-ink)}
+.pick-row button{margin-top:8px;font-size:13px}
+.pick-customer-group{
+  border:1px solid var(--border);border-radius:var(--r-md);margin-top:8px;
+  background:var(--surface);overflow:hidden;
+}
+.pick-customer-group>summary{
+  display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;list-style:none;
+}
+.pick-customer-group>summary::-webkit-details-marker{display:none}
+.pick-customer-group>summary strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.pick-document-card{padding:12px 14px;border-top:1px solid var(--border);background:var(--field)}
+.pick-document-card .bar{align-items:flex-start;flex-wrap:wrap;margin-bottom:4px}
+.pick-document-card strong{overflow-wrap:anywhere;font-size:13px;font-family:var(--mono)}
+.pick-document-card p{font-size:12px;margin:4px 0;overflow-wrap:anywhere}
+.pick-document-card button{margin-top:8px;width:100%}
+.picking-badge{
+  font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;
+  background:var(--surface);color:var(--muted);border:1px solid var(--border);
+}
+.picking-badge.partial{background:var(--warn-soft);color:var(--warn-ink);border-color:rgb(217 119 6 / 35%)}
+.picking-badge.picked{background:var(--ok-soft);color:var(--ok-ink);border-color:rgb(4 120 87 / 35%)}
+#pick-load[hidden]{display:none!important}
+
+#pickcheck .pickcheck-done-banner{
+  padding:12px 14px;border-radius:var(--r-md);margin-top:12px;
+  background:var(--ok-soft);border:1px solid rgb(4 120 87 / 35%);border-left:4px solid var(--ok);
+  color:var(--ok-ink);font-weight:750;text-align:center;
+}
+#pickcheck #pickcheck-finish{margin-top:10px;width:100%;background:var(--ok);color:#fff}
+#pickcheck #pickcheck-finish:hover:not(:disabled){background:var(--ok-hover)}
+#pickcheck-camera-button,#pick-camera-button,#opname-camera-button,#delivery-camera-button,#packing-camera-button{
+  background:var(--scan);color:#fff;min-height:50px;width:100%;
+}
+#pickcheck-camera-button:hover:not(:disabled),
+#pick-camera-button:hover:not(:disabled),
+#opname-camera-button:hover:not(:disabled),
+#delivery-camera-button:hover:not(:disabled),
+#packing-camera-button:hover:not(:disabled){background:var(--scan-hover)}
+#pick-save{background:var(--ok);color:#fff;min-height:50px}
+#pick-save:hover:not(:disabled){background:var(--ok-hover)}
+
+/* Inquiry Screen */
+.inquiry-badge{
+  display:inline-block;font-size:11px;font-weight:750;padding:3px 8px;
+  border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent);margin-bottom:8px;
+}
+.inquiry-badge.mother{background:var(--warn-soft);color:var(--warn-ink)}
+.inquiry-badge.warehouse{background:var(--ok-soft);color:var(--ok-ink)}
+.inquiry-title{font-size:17px;font-weight:750;line-height:1.3;margin:0 0 3px;overflow-wrap:anywhere}
+.inquiry-sub{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 12px;overflow-wrap:anywhere}
+.inquiry-stat{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--field);margin-bottom:12px;
+}
+.inquiry-stat-val{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.inquiry-stat-lbl{font-size:12px;color:var(--muted);font-weight:600}
+.inquiry-meta{
+  display:grid;gap:5px;padding:11px 13px;border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--field);font-size:13px;line-height:1.45;margin-bottom:12px;
+}
+.inquiry-list-title{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 8px}
+.inquiry-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-top:1px solid var(--border);background:var(--surface);
+}
+.inquiry-row.clickable{
+  width:100%;text-align:left;color:var(--ink);font-weight:500;
+  border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:8px;background:var(--field);
+}
+.inquiry-row.clickable:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.inquiry-row-main{min-width:0;flex:1}
+.inquiry-row-main strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.inquiry-row-main small{display:block;color:var(--muted);font-size:12px;margin-top:1px;overflow-wrap:anywhere}
+.inquiry-row-qty{flex:none;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Delivery History */
+.dn-history-row{border-top:1px solid var(--border);padding:10px 0}
+.dn-history-row:first-child{border-top:0}
+.dn-history-row strong{display:block;font-family:var(--mono);font-size:13px}
+.dn-history-row small{display:block;color:var(--muted);margin-top:2px;font-size:12px}
+
+/* History Panel */
+.history-controls{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.history-search-row{display:flex;gap:8px}
+.history-search-row input{flex:1;min-width:0}
+.history-search-row button{flex:none}
+#history-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.history-entry{
+  border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--surface);overflow:hidden;overflow-wrap:anywhere;
+}
+.history-entry>summary{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  min-height:48px;padding:10px 12px;list-style:none;
+}
+.history-entry>summary::-webkit-details-marker{display:none}
+.history-entry-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.history-entry-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.history-op-badge{
+  display:inline-block;font-size:10.5px;font-weight:750;padding:2px 7px;
+  border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent);
+}
+.history-op-badge.receipt{background:var(--ok-soft);color:var(--ok-ink)}
+.history-op-badge.issue{background:var(--danger-soft);color:var(--danger-ink)}
+.history-op-badge.repack{background:var(--subtle);color:var(--ink)}
+.history-op-badge.pick{background:var(--warn-soft);color:var(--warn-ink)}
+.history-doc-id{font-size:13.5px;font-weight:700;font-family:var(--mono);color:var(--ink)}
+.history-meta-line{font-size:12px;color:var(--muted)}
+.history-chevron{margin-top:2px}
+.history-body{padding:0 12px 12px;border-top:1px solid var(--border);background:var(--field)}
+.history-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.history-links span{
+  display:inline-flex;align-items:center;font-size:12px;font-weight:600;
+  padding:4px 8px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border);color:var(--ink);
+}
+.history-detail{
+  padding:8px 10px;margin-top:6px;border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--surface);font-size:12.5px;line-height:1.45;
+}
+.history-detail-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.history-detail-head strong{font-size:13px;min-width:0}
+.history-detail-qty{font-size:13px;font-weight:750;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.history-detail-sub{font-size:12px;color:var(--muted);margin-top:2px}
+#history-more{width:100%;margin-top:10px}
+#history-list .box-history-action{margin-top:8px;font-size:13px}
+
+/* Packing Screen */
+#packing .packing-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+#packing .packing-heading-actions{display:flex;gap:8px;margin-left:auto}
+#packing .packing-eyebrow{font-size:12px;font-weight:600;color:var(--muted);margin:0}
+#packing .packing-overview{display:flex;align-items:center;gap:16px;margin-bottom:14px;min-width:0}
+#packing .packing-quantity{min-width:72px;flex:none;text-align:center;padding-right:16px;border-right:1px solid var(--border)}
+#packing #packing-total{display:block;font-size:38px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#packing .packing-quantity small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+#packing .packing-product{min-width:0;flex:1}
+#packing #packing-state{display:inline-block;font-size:11px;font-weight:700;border-radius:var(--r-sm);padding:3px 7px;background:var(--subtle);color:var(--muted);margin-bottom:5px}
+#packing #packing-state[data-state="active"]{background:var(--accent-soft);color:var(--accent)}
+#packing #packing-state[data-state="sealed"]{background:var(--ok-soft);color:var(--ok-ink)}
+#packing #packing-product-name{font-size:15px;font-weight:700;line-height:1.35;margin:0;overflow-wrap:anywhere}
+#packing #packing-product-meta{font-size:12px;color:var(--muted);margin:3px 0 0;overflow-wrap:anywhere}
+#packing #packing-summary{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#packing #packing-camera-button svg{width:19px;height:19px;flex:none}
+#packing .packing-manual{margin-top:8px}
+#packing .packing-contents{border-top:1px solid var(--border);margin-top:12px;padding-top:4px}
+#packing #packing-children{max-height:32vh;overflow-y:auto}
+#packing #packing-children .history-entry{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;gap:8px;font-size:12px;margin-bottom:6px}
+#packing #packing-children .history-entry span{flex:1;overflow-wrap:anywhere}
+#packing .packing-primary{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#packing #packing-seal{width:100%;min-height:48px;background:var(--ok)}
+#packing #packing-seal:hover:not(:disabled){background:var(--ok-hover)}
+#packing #packing-print,#packing #packing-reopen{width:100%;min-height:46px}
+#packing #packing-print-status:empty{display:none}
+#packing .packing-footnote{font-size:12px;margin:8px 0 0}
+
+/* Printer & Layout Screen */
+#printer #packing-qz-connect{width:100%;margin-top:12px}
+#printer #packing-qz-status{font-size:12px;margin:8px 0 0;overflow-wrap:anywhere}
+#printer .packing-help{font-size:12px;margin-top:8px}
+#printer .layout-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+#printer .layout-tab-btn{min-height:44px;font-size:13px;background:var(--field);color:var(--muted);border:1.5px solid var(--border)}
+#printer .layout-tab-btn.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+#printer .layout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#printer .layout-grid label{margin:0 0 4px}
+#printer .layout-adv{margin-top:12px;border-top:1px solid var(--border);padding-top:4px}
+#printer .layout-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#printer .layout-actions #label-layout-save{flex:1 1 150px;background:var(--ok)}
+#printer .layout-actions #label-layout-save:hover:not(:disabled){background:var(--ok-hover)}
+
+/* Stock Opname Screen (2-Step Poka-Yoke) */
+.step-heading{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.step-num{
+  width:24px;height:24px;border-radius:999px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--scan);color:#fff;font-size:12px;font-weight:750;
+}
+#opname .opname-weigh-box{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
 #opname .opname-search-results{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:210px;overflow:auto}
-#opname .opname-search-hit{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px}
-#opname .opname-search-hit small{display:block;font-size:11px;color:var(--muted)}
-#opname .opname-selected-pill{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#0ea5e9 10%,var(--card));border:1px solid color-mix(in srgb,#0ea5e9 35%,var(--line));margin-top:10px;font-size:13px}
-#opname .opname-selected-pill strong{display:block;font-size:13px}
-#opname .opname-selected-pill small{display:block;font-size:11px;color:var(--muted)}
-#opname .opname-selected-pill button{min-height:32px;padding:4px 10px;font-size:12px}
-#opname .opname-weigh-row{display:flex;gap:8px;margin-top:8px}
-#opname .opname-weigh-row input{flex:1.2;min-width:0}
-#opname .opname-weigh-row select{flex:1;min-width:0}
-#opname .opname-item-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--card) 82%,var(--bg));margin-bottom:10px}
+#opname .opname-search-hit{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;
+  text-align:left;padding:10px 12px;min-height:46px;
+  border:1px solid var(--border);background:var(--field);color:var(--ink);font-size:13px;font-weight:600;
+}
+#opname .opname-search-hit:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+#opname .opname-search-hit small{display:block;font-size:11px;color:var(--muted);font-family:var(--mono);font-weight:500}
+#opname .opname-selected-pill{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:10px 12px;border-radius:var(--r-md);
+  background:var(--accent-soft);border:1.5px solid var(--accent);margin-top:10px;font-size:13px;
+}
+#opname .opname-selected-pill strong{display:block;font-size:13.5px}
+#opname .opname-selected-pill small{display:block;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+#opname .opname-weigh-row{display:flex;gap:8px;margin-top:10px}
+#opname .opname-weigh-row input{flex:1.2}
+#opname .opname-weigh-row select{flex:1}
+#opname .opname-item-card{padding:12px 0;border-top:1px solid var(--border)}
+#opname .opname-item-card:first-child{border-top:0;padding-top:2px}
 #opname .opname-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#opname .opname-item-head strong{font-size:14px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
-#opname .opname-item-qty{font-size:15px;font-weight:700;color:#0284c7;white-space:nowrap}
-#opname .opname-item-meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+#opname .opname-item-head strong{font-size:14px;font-weight:700;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+#opname .opname-item-qty{font-size:15px;font-weight:800;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#opname .opname-item-meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
 #opname .opname-item-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-#opname .opname-item-actions button{min-height:32px;padding:5px 10px;font-size:12px}
-#opname .opname-entries{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:6px}
-#opname .opname-entry-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:6px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+#opname .opname-item-actions button{font-size:13px}
+#opname .opname-entries{
+  margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);
+  display:flex;flex-direction:column;gap:6px;
+}
+#opname .opname-entry-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:12px;padding:7px 10px;border-radius:var(--r-md);
+  background:var(--field);border:1px solid var(--border);
+}
 #opname .opname-entry-row span{min-width:0;overflow-wrap:anywhere}
-#opname .opname-entry-btns{display:flex;gap:4px;flex:none}
-#opname .opname-entry-btns button{min-height:28px;padding:4px 8px;font-size:11px}
-#opname .opname-drafts{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:12px}
-#opname .opname-drafts summary{cursor:pointer;color:var(--muted);padding:4px 0}
-#opname .opname-draft-link{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--text);font-size:12px}
+#opname .opname-entry-btns{display:flex;gap:6px;flex:none}
+#opname .opname-entry-btns button{min-height:44px;padding:0 11px;font-size:12px}
+#opname .opname-drafts{margin-top:12px;border-top:1px solid var(--border);padding-top:4px;font-size:12px}
+#opname .opname-draft-link{
+  display:flex;justify-content:space-between;gap:8px;padding:8px 0;
+  border-bottom:1px solid var(--border);color:var(--ink);font-size:12.5px;
+}
 #opname .opname-draft-link:last-child{border-bottom:none}
+#opname #opname-review-btn{background:var(--ok);color:#fff;min-height:50px}
+#opname #opname-review-btn:hover:not(:disabled){background:var(--ok-hover)}
+
+/* Modals (Elevated Layer) */
+.source-modal,.camera-modal,#packing-print-modal{
+  position:fixed;inset:0;z-index:30;background:rgb(15 23 42 / 64%);
+  display:flex;align-items:center;justify-content:center;padding:14px;
+}
+.source-panel,.packing-print-panel,.pickcheck-done-panel{
+  width:min(100%,520px);max-height:calc(100dvh - 28px);overflow:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:18px;box-shadow:var(--shadow-float);
+}
+.source-panel .pick-document-card.selected{
+  border-left:4px solid var(--accent);background:var(--accent-soft);
+}
+#source-selected{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
+
+/* Camera Modal */
+.camera-panel{
+  position:relative;display:flex;flex-direction:column;
+  width:min(100%,540px);max-height:calc(100dvh - 28px);overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:14px;box-shadow:var(--shadow-float);
+}
+.camera-panel>.bar{flex:none}
+.camera-panel p{margin:0 0 8px;font-size:12px;text-align:center;flex:none}
+.camera-panel #camera-steps:empty,.camera-panel #camera-expected:empty{display:none}
+.camera-panel .camera-feed{
+  position:relative;flex:1 1 auto;min-height:min(300px,46dvh);
+  display:flex;align-items:center;justify-content:center;
+  background:#000;border-radius:var(--r-lg);overflow:hidden;margin:10px 0;
+}
+#scanner-camera{width:100%;max-height:100%;background:#000;border-radius:var(--r-lg);overflow:hidden}
+#scanner-camera video{width:100%!important;height:auto!important;max-height:100%!important;object-fit:contain;display:block;margin:auto}
+.camera-torch-btn{
+  position:absolute;top:10px;right:10px;z-index:6;
+  width:44px;height:44px;min-height:44px;padding:0;border-radius:999px;
+  border:1.5px solid rgb(255 255 255 / 45%);background:rgb(15 23 42 / 78%);color:#fff;
+}
+.camera-torch-btn svg{width:20px;height:20px}
+.camera-torch-btn[aria-pressed="true"]{background:#FEF3C7;border-color:#92400E;color:#92400E}
+.scan-toasts{
+  position:absolute;top:10px;left:10px;right:62px;z-index:5;
+  display:flex;flex-direction:column;gap:6px;pointer-events:none;
+}
+.scan-toast{
+  padding:10px 12px;border-radius:var(--r-md);
+  background:var(--ok);color:#fff;font-size:13px;font-weight:650;
+  box-shadow:0 4px 14px rgb(0 0 0 / 35%);
+  animation:toast-fade 2.4s ease-out forwards;
+}
+.scan-toast.error{background:var(--danger);color:#fff}
+@keyframes toast-fade{0%{opacity:0}12%,72%{opacity:1}100%{opacity:0}}
+.scan-steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.scan-step{font-size:12px;font-weight:600;padding:5px 9px;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted)}
+.scan-step.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.scan-step.done{border-color:var(--ok);color:var(--ok-ink);background:var(--ok-soft)}
+.scan-expected{font-size:12px;color:var(--muted);line-height:1.45;margin:4px 0;overflow-wrap:anywhere}
+.camera-actions{display:flex;gap:8px;flex:none}
+.camera-actions #finish-camera{flex:1;background:var(--scan)}
+.camera-actions #finish-camera:hover:not(:disabled){background:var(--scan-hover)}
+.camera-actions #undo-camera{flex:none}
+.scan-row-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.scan-row-state{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+
+/* Opname Review, Scanner Settings, Unpack, Done, Packing Print Modals */
 #opname-review-modal .opname-diff-list{max-height:42vh;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:8px}
-#opname-review-modal .opname-diff-row{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13px}
-#opname-review-modal .opname-diff-top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
-#opname-review-modal .opname-diff-nums{font-size:12px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:10px}
-#opname-review-modal .diff-pos{color:var(--green);font-weight:700}
-#opname-review-modal .diff-neg{color:var(--red);font-weight:700}
+#opname-review-modal .opname-diff-row{padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--field);font-size:13px}
+#opname-review-modal .opname-diff-top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+#opname-review-modal .opname-diff-nums{font-size:12px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:10px;font-variant-numeric:tabular-nums}
+#opname-review-modal .diff-pos{color:var(--ok-ink);font-weight:750}
+#opname-review-modal .diff-neg{color:var(--danger-ink);font-weight:750}
 #opname-review-modal .diff-zero{color:var(--muted);font-weight:600}
-#opname-review-modal .opname-check{display:flex;align-items:flex-start;gap:8px;font-size:13px;margin:12px 0;cursor:pointer;line-height:1.45}
-#opname-review-modal .opname-check input{width:18px;height:18px;min-height:18px;margin:2px 0 0;flex:none}
-#opname-review-modal textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;resize:vertical}
+#confirm-opname-submit,#confirm-review{background:var(--ok)}
+#confirm-opname-submit:hover:not(:disabled),#confirm-review:hover:not(:disabled){background:var(--ok-hover)}
+
+#scanner-settings-panel .scanner-check-row{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;font-size:14px;font-weight:600;color:var(--ink)}
+#scanner-settings-panel .scanner-check-row input{width:20px;height:20px;min-height:20px;margin:0;flex:none}
+#scanner-test-box{margin-top:14px;padding:12px 14px;border-radius:var(--r-md);border:1.5px dashed var(--accent);background:var(--accent-soft)}
+#scanner-test-result{margin-top:8px;padding:9px 11px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+#scanner-test-result.ok{border-color:var(--ok);color:var(--ok-ink);background:var(--ok-soft)}
+
+.mother-unpack-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mother-unpack-actions button{width:100%}
+
+.pickcheck-done-panel{width:min(100%,420px)}
+.pickcheck-done-badge{
+  width:48px;height:48px;border-radius:999px;margin:0 auto 10px;
+  display:grid;place-items:center;background:var(--ok-soft);color:var(--ok-ink);
+  border:2px solid var(--ok);
+}
+.pickcheck-done-badge svg{width:24px;height:24px}
+.pickcheck-done-panel h2{text-align:center}
+.pickcheck-done-sub{font-size:13px;color:var(--muted);text-align:center;margin:4px 0 12px}
+.pickcheck-done-items{margin:0;padding:10px 12px;border-radius:var(--r-md);background:var(--field);border:1px solid var(--border);list-style:none;max-height:220px;overflow:auto}
+.pickcheck-done-items li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.pickcheck-done-items li:last-child{border-bottom:none}
+.pickcheck-done-items strong{font-weight:650;min-width:0;overflow-wrap:anywhere}
+.pickcheck-done-items span{color:var(--muted);white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.pickcheck-done-actions,.packing-print-actions{display:flex;gap:8px;margin-top:14px}
+.pickcheck-done-actions button,.packing-print-actions button{flex:1}
+
+.packing-print-panel{width:min(100%,420px)}
+.packing-print-intro{font-size:13px;margin:10px 0 14px}
+.packing-print-panel dl{margin:0;padding:12px;background:var(--field);border:1px solid var(--border);border-radius:var(--r-md)}
+.packing-print-panel dl>div{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;padding:5px 0;font-size:13px}
+.packing-print-panel dt{color:var(--muted)}
+.packing-print-panel dd{margin:0;overflow-wrap:anywhere;font-weight:650}
+.packing-print-warning{font-size:12px;margin:12px 0 0}
+
+/* Responsive Reflow: Small Phone (<340px), Phone (<640px), Tablet (640-959px), Desktop (>=960px) */
+@media(max-width:600px){
+  .camera-modal{padding:0}
+  .camera-panel{
+    width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
+  }
+  .camera-panel .camera-feed{min-height:0}
+}
+@media(max-width:360px){
+  .item{flex-wrap:wrap}
+  .item-info{flex-basis:100%}
+  .wms-bottom-dock{flex-direction:column}
+}
+@media(max-width:339px){
+  .wms-tile-grid{grid-template-columns:1fr}
+}
+@media(min-width:640px){
+  :root{--container:680px}
+  .header-inner{padding:10px 20px}
+  main{padding:18px 20px 96px}
+  .wms-tile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .wh-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .wms-bottom-dock{
+    bottom:12px;margin:16px 0 0;border:1px solid var(--border);border-radius:var(--r-lg);
+    box-shadow:var(--shadow-float);
+  }
+}
+@media(min-width:960px){
+  :root{--container:780px}
+  main{padding:22px 24px 96px}
+  .card{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  button:active:not(:disabled),.button:active{transform:none}
+}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#app-main">Lewati ke konten utama</a>
 <div id="login"><h1>WMS App</h1><p>Login ke ERPNext untuk mulai memindai.</p><a class="button" href="/login?redirect-to=%2Fwms%2F">Login ke ERPNext</a></div>
-<main>
-<div class="bar app-header"><div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10M12 7v10"/></svg></div><div><h1>WMS App</h1><div class="count" id="user"></div></div></div><div class="header-actions"><button id="open-history" class="secondary" type="button" aria-label="Riwayat" aria-expanded="false" aria-controls="history-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2"/></svg><span>Riwayat</span></button><button id="open-settings" type="button" aria-label="Pengaturan" aria-expanded="false" aria-controls="settings-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.186 4.723L10.436 2.123L13.564 2.123L13.814 4.723L15.863 5.571L17.878 3.91L20.09 6.122L18.429 8.137L19.277 10.186L21.877 10.436L21.877 13.564L19.277 13.814L18.429 15.863L20.09 17.878L17.878 20.09L15.863 18.429L13.814 19.277L13.564 21.877L10.436 21.877L10.186 19.277L8.137 18.429L6.122 20.09L3.91 17.878L5.571 15.863L4.723 13.814L2.123 13.564L2.123 10.436L4.723 10.186L5.571 8.137L3.91 6.122L6.122 3.91L8.137 5.571Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-<div id="settings-menu" class="hidden">
-<button id="settings-scanner-open" type="button" aria-haspopup="dialog" aria-controls="scanner-settings-panel"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Pengaturan scanner</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-<div class="settings-divider" aria-hidden="true"></div>
-<button id="settings-printer-open" type="button"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></svg>Printer &amp; Layout</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-<div id="settings-install-divider" class="settings-divider" aria-hidden="true"></div>
-<button id="settings-install-pwa" type="button"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install Aplikasi</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-</div>
-</div></div>
+<header class="app-header">
+ <div class="header-inner">
+  <div class="brand-lockup">
+   <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10M12 7v10"/></svg></div>
+   <div class="brand-copy"><h1>WMS App</h1><div class="count" id="user"></div></div>
+  </div>
+  <div class="header-actions">
+   <button id="open-history" class="secondary" type="button" aria-label="Riwayat" aria-expanded="false" aria-controls="history-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2"/></svg><span>Riwayat</span></button>
+   <button id="open-settings" type="button" aria-label="Pengaturan" aria-expanded="false" aria-controls="settings-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="var(--surface)"/></svg></button>
+   <div id="settings-menu" class="hidden">
+    <button id="settings-scanner-open" type="button" aria-haspopup="dialog" aria-controls="scanner-settings-panel"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Pengaturan scanner</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <div class="settings-divider" aria-hidden="true"></div>
+    <button id="settings-printer-open" type="button"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></svg>Printer &amp; Layout</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <div id="settings-install-divider" class="settings-divider" aria-hidden="true"></div>
+    <button id="settings-install-pwa" type="button"><span class="settings-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install Aplikasi</span><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+   </div>
+  </div>
+ </div>
+</header>
+<main id="app-main">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<section id="history-panel" class="card hidden" style="margin-top:12px"><div class="bar"><h2>Riwayat Saya</h2><button id="close-history" class="secondary icon-button" type="button" aria-label="Tutup riwayat"><span aria-hidden="true">×</span></button></div><div class="history-controls"><div class="history-search-row"><input id="history-search" type="search" placeholder="Cari dokumen, item, atau gudang…" aria-label="Cari riwayat"><button id="history-refresh" class="secondary" type="button">Cari</button></div><select id="history-activity" aria-label="Aktivitas"><option value="">Semua transaksi</option><option>Stock Entry</option><option>Pick List</option><option>Delivery Note</option><option>Packing Box</option></select><select id="history-scope" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Pengguna"><option value="mine">Riwayat saya</option></select></div><p id="history-status" class="count" role="status" aria-live="polite" style="margin:0 0 8px"></p><div id="history-list"></div><button id="history-more" class="secondary hidden" type="button">Muat lebih banyak</button></section>
+<section id="history-panel" class="card hidden"><div class="bar"><h2>Riwayat Saya</h2><button id="close-history" class="secondary icon-button" type="button" aria-label="Tutup riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="history-controls"><div class="history-search-row"><input id="history-search" type="search" placeholder="Cari dokumen, item, atau gudang..." aria-label="Cari riwayat"><button id="history-refresh" class="secondary" type="button">Cari</button></div><select id="history-activity" aria-label="Aktivitas"><option value="">Semua transaksi</option><option>Stock Entry</option><option>Pick List</option><option>Delivery Note</option><option>Packing Box</option></select><select id="history-scope" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Pengguna"><option value="mine">Riwayat saya</option></select></div><p id="history-status" class="count" role="status" aria-live="polite" style="margin:0 0 6px"></p><div id="history-list"></div><button id="history-more" class="secondary hidden" type="button">Muat lebih banyak</button></section>
 <div id="session-banner" class="card hidden"><h2>Sesi scan tersimpan</h2><p id="session-info"></p><div class="session-actions"><button id="restore-session" type="button">Lanjutkan sesi</button><button id="discard-session" class="secondary" type="button">Hapus sesi</button></div></div>
-<section id="home" class="home">
+<section id="home" class="home" aria-label="Menu utama">
 <div class="wms-quick-scan">
-<input id="home-quick-scan" type="text" autocomplete="off" autocorrect="off" placeholder="Cek stok: scan barcode, QR, atau gudang…" aria-label="Cek stok: scan barcode, QR, atau gudang">
+<input id="home-quick-scan" type="text" autocomplete="off" autocorrect="off" placeholder="Cek stok: scan barcode, QR, atau gudang" aria-label="Cek stok: scan barcode, QR, atau gudang">
 <button id="home-quick-cam" type="button" aria-label="Scan cek stok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg><span>Cek Stok</span></button>
 </div>
-<div class="wms-tile-grid">
-<button id="choose-pickcheck" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pickcheck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span id="badge-pickcheck" class="wms-tile-badge green hidden"></span></div><strong>Ambil Barang</strong></button>
-<button id="choose-stock" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7v4M6 17v-4"/></svg></span><span id="badge-transfers" class="wms-tile-badge hidden"></span></div><strong>Pindah Gudang</strong></button>
-<button id="choose-repack" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon repack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M12 12 4 7m8 5 8-5m-8 5v9"/></svg></span></div><strong>Repack</strong></button>
-<button id="choose-issue" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon issue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span></div><strong>Keluarkan Barang</strong></button>
-<button id="choose-pick" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 3h6v3H9zM6 5H4v16h16V5h-2M8 11l2 2 4-4M8 18h8"/></svg></span><span id="badge-picks" class="wms-tile-badge amber hidden"></span></div><strong>Pick List</strong></button>
-<button id="choose-opname" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon opname" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span></div><strong>Stock Opname</strong></button>
-</div>
+<nav class="wms-tile-grid" aria-label="Operasi gudang">
+<button id="choose-pickcheck" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pickcheck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span><span id="badge-pickcheck" class="wms-tile-badge green hidden"></span></div><div><strong>Ambil Barang</strong><small>Verifikasi item MR</small></div></button>
+<button id="choose-stock" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16m0 0-4-4m4 4-4 4M20 16H4m0 0 4-4m-4 4 4 4"/></svg></span><span id="badge-transfers" class="wms-tile-badge hidden"></span></div><div><strong>Pindah Gudang</strong><small>Transfer antar gudang</small></div></button>
+<button id="choose-pick" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><path d="m3 6 1.2 1.2L6 5M3 12l1.2 1.2L6 11M3 18l1.2 1.2L6 17"/></svg></span><span id="badge-picks" class="wms-tile-badge amber hidden"></span></div><div><strong>Pick List</strong><small>Picking pesanan</small></div></button>
+<button id="choose-opname" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon opname" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m-6 5 6-3 6 3"/><path d="M5 11v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 15h6"/></svg></span></div><div><strong>Stock Opname</strong><small>Hitung fisik &amp; timbang</small></div></button>
+<button id="choose-repack" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon repack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></svg></span></div><div><strong>Repack</strong><small>Ubah kemasan</small></div></button>
+<button id="choose-issue" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon issue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span></div><div><strong>Keluarkan Barang</strong><small>Kurangi stok gudang</small></div></button>
+</nav>
 <div id="pwa-install-card" class="pwa-install-card hidden">
-<div class="pwa-install-info"><span class="pwa-install-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><div class="pwa-install-text"><strong>Install WMS App</strong><span>Buka lebih cepat dari layar utama</span></div></div>
-<div class="pwa-install-actions"><button id="pwa-install-btn" type="button">Install</button><button id="pwa-install-dismiss" class="secondary pwa-dismiss" type="button" aria-label="Tutup">×</button></div>
+<div class="pwa-install-info"><span class="pwa-install-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><div class="pwa-install-text"><strong>Install WMS App</strong><span>Buka langsung dari layar utama</span></div></div>
+<div class="pwa-install-actions"><button id="pwa-install-btn" type="button">Install</button><button id="pwa-install-dismiss" class="secondary pwa-dismiss icon-button" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 </div>
 <div class="hidden" aria-hidden="true">
 <button id="choose-receive" type="button" tabindex="-1"><span id="badge-receipts" class="hidden"></span></button>
@@ -445,7 +906,7 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 </div>
 </section>
 <section id="packing" class="hidden">
-<div class="packing-heading"><div><p class="packing-eyebrow">Kemas &amp; label</p><h2>Packing Box</h2></div><div class="packing-heading-actions"><button id="packing-create" class="secondary" type="button">Packing baru</button><button id="packing-back" class="secondary" type="button">Kembali</button></div></div>
+<div class="packing-heading"><div><p class="packing-eyebrow">Kemas &amp; label</p><h2>Packing Box</h2></div><div class="packing-heading-actions"><button id="packing-create" class="secondary" type="button">Packing baru</button><button id="packing-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div></div>
 <div class="card packing-workspace">
 <div class="packing-overview"><div class="packing-quantity"><span id="packing-total">0</span><small id="packing-uom">produk</small></div><div class="packing-product"><span id="packing-state">Siap scan</span><h3 id="packing-product-name">Siapkan isi box</h3><p id="packing-product-meta">Scan produk untuk mulai.</p></div></div>
 <p id="packing-summary" role="status" aria-live="polite" style="white-space:pre-wrap"></p>
@@ -456,70 +917,71 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <p class="packing-footnote">Satu jenis produk per box. Batch boleh berbeda.</p>
 </div>
 <details class="packing-contents"><summary id="packing-contents-title">Lihat isi box</summary><p id="packing-box-detail" class="packing-footnote hidden"></p><div id="packing-children"></div></details>
-<div class="packing-primary"><button id="packing-seal">Selesai &amp; Cetak Label</button><button id="packing-print" class="secondary">Cetak ulang label</button><button id="packing-reopen" class="secondary hidden">Reopen</button></div>
+<div class="packing-primary"><button id="packing-seal" type="button">Selesai &amp; Cetak Label</button><button id="packing-print" class="secondary" type="button">Cetak ulang label</button><button id="packing-reopen" class="secondary hidden" type="button">Reopen</button></div>
 <p id="packing-print-status" class="count" role="status" aria-live="polite"></p>
 </div>
 </section>
 <section id="pick" class="hidden">
-<div class="card"><div class="bar"><h2>Pick List</h2><button id="pick-back" class="secondary" type="button">Kembali</button></div>
+<div class="card"><div class="bar"><h2>Pick List</h2><button id="pick-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
 <label for="pick-search">Cari draft Pick List</label><input id="pick-search" type="search" placeholder="Nomor Pick List atau customer">
-<p id="pick-list-status" class="count" role="status" aria-live="polite" style="margin:12px 0 0"></p><div id="pick-document-list"></div>
+<p id="pick-list-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0"></p><div id="pick-document-list"></div>
 <select id="pick-document" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Pilih draft</option></select>
-<div class="pick-actions" style="margin-top:12px"><button id="pick-load" type="button" hidden>Ambil Pick List</button><button id="pick-clear" class="secondary hidden" type="button">Ganti Pick List</button></div>
-<p id="pick-summary" class="pick-meta hidden" style="margin:12px 0 0"></p></div>
-<section id="pick-guide-section" class="card hidden"><div class="bar"><h2>Panduan item</h2><span id="pick-guide-count" class="count"></span></div><div class="bar" style="margin-bottom:12px"><span id="pick-progress-status" class="count" role="status" aria-live="polite"></span><button id="pick-reload" class="secondary" type="button">Muat ulang progres</button></div><div id="pick-guide-list"></div></section>
-<div id="pick-scan-section" class="card hidden"><h2>Scan Produk</h2><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><div id="pick-hw-banner" class="hw-ready-banner hidden" style="margin-top:12px"><span class="hw-ready-dot">Alat scanner siap — langsung tembak</span></div><button id="pick-camera-button" class="full" type="button" style="margin-top:12px">Buka Kamera</button><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row" style="margin-top:8px"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
-<div id="pick-submit-section" class="card hidden"><button id="pick-save" class="full" type="button" disabled>Selesai · Submit Pick List</button></div>
+<div class="pick-actions"><button id="pick-load" type="button" hidden>Ambil Pick List</button><button id="pick-clear" class="secondary hidden" type="button">Ganti Pick List</button></div>
+<p id="pick-summary" class="pick-meta hidden" style="margin:8px 0 0"></p></div>
+<section id="pick-guide-section" class="card hidden"><div class="bar"><h2>Panduan item</h2><span id="pick-guide-count" class="count"></span></div><div class="bar" style="margin-bottom:8px"><span id="pick-progress-status" class="count" role="status" aria-live="polite"></span><button id="pick-reload" class="secondary" type="button">Muat ulang</button></div><div id="pick-guide-list"></div></section>
+<div id="pick-scan-section" class="card hidden"><h2>Scan Produk</h2><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><div id="pick-hw-banner" class="hw-ready-banner hidden" style="margin-top:8px"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div><button id="pick-camera-button" class="full" type="button" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Buka Kamera</span></button><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row" style="margin-top:6px"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
+<div id="pick-submit-section" class="card hidden"><button id="pick-save" class="full" type="button" disabled>Submit Pick List</button></div>
 </section>
 <section id="delivery" class="hidden">
-<div class="card"><div class="bar"><h2>Delivery Note</h2><button id="delivery-back" class="secondary" type="button">Kembali</button></div>
-<button id="delivery-camera-button" class="full" type="button" style="margin-bottom:12px">Buka Kamera</button>
+<div class="card"><div class="bar"><h2>Delivery Note</h2><button id="delivery-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
+<button id="delivery-camera-button" class="full" type="button" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Buka Kamera</span></button>
 <div class="row"><input id="delivery-input" type="text" placeholder="Nomor Delivery Note" autocomplete="off" autocorrect="off" aria-label="Nomor Delivery Note"><button id="delivery-submit" type="button">Tandai</button></div></div>
 <div id="delivery-history-section" class="card hidden"><h2>Scan Terakhir</h2><div id="delivery-history"></div></div>
 </section>
 <section id="stock" class="hidden" data-action="transfer">
-<div class="card"><div class="bar"><h2 id="stock-title">Pindah Gudang</h2><button id="back" class="secondary">Kembali</button></div>
+<div class="card stock-setup-card"><div class="bar"><div><h2 id="stock-title" style="display:inline">Pindah Gudang</h2><span id="stock-mode-tag" class="stock-mode-tag">TRANSFER</span></div><button id="back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
 <div id="stock-mode-pills" class="stock-mode-pills hidden" aria-hidden="true">
 <button id="pill-transfer" class="stock-mode-pill" type="button" data-purpose="Material Transfer" tabindex="-1">Pindah</button>
 <button id="pill-receipt" class="stock-mode-pill" type="button" data-purpose="Material Receipt" tabindex="-1">Terima</button>
 <button id="pill-issue" class="stock-mode-pill" type="button" data-purpose="Material Issue" tabindex="-1">Keluar</button>
 </div>
-<div id="stock-route-strip" class="wms-route-strip hidden" aria-hidden="true">
-<div id="route-from-box" class="wms-route-node"><span>Asal</span><strong id="route-from-val">Pilih gudang</strong></div>
-<span id="route-arrow" class="wms-route-arrow" aria-hidden="true">→</span>
-<div id="route-to-box" class="wms-route-node"><span>Tujuan</span><strong id="route-to-val">Pilih gudang</strong></div>
+<div id="stock-route-strip" class="wms-route-strip">
+<div id="route-from-box" class="wms-route-node" data-ready="0"><span>Asal</span><strong id="route-from-val">Pilih gudang</strong></div>
+<span id="route-arrow" class="wms-route-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+<div id="route-to-box" class="wms-route-node" data-ready="0"><span>Tujuan</span><strong id="route-to-val">Pilih gudang</strong></div>
 </div>
+<div class="wh-pair">
 <div id="source-wrap"><label for="source">Gudang asal</label><select id="source"></select></div>
 <div id="target-wrap"><label for="target">Gudang tujuan</label><select id="target"></select></div>
-<button id="open-source" class="secondary full" type="button" style="margin-top:14px">Dari Dokumen (MR / WO)</button>
+</div>
+<button id="open-source" class="secondary full" type="button" style="margin-top:10px">Dari Dokumen (MR / WO)</button>
 <div id="source-summary" class="source-summary hidden"></div>
-<button id="clear-source" class="secondary full hidden" style="margin-top:10px">Hapus Sumber</button>
+<button id="clear-source" class="secondary full hidden" type="button" style="margin-top:8px">Hapus Sumber</button>
 <select id="purpose" class="hidden" aria-hidden="true" tabindex="-1"><option value="Material Transfer">Material Transfer</option><option value="Material Receipt">Material Receipt</option><option value="Material Issue">Material Issue</option><option value="Repack">Repack</option></select>
 <details id="stock-advanced" class="stock-advanced hidden"><summary>Perusahaan</summary>
 <label for="company">Perusahaan</label><select id="company"></select>
 </details>
 </div>
 <section id="guide-section" class="card hidden"><div class="bar"><h2>Panduan item</h2><span id="guide-count" class="count"></span></div><div id="guide-list"></div></section>
-<div class="card"><h2>Daftar Barang</h2>
+<div class="card"><div class="bar"><h2>Daftar Barang</h2><div class="row"><span class="count" id="count">0 item</span><button id="undo-stock" class="secondary hidden" type="button" disabled>Batal scan</button></div></div>
 <div id="repack-role-tabs" class="repack-role-tabs hidden">
 <button id="repack-role-source" class="repack-role-btn active" type="button" data-role="source">1. Barang Asal</button>
 <button id="repack-role-target" class="repack-role-btn" type="button" data-role="target">2. Barang Hasil</button>
 </div>
 <div id="warehouse-context" class="status hidden"></div><button id="clear-warehouse" class="secondary hidden" type="button">Hapus rak scan</button>
-<div id="stock-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap — langsung tembak</span></div>
+<div id="stock-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div>
 <details class="stock-manual"><summary>Input manual / handheld</summary>
-<div class="row" style="margin-top:8px"><input id="stock-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="stock-manual-add" type="button">Tambah</button></div>
+<div class="row" style="margin-top:6px"><input id="stock-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="stock-manual-add" type="button">Tambah</button></div>
 </details>
-<div class="bar" style="margin-top:14px"><span class="count" id="count">0 item</span><button id="undo-stock" class="secondary hidden" type="button" style="min-height:34px;padding:6px 10px;font-size:12px" disabled>Batal scan</button></div>
 <div id="items"></div>
 </div>
 <div class="wms-bottom-dock">
-<button id="camera-button" type="button">Scan</button>
+<button id="camera-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan</span></button>
 <button id="save" type="button" disabled>Simpan</button>
 </div>
 </section>
 <section id="inquiry" class="hidden">
-<div class="card inquiry-scan-card"><div class="bar"><h2>Cek Stok</h2><button id="inquiry-back" class="secondary" type="button">Kembali</button></div>
+<div class="card"><div class="bar"><h2>Cek Stok</h2><button id="inquiry-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
 <div class="wms-quick-scan" style="margin-bottom:0">
 <input id="inquiry-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR / SKU / Gudang" aria-label="Barcode, QR, SKU, atau Gudang">
 <button id="inquiry-camera-button" type="button" aria-label="Scan kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg><span>Scan</span></button>
@@ -529,38 +991,38 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <div id="inquiry-result" class="card hidden"></div>
 </section>
 <section id="pickcheck" class="hidden">
-<div class="card"><div class="bar"><h2>Ambil Barang</h2><button id="pickcheck-back" class="secondary" type="button">Kembali</button></div>
+<div class="card"><div class="bar"><h2>Ambil Barang</h2><button id="pickcheck-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
 <div id="pickcheck-picker-wrap">
-<input id="pickcheck-search" type="search" placeholder="Cari nomor Material Request atau gudang…" aria-label="Cari Material Request">
-<p id="pickcheck-list-status" class="count" role="status" aria-live="polite" style="margin:12px 0 0"></p>
+<input id="pickcheck-search" type="search" placeholder="Cari nomor Material Request atau gudang" aria-label="Cari Material Request">
+<p id="pickcheck-list-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0"></p>
 <div id="pickcheck-doc-list"></div>
 </div>
 <div id="pickcheck-active-wrap" class="hidden">
 <div id="pickcheck-summary" class="source-summary"></div>
-<div class="pick-actions" style="margin-top:12px"><button id="pickcheck-clear" class="secondary" type="button">Ganti MR</button><button id="pickcheck-reset" class="secondary" type="button">Reset</button></div>
+<div class="pick-actions"><button id="pickcheck-clear" class="secondary" type="button">Ganti MR</button><button id="pickcheck-reset" class="secondary" type="button">Reset</button></div>
 </div>
 </div>
 <section id="pickcheck-guide-section" class="card hidden">
 <div class="bar"><h2>Daftar Ambil</h2><span id="pickcheck-guide-count" class="count"></span></div>
 <div id="pickcheck-guide-list"></div>
-<div id="pickcheck-done-banner" class="pickcheck-done-banner hidden">✓ Semua barang sudah lengkap!</div>
+<div id="pickcheck-done-banner" class="pickcheck-done-banner hidden">Semua barang sudah lengkap.</div>
 <button id="pickcheck-finish" class="hidden" type="button">Selesai</button>
 </section>
 <div id="pickcheck-scan-section" class="card hidden">
-<div id="pickcheck-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap — langsung tembak</span></div>
-<details class="stock-manual" style="margin-top:0;margin-bottom:12px"><summary>Input manual / handheld</summary>
-<div class="row" style="margin-top:8px"><input id="pickcheck-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pickcheck-manual-add" type="button">Cek</button></div>
+<div id="pickcheck-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div>
+<details class="stock-manual" style="margin-top:0;margin-bottom:8px"><summary>Input manual / handheld</summary>
+<div class="row" style="margin-top:6px"><input id="pickcheck-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pickcheck-manual-add" type="button">Cek</button></div>
 </details>
-<button id="pickcheck-camera-button" class="full" type="button">Scan Barang</button>
+<button id="pickcheck-camera-button" class="full" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan Barang</span></button>
 </div>
 </section>
 <section id="printer" class="hidden">
 <div class="card">
-<div class="bar"><h2>Printer &amp; Layout</h2><button id="printer-back" class="secondary" type="button">Kembali</button></div>
+<div class="bar"><h2>Printer &amp; Layout</h2><button id="printer-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
 <label for="printer-method">Metode cetak</label><select id="printer-method"><option value="qz">QZ Tray</option><option value="rawbt">RawBT Android</option><option value="browser">Browser Print</option></select>
 <div id="printer-qz-section">
 <div class="hidden" aria-hidden="true">
-<select id="packing-qz-mode" tabindex="-1"><option value="local">PC ini — QZ Tray lokal</option><option value="remote">PC lain melalui LAN</option></select>
+<select id="packing-qz-mode" tabindex="-1"><option value="local">PC ini (QZ Tray lokal)</option><option value="remote">PC lain melalui LAN</option></select>
 <input id="packing-qz-host" value="localhost" autocomplete="off" spellcheck="false" tabindex="-1">
 <label id="packing-qz-port-label" for="packing-qz-port">Port QZ</label><input id="packing-qz-port" type="number" min="1" max="65535" value="8181" tabindex="-1">
 </div>
@@ -570,12 +1032,12 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 </div>
 <div id="printer-bt-section" class="hidden">
 <label for="printer-rawbt-lang">Bahasa printer</label><select id="printer-rawbt-lang"><option value="tspl">TSPL</option><option value="zpl">ZPL</option><option value="cpcl">CPCL</option><option value="epl2">EPL2</option><option value="escpos">ESC/POS</option></select>
-<button id="printer-rawbt-test" class="full" type="button" style="margin-top:14px">Test Print RawBT</button>
-<p id="printer-bt-status" class="count" role="status" aria-live="polite" style="margin:10px 0 0">Klik Test Print untuk memunculkan pop-up cetak RawBT ke printer Bluetooth Android.</p>
+<button id="printer-rawbt-test" class="full" type="button" style="margin-top:10px">Test Print RawBT</button>
+<p id="printer-bt-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0">Klik Test Print untuk memunculkan pop-up cetak RawBT ke printer Bluetooth Android.</p>
 </div>
 <div id="printer-browser-section" class="hidden">
-<button id="printer-browser-test" class="secondary full" type="button" style="margin-top:14px">Test Print Browser</button>
-<p id="printer-browser-status" class="count" role="status" aria-live="polite" style="margin:10px 0 0">Membuka dialog cetak browser / Android Print Service.</p>
+<button id="printer-browser-test" class="secondary full" type="button" style="margin-top:10px">Test Print Browser</button>
+<p id="printer-browser-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0">Membuka dialog cetak browser / Android Print Service.</p>
 </div>
 <details class="packing-help"><summary>Bantuan printer</summary><p>QZ Tray di PC mendukung printer USB maupun Bluetooth. Untuk cetak langsung dari HP Android ke printer thermal Bluetooth tanpa PC, pilih RawBT Android (pastikan aplikasi RawBT terinstall dan sudah terhubung ke printer Bluetooth Anda).</p></details>
 </div>
@@ -588,7 +1050,7 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <div id="label-form-unit">
 <label for="lbl-unit-code_format">Format kode</label>
 <select id="lbl-unit-code_format"><option value="Barcode 1D (Code 128)">Barcode 1D (Code 128)</option><option value="QR Code">QR Code</option></select>
-<div class="layout-grid" style="margin-top:12px">
+<div class="layout-grid" style="margin-top:10px">
 <div><label for="lbl-unit-width_mm">Lebar (mm)</label><input id="lbl-unit-width_mm" type="number" min="20" max="150" step="0.1"></div>
 <div><label for="lbl-unit-height_mm">Tinggi (mm)</label><input id="lbl-unit-height_mm" type="number" min="15" max="200" step="0.1"></div>
 <div><label for="lbl-unit-columns">Kolom per baris</label><input id="lbl-unit-columns" type="number" min="1" max="3" step="1"></div>
@@ -597,7 +1059,7 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <div><label for="lbl-unit-margin_mm">Margin (mm)</label><input id="lbl-unit-margin_mm" type="number" min="0" max="15" step="0.1"></div>
 </div>
 <details class="layout-adv"><summary>Posisi &amp; font lanjutan</summary>
-<div class="layout-grid" style="margin-top:10px">
+<div class="layout-grid" style="margin-top:8px">
 <div><label for="lbl-unit-qr_size_mm">Ukuran QR (mm)</label><input id="lbl-unit-qr_size_mm" type="number" min="8" max="45" step="0.5"></div>
 <div><label for="lbl-unit-product_font_pt">Font nama (pt)</label><input id="lbl-unit-product_font_pt" type="number" min="6" max="30" step="0.1"></div>
 <div><label for="lbl-unit-qr_x_mm">Offset QR X (mm)</label><input id="lbl-unit-qr_x_mm" type="number" min="-50" max="50" step="0.5"></div>
@@ -619,7 +1081,7 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <div><label for="lbl-mother-margin_mm">Margin (mm)</label><input id="lbl-mother-margin_mm" type="number" min="0" max="15" step="0.1"></div>
 </div>
 <details class="layout-adv"><summary>Posisi &amp; font lanjutan</summary>
-<div class="layout-grid" style="margin-top:10px">
+<div class="layout-grid" style="margin-top:8px">
 <div><label for="lbl-mother-qr_size_mm">Ukuran QR (mm)</label><input id="lbl-mother-qr_size_mm" type="number" min="8" max="45" step="0.5"></div>
 <div><label for="lbl-mother-product_font_pt">Font nama (pt)</label><input id="lbl-mother-product_font_pt" type="number" min="6" max="30" step="0.1"></div>
 <div><label for="lbl-mother-qr_x_mm">Offset QR X (mm)</label><input id="lbl-mother-qr_x_mm" type="number" min="-50" max="50" step="0.5"></div>
@@ -636,46 +1098,46 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <button id="label-layout-test" class="secondary" type="button">Test Cetak</button>
 <button id="label-layout-reset" class="secondary" type="button" disabled>Default</button>
 </div>
-<p id="label-layout-status" class="count" role="status" aria-live="polite" style="margin:10px 0 0"></p>
+<p id="label-layout-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0"></p>
 </div>
 </section>
 <section id="opname" class="hidden">
 <div class="card">
-<div class="bar"><h2>Stock Opname</h2><button id="opname-back" class="secondary" type="button">Kembali</button></div>
+<div class="bar"><h2>Stock Opname</h2><button id="opname-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
 <div id="opname-company-wrap"><label for="opname-company">Perusahaan</label><select id="opname-company"><option value="">Pilih perusahaan</option></select></div>
 <label for="opname-warehouse">Gudang yang di-opname</label><select id="opname-warehouse"><option value="">Pilih gudang</option></select>
-<div class="row" style="margin-top:12px">
+<div class="row" style="margin-top:10px">
 <button id="opname-start" type="button">Mulai Opname</button>
 <button id="opname-reset" class="secondary hidden" type="button">Ganti Gudang</button>
 </div>
-<p id="opname-session-info" class="count hidden" style="margin:10px 0 0"></p>
+<p id="opname-session-info" class="count hidden" style="margin:8px 0 0"></p>
 <details id="opname-drafts-wrap" class="opname-drafts hidden"><summary id="opname-drafts-title">Draft Stock Reconciliation terakhir</summary><div id="opname-drafts-list"></div></details>
 </div>
 <div id="opname-work-card" class="card hidden">
-<h3>1. Scan Kemasan Utuh</h3>
-<div id="opname-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap — langsung tembak</span></div>
-<button id="opname-camera-button" type="button">Scan Kamera</button>
-<div class="row" style="margin-top:10px"><input id="opname-scan-input" type="text" autocomplete="off" autocorrect="off" placeholder="Scan QR / barcode lalu Enter" aria-label="Scan barcode atau QR opname"><button id="opname-scan-btn" class="secondary" type="button">Scan</button></div>
-<p class="count" style="margin:8px 0 0">Kemasan utuh otomatis dihitung sesuai konversi UOM.</p>
+<h3 class="step-heading"><span class="step-num" aria-hidden="true">1</span><span>Scan Kemasan Utuh</span></h3>
+<div id="opname-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div>
+<button id="opname-camera-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan Kamera</span></button>
+<div class="row" style="margin-top:8px"><input id="opname-scan-input" type="text" autocomplete="off" autocorrect="off" placeholder="Scan QR / barcode lalu Enter" aria-label="Scan barcode atau QR opname"><button id="opname-scan-btn" class="secondary" type="button">Scan</button></div>
+<p class="count" style="margin:6px 0 0">Kemasan utuh otomatis dihitung sesuai konversi UOM.</p>
 <div class="opname-weigh-box">
-<h3>2. Timbang / Input Manual</h3>
-<input id="opname-item-search" type="search" autocomplete="off" placeholder="Cari nama item / SKU untuk ditimbang…" aria-label="Cari item untuk ditimbang">
+<h3 class="step-heading"><span class="step-num" aria-hidden="true">2</span><span>Timbang / Input Manual</span></h3>
+<input id="opname-item-search" type="search" autocomplete="off" placeholder="Cari nama item atau SKU untuk ditimbang" aria-label="Cari item untuk ditimbang">
 <div id="opname-item-results" class="opname-search-results"></div>
 <div id="opname-weigh-form" class="hidden">
 <div id="opname-weigh-selected" class="opname-selected-pill"><div><strong id="opname-weigh-name"></strong><small id="opname-weigh-sku"></small></div><button id="opname-weigh-clear" class="secondary" type="button">Ganti</button></div>
-<div id="opname-weigh-batch-wrap" class="hidden" style="margin-top:8px"><label for="opname-weigh-batch" style="margin:0 0 5px;font-size:12px">Batch</label><select id="opname-weigh-batch"><option value="">Pilih batch</option></select></div>
+<div id="opname-weigh-batch-wrap" class="hidden" style="margin-top:8px"><label for="opname-weigh-batch" style="margin:0 0 4px">Batch</label><select id="opname-weigh-batch"><option value="">Pilih batch</option></select></div>
 <div class="opname-weigh-row">
 <input id="opname-weigh-qty" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Berat / Qty" aria-label="Berat atau jumlah">
 <select id="opname-weigh-uom" aria-label="Satuan"></select>
 </div>
 <p id="opname-weigh-preview" class="count" style="margin:6px 0 0"></p>
-<button id="opname-weigh-add" class="full" type="button" style="margin-top:10px">+ Tambah Hasil Timbang</button>
+<button id="opname-weigh-add" class="full" type="button" style="margin-top:8px">Tambah Hasil Timbang</button>
 </div>
 </div>
 </div>
 <div id="opname-list-card" class="card hidden">
-<div class="bar"><h2 id="opname-list-title">Hasil Hitung</h2><button id="opname-undo" class="secondary hidden" type="button" style="min-height:34px;padding:6px 10px;font-size:12px">↺ Undo</button></div>
-<p id="opname-stats" class="count" style="margin:-6px 0 12px"></p>
+<div class="bar"><h2 id="opname-list-title">Hasil Hitung</h2><button id="opname-undo" class="secondary hidden" type="button">Undo</button></div>
+<p id="opname-stats" class="count" style="margin:-4px 0 8px"></p>
 <div id="opname-items"></div>
 <button id="opname-review-btn" class="full" type="button" style="margin-top:8px" disabled>Review Selisih &amp; Simpan Draft</button>
 </div>
@@ -689,11 +1151,11 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 <p id="packing-layout-status"></p>
 </div>
 <div id="source-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="source-title">
- <div class="source-panel"><div class="bar"><h2 id="source-title">Get Items From</h2><button id="close-source" class="secondary icon-button" type="button" aria-label="Tutup Get Items From" title="Tutup Get Items From"><span aria-hidden="true">×</span></button></div>
+ <div class="source-panel"><div class="bar"><h2 id="source-title">Get Items From</h2><button id="close-source" class="secondary icon-button" type="button" aria-label="Tutup Get Items From" title="Tutup Get Items From"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 <div id="source-error" class="status error hidden" role="alert"></div>
 <label for="source-type">Sumber item</label><select id="source-type"><option value="">Pilih sumber item</option></select>
 <div id="source-document-fields" class="hidden"><label for="source-search">Cari dokumen sumber</label><input id="source-search" type="search" placeholder="Cari nomor dokumen, customer, atau gudang">
-<p id="source-list-status" class="count" role="status" aria-live="polite" style="margin:12px 0 0"></p><div id="source-document-list"></div><p id="source-selected" role="status" aria-live="polite"></p><select id="source-document" class="hidden" aria-hidden="true" tabindex="-1"></select></div>
+<p id="source-list-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0"></p><div id="source-document-list"></div><p id="source-selected" role="status" aria-live="polite"></p><select id="source-document" class="hidden" aria-hidden="true" tabindex="-1"></select></div>
 <div id="source-purpose-fields" class="hidden"><label for="source-purpose">Aksi untuk sumber ini</label><select id="source-purpose"></select></div>
 <div id="source-company-fields" class="hidden"><label for="source-company">Perusahaan</label><select id="source-company"></select></div>
 <div id="source-qty-fields" class="hidden"><label for="source-qty">Jumlah produksi / BOM</label><input id="source-qty" type="number" min="0.001" step="any"><label id="source-exploded-wrap"><input id="source-exploded" type="checkbox" checked style="width:auto"> Termasuk sub-assembly</label></div>
@@ -707,42 +1169,42 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
   <div id="camera-steps" class="scan-steps" aria-live="polite"></div><div id="camera-expected" class="scan-expected"></div>
    <div class="camera-feed"><div id="scan-toasts" class="scan-toasts" role="status" aria-live="polite"></div><button id="torch-camera" class="camera-torch-btn hidden" type="button" aria-pressed="false" aria-label="Senter mati" title="Senter mati"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12M12 12v2"/></svg></button><div id="scanner-camera"></div></div>
   <p id="camera-help">Arahkan kamera ke barcode atau QR. Setiap label QR dihitung satu kali per transaksi.</p>
-  <div class="camera-actions"><button id="undo-camera" class="secondary hidden" type="button" aria-label="Batalkan scan terakhir" title="Batalkan scan terakhir">↺ Undo</button><button id="finish-camera" type="button">Selesai</button></div>
+  <div class="camera-actions"><button id="undo-camera" class="secondary hidden" type="button" aria-label="Batalkan scan terakhir" title="Batalkan scan terakhir">Undo</button><button id="finish-camera" type="button">Selesai</button></div>
   <button id="reset-camera-rack" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
  </div>
 </div>
 <div id="review-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="review-title">
- <div class="source-panel"><div class="bar"><h2 id="review-title">Konfirmasi Submit</h2><button id="close-review" class="secondary icon-button" type="button" aria-label="Tutup Review" title="Tutup Review"><span aria-hidden="true">×</span></button></div>
- <div id="review-content" style="margin: 16px 0; line-height: 1.6; font-size: 14px;"></div>
+ <div class="source-panel"><div class="bar"><h2 id="review-title">Konfirmasi Submit</h2><button id="close-review" class="secondary icon-button" type="button" aria-label="Tutup Review" title="Tutup Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <div id="review-content" style="margin: 12px 0; line-height: 1.5; font-size: 14px;"></div>
  <div class="source-actions"><button id="cancel-review" class="secondary" type="button">Kembali periksa</button><button id="confirm-review" type="button">Ya, submit</button></div>
  </div>
 </div>
 <div id="opname-review-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="opname-review-title">
  <div class="source-panel">
-  <div class="bar"><h2 id="opname-review-title">Review Selisih Opname</h2><button id="close-opname-review" class="secondary icon-button" type="button" aria-label="Tutup Review Opname"><span aria-hidden="true">×</span></button></div>
+  <div class="bar"><h2 id="opname-review-title">Review Selisih Opname</h2><button id="close-opname-review" class="secondary icon-button" type="button" aria-label="Tutup Review Opname"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <p id="opname-review-summary" class="count" style="margin:6px 0 0"></p>
   <div id="opname-review-list" class="opname-diff-list"></div>
-  <label for="opname-remarks" style="font-size:12px;margin:8px 0 5px">Note</label>
+  <label for="opname-remarks" style="margin:8px 0 4px">Note</label>
   <textarea id="opname-remarks" rows="2" placeholder="Contoh: SO Mingguan Gudang Bahan Baku"></textarea>
   <p class="count" style="margin:8px 0 0">Disimpan sebagai <strong>Draft Stock Reconciliation</strong> di ERPNext untuk diperiksa &amp; disubmit Supervisor/Accounting.</p>
-  <div class="source-actions" style="margin-top:14px"><button id="cancel-opname-review" class="secondary" type="button">Kembali</button><button id="confirm-opname-submit" type="button">Simpan Draft</button></div>
+  <div class="source-actions" style="margin-top:12px"><button id="cancel-opname-review" class="secondary" type="button">Kembali</button><button id="confirm-opname-submit" type="button">Simpan Draft</button></div>
  </div>
 </div>
-<div id="scanner-settings-panel" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanner-settings-title"><div class="source-panel"><div class="bar"><h2 id="scanner-settings-title">Pengaturan scanner</h2><button id="close-scanner-settings" class="secondary icon-button" type="button" aria-label="Tutup pengaturan scanner">×</button></div>
+<div id="scanner-settings-panel" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanner-settings-title"><div class="source-panel"><div class="bar"><h2 id="scanner-settings-title">Pengaturan scanner</h2><button id="close-scanner-settings" class="secondary icon-button" type="button" aria-label="Tutup pengaturan scanner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 <label for="scanner-mode">Mode scan</label><select id="scanner-mode"><option value="auto">Otomatis (Kamera + Alat Scanner)</option><option value="hardware">Alat Scanner (USB / Bluetooth / PDA)</option><option value="camera">Kamera HP saja</option></select>
 <label for="scanner-suffix">Akhiran alat scanner</label><select id="scanner-suffix"><option value="enter">Enter (default pabrik)</option><option value="enter_tab">Enter atau Tab</option><option value="tab">Tab</option><option value="idle">Otomatis tanpa Enter (deteksi jeda)</option></select>
-<label for="scanner-max-gap">Kecepatan alat scanner</label><select id="scanner-max-gap"><option value="50">Cepat (50 ms — USB / PDA)</option><option value="80">Standar (80 ms — Rekomendasi)</option><option value="150">Lambat (150 ms — Bluetooth)</option></select>
+<label for="scanner-max-gap">Kecepatan alat scanner</label><select id="scanner-max-gap"><option value="50">Cepat (50 ms, USB / PDA)</option><option value="80">Standar (80 ms, Rekomendasi)</option><option value="150">Lambat (150 ms, Bluetooth)</option></select>
 <label class="scanner-check-row"><input id="scanner-feedback-setting" type="checkbox" checked><span>Bunyi &amp; getar saat scan</span></label>
-<div id="scanner-test-box"><h3>Tes Scanner Langsung</h3><p class="count" style="margin:0">Tembak 1 barcode / QR sekarang tanpa klik apa pun.</p><div id="scanner-test-result" role="status" aria-live="polite">Menunggu scan…</div></div>
-<p class="count" style="margin:12px 0 0">Pengaturan disimpan otomatis di perangkat ini. Pada mode Otomatis &amp; Alat Scanner, kru bisa langsung tembak tanpa perlu klik kolom input.</p>
+<div id="scanner-test-box"><h3>Tes Scanner Langsung</h3><p class="count" style="margin:0">Tembak 1 barcode / QR sekarang tanpa klik apa pun.</p><div id="scanner-test-result" role="status" aria-live="polite">Menunggu scan...</div></div>
+<p class="count" style="margin:10px 0 0">Pengaturan disimpan otomatis di perangkat ini. Pada mode Otomatis &amp; Alat Scanner, kru bisa langsung tembak tanpa perlu klik kolom input.</p>
 </div></div>
 <div id="mother-unpack-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="mother-unpack-title">
  <div class="source-panel">
-  <div class="bar"><h2 id="mother-unpack-title">Buka Barcode Parent</h2><button id="close-mother-unpack" class="secondary icon-button" type="button" aria-label="Tutup Buka Barcode Parent"><span aria-hidden="true">×</span></button></div>
-  <div id="mother-unpack-info" class="source-summary" style="margin:12px 0;white-space:pre-line"></div>
+  <div class="bar"><h2 id="mother-unpack-title">Buka Barcode Parent</h2><button id="close-mother-unpack" class="secondary icon-button" type="button" aria-label="Tutup Buka Barcode Parent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div id="mother-unpack-info" class="source-summary" style="margin:10px 0;white-space:pre-line"></div>
   <label id="mother-unpack-qty-label" for="mother-unpack-qty">Jumlah yang diambil</label>
   <input id="mother-unpack-qty" type="number" min="1" step="1" inputmode="numeric">
-  <p id="mother-unpack-after" class="count" style="margin:8px 0 0"></p>
+  <p id="mother-unpack-after" class="count" style="margin:6px 0 0"></p>
   <div id="mother-unpack-error" class="status error hidden" role="alert"></div>
   <div class="mother-unpack-actions">
    <button id="mother-unpack-print" type="button">Buka &amp; Cetak Barcode Item</button>
@@ -752,7 +1214,7 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 </div>
 <div id="pickcheck-done-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pickcheck-done-title">
  <div class="pickcheck-done-panel">
-  <div class="pickcheck-done-badge" aria-hidden="true">✓</div>
+  <div class="pickcheck-done-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
   <h2 id="pickcheck-done-title">Ambil Barang Selesai</h2>
   <p id="pickcheck-done-sub" class="pickcheck-done-sub"></p>
   <ul id="pickcheck-done-items" class="pickcheck-done-items"></ul>
@@ -764,7 +1226,7 @@ body.scanner-hardware-only #camera-button,body.scanner-hardware-only #pickcheck-
 </div>
 <script src="/assets/frappe/node_modules/html5-qrcode/html5-qrcode.min.js"></script>
 <div id="packing-print-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="packing-print-title" aria-describedby="packing-print-intro packing-print-warning">
-<div class="packing-print-panel"><div class="bar"><h2 id="packing-print-title">Cetak label box</h2><button id="packing-print-close" class="secondary icon-button" type="button" aria-label="Tutup konfirmasi cetak">×</button></div>
+<div class="packing-print-panel"><div class="bar"><h2 id="packing-print-title">Cetak label box</h2><button id="packing-print-close" class="secondary icon-button" type="button" aria-label="Tutup konfirmasi cetak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 <p id="packing-print-intro" class="packing-print-intro"></p>
 <dl><div><dt>Produk</dt><dd id="packing-confirm-item"></dd></div><div><dt>Isi</dt><dd id="packing-confirm-qty"></dd></div><div><dt>Box</dt><dd id="packing-confirm-box"></dd></div><div><dt>Printer</dt><dd id="packing-confirm-printer"></dd></div></dl>
 <p id="packing-print-warning" class="packing-print-warning"></p>
@@ -908,7 +1370,7 @@ function confirmPackingPrint(reprint=false) {
  $('packing-confirm-item').textContent=item?.item_name||item?.item_code||'-';
  $('packing-confirm-qty').textContent=`${packingBox?packingBox.total_qty:packingPending.length} ${item?.label_uom||'produk'}`;
  $('packing-confirm-box').textContent=packingBox?.box_id||'Dibuat setelah konfirmasi';
- $('packing-confirm-printer').textContent=$('packing-qz-printer').value||'Belum dipilih — atur printer sebelum mencetak.';
+ $('packing-confirm-printer').textContent=$('packing-qz-printer').value||'Belum dipilih, atur printer sebelum mencetak.';
  $('packing-print-warning').textContent=reprint?'Periksa label fisik sebelum melanjutkan. Cetak ulang bisa menghasilkan label tambahan jika printer sudah menerima permintaan sebelumnya.':'Jika cetak gagal, box tetap tersimpan dan bisa dicetak ulang. Ukuran label 60 × 40 mm.';
  $('packing-print-confirm').textContent=reprint?'Cetak ulang':'Selesai & cetak';
  packingPrintReturnFocus=document.activeElement;
@@ -1083,7 +1545,7 @@ function renderHistoryEntry(entry) {
  const meta=document.createElement('div');meta.className='history-meta-line';
  meta.textContent=[formatHistoryTime(entry.recorded_at),details.length?details.length+' item':''].filter(Boolean).join(' · ');
  main.append(top,meta);
- const chevron=document.createElement('span');chevron.className='history-chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='▾';
+ const chevron=document.createElement('span');chevron.className='history-chevron';chevron.setAttribute('aria-hidden','true');
  summary.append(main,chevron);
  card.append(summary);
 
@@ -1653,7 +2115,7 @@ const SOURCE_PURPOSES = {
  manual: new Set(['Material Receipt','Material Issue','Material Transfer','Repack'])
 };
 document.documentElement.dataset.theme='light';
-document.querySelector('meta[name="theme-color"]').content='#f4f6fa';
+document.querySelector('meta[name="theme-color"]').content='#ffffff';
 function message(text, kind = '') { const el = $('status'); el.textContent = text; el.className = 'status ' + kind; }
 function csrf() { return window.frappe.csrf_token || document.cookie.split('; ').find(v => v.startsWith('csrf_token='))?.split('=')[1] || ''; }
 async function call(method, args = {}, post = false, namespace = api) {
@@ -1692,7 +2154,10 @@ function syncStockHeading() {
  const countSuffix=rows.size?` (${rows.size})`:'';
  const submitLabels={'Material Transfer':'Validasi Pindah'+countSuffix,'Material Receipt':'Validasi Terima'+countSuffix,'Material Issue':'Validasi Keluar'+countSuffix,'Repack':'Validasi Repack'+countSuffix};
  $('stock-title').textContent=titles[p] || p || 'Stock Entry';
- $('stock').dataset.action=stockKeyForPurpose(p);
+ const actionKey=stockKeyForPurpose(p);
+ $('stock').dataset.action=actionKey;
+ const modeTags={transfer:'TRANSFER',receive:'TERIMA',issue:'KELUAR STOK',repack:'REPACK'};
+ if($('stock-mode-tag')) $('stock-mode-tag').textContent=modeTags[actionKey] || actionKey.toUpperCase();
  $('open-source').textContent=sourceLabels[p] || 'Dari Dokumen';
  if(!busy) $('save').textContent=submitLabels[p] || ('Validasi & Simpan'+countSuffix);
  $('stock-mode-pills').classList.add('hidden');
@@ -1716,8 +2181,12 @@ function renderRouteStrip() {
  $('route-from-box').classList.toggle('hidden',!showFrom);
  $('route-to-box').classList.toggle('hidden',!showTo);
  $('route-arrow').classList.toggle('hidden',!(showFrom && showTo));
- $('route-from-val').textContent=$('source').value || (sourceGuide?'Sesuai dokumen':'Pilih gudang');
- $('route-to-val').textContent=$('target').value || (sourceGuide?'Sesuai dokumen':'Pilih gudang');
+ const fromVal=$('source').value || (sourceGuide?'Sesuai dokumen':'');
+ const toVal=$('target').value || (sourceGuide?'Sesuai dokumen':'');
+ $('route-from-val').textContent=fromVal || 'Wajib pilih gudang';
+ $('route-to-val').textContent=toVal || 'Wajib pilih gudang';
+ $('route-from-box').dataset.ready=fromVal?'1':'0';
+ $('route-to-box').dataset.ready=toVal?'1':'0';
 }
 function openStockPreset(targetPurpose) {
  navigate(stockKeyForPurpose(targetPurpose));
@@ -1740,7 +2209,7 @@ function requiresSourceRack() {
 function updateCameraPrompt() {
   if(mode==='inquiry') { $('camera-title').textContent='Cek Barang / Gudang';$('camera-help').textContent='Arahkan kamera ke barcode, Product QR, atau QR gudang.';$('camera-steps').replaceChildren();$('camera-expected').textContent='';$('camera-count').textContent='';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
   if(mode==='opname') { $('camera-title').textContent='Scan Stock Opname';$('camera-help').textContent='Scan label kemasan utuh (Parent/Item).';$('camera-steps').replaceChildren();$('camera-expected').textContent='Gudang: '+(opnameWarehouse || '-');$('camera-count').textContent=opnameEntries.length+' catat';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
-  if(mode==='packing') { $('camera-title').textContent='Scan Produk untuk Packing';$('camera-help').textContent='Scan semua QR produk. Setelah selesai, tutup kamera dan pilih Selesai & Cetak QR Box.';$('camera-steps').replaceChildren();$('camera-expected').textContent=packingBox?.box_id || 'Scan QR produk — belum dibuat box';$('camera-count').textContent=(packingBox?.total_qty || packingPending.length)+' produk';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
+  if(mode==='packing') { $('camera-title').textContent='Scan Produk untuk Packing';$('camera-help').textContent='Scan semua QR produk. Setelah selesai, tutup kamera dan pilih Selesai & Cetak QR Box.';$('camera-steps').replaceChildren();$('camera-expected').textContent=packingBox?.box_id || 'Scan QR produk, belum dibuat box';$('camera-count').textContent=(packingBox?.total_qty || packingPending.length)+' produk';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
  if(mode==='delivery') {
   $('camera-title').textContent='Scan Delivery Note';
   $('camera-help').textContent='Arahkan kamera ke QR Delivery Note.';
@@ -1857,7 +2326,7 @@ function renderSourceDocuments(docs) {
  for(const group of groups.values()) {
   const section=document.createElement('details');section.className='pick-customer-group';section.open=group.docs.some(doc=>doc.name===selected);
   const summary=document.createElement('summary'),name=document.createElement('strong'),count=document.createElement('span'),chevron=document.createElement('span');
-  name.textContent=group.label;count.className='count';count.textContent=group.docs.length+' dokumen';chevron.className='customer-chevron';chevron.textContent='⌄';chevron.setAttribute('aria-hidden','true');summary.append(name,count,chevron);section.append(summary);
+  name.textContent=group.label;count.className='count';count.textContent=group.docs.length+' dokumen';chevron.className='customer-chevron';chevron.setAttribute('aria-hidden','true');summary.append(name,count,chevron);section.append(summary);
   for(const doc of group.docs) {
    const card=document.createElement('div');card.className='pick-document-card'+(doc.name===selected?' selected':'');
    const bar=document.createElement('div');bar.className='bar';const title=document.createElement('strong');title.textContent=doc.name;bar.append(title);
@@ -2012,6 +2481,12 @@ function render() {
  $('source').disabled=hasSourceRow;
  $('target').disabled=hasTargetRow;
  const list = $('items'); list.replaceChildren();
+ if (!rows.size) {
+  const empty = document.createElement('p');
+  empty.className = 'empty-state';
+  empty.textContent = 'Belum ada barang. Tekan Scan atau tembak barcode.';
+  list.append(empty);
+ }
  rows.forEach((item, key) => {
   const div = document.createElement('div'); div.className = 'item';
   const info = document.createElement('div'); info.className = 'item-info';
@@ -2036,19 +2511,12 @@ function render() {
     const route=item.repack_role ? (item.repack_role==='source' ? 'Keluar: '+item.s_warehouse : 'Masuk: '+item.t_warehouse) : [item.source_rack_code ? item.s_warehouse : '',guideNeedsWarehouse(rowGuide(item),$('purpose').value,'t_warehouse') ? item.t_warehouse || 'pilih gudang tujuan' : ''].filter(Boolean).join(' → ');
    const details = [item.item_code, item.uom, item.batch_no ? 'Batch: ' + item.batch_no : '', item.qr_values?.length ? item.qr_values.length + ' label QR' : '', item.serial_no ? 'Serial: ' + item.serial_no.replaceAll('\n', ', ') : '', route, (item.has_serial_no && !item.serial_no) || (item.has_batch_no && !item.batch_no) ? 'Scan serial/batch sebelum submit' : ''].filter(Boolean);
   const meta = document.createElement('small'); meta.textContent = details.join(' · ');
-  info.append(name, meta); const qty = document.createElement('input'); qty.type='number'; qty.min='0.001'; qty.step='any'; qty.value=item.qty; const qtyLocked=!!sourceGuide || !!item.qr_values?.length; qty.disabled=qtyLocked; qty.setAttribute('aria-label','Jumlah ' + item.item_code);
-   qty.addEventListener('change', () => { checkpointStock(); item.qty = Number(qty.value); render(); });
-   let qtyControl=qty;
-   if(!qtyLocked) {
-    const stepper=document.createElement('div'); stepper.className='qty-stepper';
-    const dec=document.createElement('button'); dec.type='button'; dec.className='qty-step'; dec.textContent='−'; dec.setAttribute('aria-label','Kurangi ' + item.item_code);
-    dec.addEventListener('click',()=>{ if(scanTask||busy) return; const next=Number((item.qty-1).toFixed(6)); if(next<=0) return; checkpointStock(); item.qty=next; render(); });
-    const inc=document.createElement('button'); inc.type='button'; inc.className='qty-step'; inc.textContent='+'; inc.setAttribute('aria-label','Tambah ' + item.item_code);
-    inc.addEventListener('click',()=>{ if(scanTask||busy) return; checkpointStock(); item.qty=Number((item.qty+1).toFixed(6)); render(); });
-    stepper.append(dec,qty,inc); qtyControl=stepper;
-   }
-   const remove = document.createElement('button'); remove.textContent='×'; remove.setAttribute('aria-label','Hapus ' + item.item_code); remove.addEventListener('click', () => {if(scanTask || busy) return; checkpointStock(); (item.qr_values || []).forEach(code=>scannedQrValues.delete(code)); rows.delete(key); render(); });
-  div.append(info, qtyControl, remove); list.append(div);
+  info.append(name, meta);
+  const qtyBadge = document.createElement('span');
+  qtyBadge.className = 'item-qty';
+  qtyBadge.textContent = fmtInquiryQty(item.qty) + (item.uom ? ' ' + item.uom : '');
+  const remove = document.createElement('button'); remove.type='button'; remove.className='btn-icon-remove'; remove.setAttribute('aria-label','Hapus ' + item.item_code); remove.addEventListener('click', () => {if(scanTask || busy) return; checkpointStock(); (item.qr_values || []).forEach(code=>scannedQrValues.delete(code)); rows.delete(key); render(); });
+  div.append(info, qtyBadge, remove); list.append(div);
  });
     $('count').textContent = rows.size + ' item'; $('camera-count').textContent = rows.size + ' baris'; $('save').disabled = !rows.size || busy || !guideComplete() || !!pendingTargetRows().length || !repackReady(); syncStockHeading(); renderGuide(); renderWarehouse();persistSession();
 }
@@ -2325,7 +2793,7 @@ function renderPickCustomers(docs) {
  for(const group of groups.values()) {
   const section=document.createElement('details');section.className='pick-customer-group';
   const summary=document.createElement('summary'),name=document.createElement('strong'),count=document.createElement('span'),chevron=document.createElement('span');
-  name.textContent=group.label;count.className='count';count.textContent=group.docs.length+' Pick List';chevron.className='customer-chevron';chevron.textContent='⌄';chevron.setAttribute('aria-hidden','true');
+  name.textContent=group.label;count.className='count';count.textContent=group.docs.length+' Pick List';chevron.className='customer-chevron';chevron.setAttribute('aria-hidden','true');
   summary.append(name,count,chevron);section.append(summary);
   for(const doc of group.docs) {
    const card=document.createElement('div');card.className='pick-document-card';
@@ -2759,7 +3227,7 @@ async function testPrintFromSettings(targetMethod) {
    const res=printRawViaRawBt(rawCmd);
    if(status) {
     status.textContent=res.isAndroid
-     ? `Pop-up RawBT (${lang.toUpperCase()}) dibuka — pilih cetak pada aplikasi RawBT.`
+     ? `Pop-up RawBT (${lang.toUpperCase()}) dibuka, pilih cetak pada aplikasi RawBT.`
      : `Perintah RawBT (${lang.toUpperCase()}) dikirim. Untuk memunculkan pop-up RawBT, buka dari Chrome di HP Android yang sudah terinstall RawBT.`;
    }
   } else {
@@ -3033,7 +3501,10 @@ function renderInquiryResult(data) {
     const strong=document.createElement('strong'); strong.textContent=it.item_name || it.item_code;
     const small=document.createElement('small'); small.textContent=it.item_code;
     main.append(strong,small);
-    const qty=document.createElement('span'); qty.className='inquiry-row-qty'; qty.textContent=fmtInquiryQty(it.actual_qty)+' '+(it.stock_uom || '');
+    const qty=document.createElement('span'); qty.className='inquiry-row-qty';
+    const rowQty=it.display_actual_qty ?? it.actual_qty;
+    const rowUom=it.display_uom || it.stock_uom || '';
+    qty.textContent=fmtInquiryQty(rowQty)+' '+rowUom;
     btn.append(main,qty);
     btn.addEventListener('click',()=>runInquiry(it.item_code));
     box.append(btn);
@@ -3042,10 +3513,12 @@ function renderInquiryResult(data) {
   return;
  }
 
+ const displayUom=data.display_uom || data.default_inventory_uom || data.stock_uom || '';
+ const displayTotal=data.display_total_qty ?? data.total_qty;
  title.textContent=data.item_name || data.item_code;
  sub.textContent=[data.item_code,data.item_group,data.matched_code && data.matched_code!==data.item_code?'Kode: '+data.matched_code:''].filter(Boolean).join(' · ');
  const stat=document.createElement('div'); stat.className='inquiry-stat';
- const statVal=document.createElement('span'); statVal.className='inquiry-stat-val'; statVal.textContent=fmtInquiryQty(data.total_qty)+' '+(data.stock_uom || '');
+ const statVal=document.createElement('span'); statVal.className='inquiry-stat-val'; statVal.textContent=fmtInquiryQty(displayTotal)+' '+displayUom;
  const statLbl=document.createElement('span'); statLbl.className='inquiry-stat-lbl'; statLbl.textContent='Total stok semua gudang';
  stat.append(statVal,statLbl); box.append(stat);
 
@@ -3076,8 +3549,9 @@ function renderInquiryResult(data) {
    const main=document.createElement('span'); main.className='inquiry-row-main';
    const strong=document.createElement('strong'); strong.textContent=b.warehouse;
    main.append(strong);
-   if(b.reserved_qty) { const small=document.createElement('small'); small.textContent='Reserved: '+fmtInquiryQty(b.reserved_qty)+' '+(data.stock_uom || ''); main.append(small); }
-   const qty=document.createElement('span'); qty.className='inquiry-row-qty'; qty.textContent=fmtInquiryQty(b.actual_qty)+' '+(data.stock_uom || '');
+   const resQty=b.display_reserved_qty ?? b.reserved_qty;
+   if(resQty) { const small=document.createElement('small'); small.textContent='Reserved: '+fmtInquiryQty(resQty)+' '+displayUom; main.append(small); }
+   const qty=document.createElement('span'); qty.className='inquiry-row-qty'; qty.textContent=fmtInquiryQty(b.display_actual_qty ?? b.actual_qty)+' '+displayUom;
    row.append(main,qty); box.append(row);
   }
  }
@@ -3113,7 +3587,9 @@ async function runInquiry(rawCode) {
   renderInquiryResult(data);
   $('inquiry-input').value='';
   clearStatus();
-  return data.kind==='warehouse' ? `${data.warehouse_name} · ${data.item_count} item` : `${data.item_name} · ${fmtInquiryQty(data.total_qty)} ${data.stock_uom}`;
+  const toastUom=data.display_uom || data.default_inventory_uom || data.stock_uom || '';
+  const toastQty=data.display_total_qty ?? data.total_qty;
+  return data.kind==='warehouse' ? `${data.warehouse_name} · ${data.item_count} item` : `${data.item_name} · ${fmtInquiryQty(toastQty)} ${toastUom}`;
  } catch(e) {
   message(e.message,'error');
   throw e;
@@ -3498,7 +3974,7 @@ function addOpnameWeighEntry() {
  const rawQty=Number($('opname-weigh-qty').value);
  if(!Number.isFinite(rawQty) || rawQty<=0) { message('Masukkan angka berat / qty yang valid (> 0).','error'); return; }
  const batchNo=opnameWeighItem.has_batch_no?($('opname-weigh-batch').value || '').trim():'';
- if(opnameWeighItem.has_batch_no && !batchNo) { message('Item ini menggunakan Batch — pilih Batch terlebih dahulu.','error'); return; }
+ if(opnameWeighItem.has_batch_no && !batchNo) { message('Item ini menggunakan Batch, pilih Batch terlebih dahulu.','error'); return; }
  const chosenUom=$('opname-weigh-uom').value || opnameWeighItem.stock_uom;
  const uomObj=(opnameWeighItem.uoms || []).find(u=>u.uom===chosenUom) || {uom:opnameWeighItem.stock_uom,conversion_factor:1};
  const stockQty=Number((rawQty * Number(uomObj.conversion_factor || 1)).toFixed(6));
@@ -3523,7 +3999,7 @@ async function resolveOpnameScan(rawCode) {
  if(data.qr_value && opnameQrValues.has(data.qr_value)) throw new Error('Label serial '+data.qr_value+' sudah di-scan pada opname ini.');
  if(data.has_batch_no && !data.batch_no) {
   selectOpnameWeighItem(data);
-  return (data.item_name || data.item_code)+' — pilih Batch & masukkan qty/berat di formulir timbang.';
+  return (data.item_name || data.item_code)+': pilih Batch dan masukkan qty/berat di formulir timbang.';
  }
  const entry={
   id:++opnameEntrySeq, entry_type:'scan', item_code:data.item_code, item_name:data.item_name || data.item_code,
@@ -3632,7 +4108,7 @@ function renderOpname() {
     e.entry_type='weigh';
     persistOpnameSession(); renderOpname();
    });
-   const delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='secondary'; delBtn.textContent='×';
+   const delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='secondary icon-button btn-icon-remove';
    delBtn.setAttribute('aria-label','Hapus catatan');
    delBtn.addEventListener('click',()=>{
     opnameEntries=opnameEntries.filter(x=>x.id!==e.id);
@@ -3926,7 +4402,8 @@ $('settings-panel').addEventListener('click',event=>{if(event.target===$('settin
 document.addEventListener('click',event=>{if(!$('settings-menu').classList.contains('hidden')&&!$('settings-menu').contains(event.target)&&!$('open-settings').contains(event.target))setSettingsPanel(false);});
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
-  if(opnameReviewOpen){event.preventDefault();closeOpnameReview();}
+  if(cameraActive){event.preventDefault();finishCamera();}
+  else if(opnameReviewOpen){event.preventDefault();closeOpnameReview();}
   else if(motherUnpackOpen){event.preventDefault();closeMotherUnpack();}
   else if(scannerSettingsOpen){event.preventDefault();closeScannerSettings();}
   else if(printerSettingsOpen){event.preventDefault();closePrinterSettings();}
