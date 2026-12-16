@@ -28,7 +28,9 @@ class TestStockOpname(FrappeTestCase):
 
 	def tearDown(self):
 		for doctype, name in reversed(self.created_docs):
-			if frappe.db.exists(doctype, name):
+			if doctype == "Scanner Scan History":
+				frappe.db.delete(doctype, {"name": name})
+			elif frappe.db.exists(doctype, name):
 				frappe.delete_doc(doctype, name, force=1, ignore_permissions=True)
 		super().tearDown()
 
@@ -50,6 +52,17 @@ class TestStockOpname(FrappeTestCase):
 		).insert(ignore_permissions=True)
 		self.created_docs.append(("Item", item.name))
 		return item
+
+	def _make_qr(self, item_code, label_type="Unit"):
+		qr = frappe.get_doc(
+			{
+				"doctype": "Product QR Serial",
+				"item_code": item_code,
+				"label_type": label_type,
+			}
+		).insert(ignore_permissions=True)
+		self.created_docs.append(("Product QR Serial", qr.name))
+		return qr
 
 	def test_setup_and_kg_virtual_gram_uom(self):
 		setup = get_opname_setup(company=self.company)
@@ -74,8 +87,15 @@ class TestStockOpname(FrappeTestCase):
 		hits = search_opname_items(query="_TEST-OPNAME-KG-2", warehouse=self.warehouse)
 		self.assertTrue(any(h["item_code"] == kg_item.name for h in hits))
 
+		for bad_qr in ("_TEST-OPNAME-KG-2-NOBATCH-M999", "_TEST-OPNAME-KG-2-NOBATCH-C999"):
+			with self.subTest(bad_qr=bad_qr), self.assertRaisesRegex(frappe.ValidationError, "tidak terdaftar sebagai Product QR"):
+				resolve_opname_scan(bad_qr, warehouse=self.warehouse, company=self.company)
+
 	def test_create_draft_stock_reconciliation_merges_scans_and_weighings_and_rejects_dup_serial(self):
 		kg_item = self._make_item("_TEST-OPNAME-KG-3", stock_uom="Kg")
+		qr_dup = self._make_qr(kg_item.name)
+		qr_sak1 = self._make_qr(kg_item.name)
+		qr_sak2 = self._make_qr(kg_item.name)
 
 		# Duplicate serialized QR must be rejected server-side
 		with self.assertRaises(frappe.ValidationError):
@@ -83,29 +103,64 @@ class TestStockOpname(FrappeTestCase):
 				warehouse=self.warehouse,
 				company=self.company,
 				entries=[
-					{"item_code": kg_item.name, "stock_qty": 25, "entry_type": "scan", "qr_value": "QR-DUP-1"},
-					{"item_code": kg_item.name, "stock_qty": 25, "entry_type": "scan", "qr_value": "QR-DUP-1"},
+					{"item_code": kg_item.name, "stock_qty": 25, "entry_type": "scan", "qr_value": qr_dup.qr_payload},
+					{"item_code": kg_item.name, "stock_qty": 25, "entry_type": "scan", "qr_value": qr_dup.qr_payload},
 				],
 			)
 
+		# Unregistered QR and non-finite/negative qty must be rejected server-side
+		with self.assertRaises(frappe.ValidationError):
+			create_stock_reconciliation(
+				warehouse=self.warehouse,
+				company=self.company,
+				entries=[{"item_code": kg_item.name, "stock_qty": 1, "entry_type": "scan", "qr_value": "QR-FAKE-999"}],
+			)
+		with self.assertRaises(frappe.ValidationError):
+			create_stock_reconciliation(
+				warehouse=self.warehouse,
+				company=self.company,
+				entries=[{"item_code": kg_item.name, "stock_qty": -5, "entry_type": "weigh"}],
+			)
+
 		# 2 sealed scans (50 Kg) + 2 weighings (7.25 Kg + 0.45 Kg = 7.70 Kg) -> 57.70 Kg Draft SR
+		req_key = "test-opname-idemp-key-1"
 		res = create_stock_reconciliation(
 			warehouse=self.warehouse,
 			company=self.company,
 			entries=[
-				{"item_code": kg_item.name, "stock_qty": 25, "entry_type": "scan", "qr_value": "QR-SAK-1"},
-				{"item_code": kg_item.name, "stock_qty": 25, "entry_type": "scan", "qr_value": "QR-SAK-2"},
+				{"item_code": kg_item.name, "stock_qty": 25, "entry_type": "scan", "qr_value": qr_sak1.qr_payload},
+				{"item_code": kg_item.name, "stock_qty": 25, "entry_type": "scan", "qr_value": qr_sak2.qr_payload},
 				{"item_code": kg_item.name, "stock_qty": 7.25, "entry_type": "weigh", "display_qty": 7.25, "display_uom": "Kg"},
 				{"item_code": kg_item.name, "stock_qty": 0.45, "entry_type": "weigh", "display_qty": 450, "display_uom": "Gram"},
 			],
 			include_uncounted_zero=0,
 			note="Tes SO per Kg",
+			request_key=req_key,
 		)
 		self.created_docs.append(("Stock Reconciliation", res["name"]))
 		self.assertEqual(res["docstatus"], 0)
 		self.assertEqual(res["item_count"], 1)
 		self.assertEqual(res["note"], "Tes SO per Kg")
 		self.assertAlmostEqual(flt(res["items"][0]["physical_qty"]), 57.7, places=4)
+
+		# Retrying with the same request_key returns the same Draft SR without creating a duplicate
+		retry_res = create_stock_reconciliation(
+			warehouse=self.warehouse,
+			company=self.company,
+			entries=[{"item_code": kg_item.name, "stock_qty": 1, "entry_type": "weigh"}],
+			request_key=req_key,
+		)
+		self.assertEqual(retry_res["name"], res["name"])
+		self.assertTrue(retry_res.get("deduplicated"))
+
+		# Opname activity is recorded in Scanner Scan History
+		hist_name = frappe.db.get_value(
+			"Scanner Scan History",
+			{"reference_doctype": "Stock Reconciliation", "reference_name": res["name"], "operation": "Stock Opname"},
+			"name",
+		)
+		self.assertTrue(hist_name)
+		self.created_docs.append(("Scanner Scan History", hist_name))
 
 		sr = frappe.get_doc("Stock Reconciliation", res["name"])
 		self.assertEqual(sr.docstatus, 0)

@@ -74,3 +74,28 @@ class ScanHistoryTests(unittest.TestCase):
 				ScannerScanHistory.validate(SimpleNamespace(is_new=lambda: False))
 			with self.assertRaises(ValueError):
 				ScannerScanHistory.on_trash(SimpleNamespace())
+
+	def test_stock_history_survives_extra_doc_items_from_hooks(self):
+		row1 = SimpleNamespace(item_code="ITEM-1", batch_no="B1", serial_no=None, qty=1,
+			uom="Kg", conversion_factor=1, stock_uom="Kg", s_warehouse="R1", t_warehouse="R2", barcode=None)
+		row2 = SimpleNamespace(item_code="ITEM-1", batch_no="B2", serial_no=None, qty=2,
+			uom="Kg", conversion_factor=1, stock_uom="Kg", s_warehouse="R1", t_warehouse="R2", barcode=None)
+		doc = SimpleNamespace(items=[row1, row2], purpose="Material Transfer")
+		with patch.object(scan_history, "record_history") as record:
+			scan_history.record_stock_history(doc, [{"item_code": "ITEM-1", "batch_no": "B1", "qr_values": ["QR-1"]}])
+			details = record.call_args.args[2]
+			self.assertEqual(len(details), 2)
+			self.assertEqual(details[0]["qr_values"], ["QR-1"])
+			self.assertEqual(details[1]["qr_values"], [])
+
+	def test_get_history_accepts_stock_reconciliation_activity(self):
+		with (
+			patch.object(scan_history.frappe, "session", SimpleNamespace(user="operator@test")),
+			patch.object(scan_history.frappe, "get_roles", return_value=["Stock User"]),
+			patch.object(scan_history.frappe, "get_all", return_value=[]) as get_all,
+		):
+			scan_history.get_history(activity="Stock Reconciliation")
+			self.assertEqual(
+				get_all.call_args.kwargs["filters"],
+				{"scanned_by": "operator@test", "reference_doctype": "Stock Reconciliation"},
+			)

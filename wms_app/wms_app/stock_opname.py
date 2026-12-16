@@ -1,6 +1,7 @@
 """Permission-aware WMS Stock Opname API (scan sealed QR/barcodes + Kg/Gram weighing -> Draft Stock Reconciliation)."""
 
 import json
+import math
 from collections import defaultdict
 
 import frappe
@@ -9,8 +10,10 @@ from frappe.utils import cint, flt, nowdate
 
 from erpnext.stock.doctype.batch.batch import get_batch_qty
 from erpnext.stock.utils import get_incoming_rate, scan_barcode
+from wms_app.wms_app.scan_history import record_history
 from wms_app.wms_app.scan_uom import conversion_factor as _conversion_factor
-from wms_app.wms_app.scan_uom import default_inventory_uom
+from wms_app.wms_app.scan_uom import default_inventory_uom, find_product_qr, is_product_qr_pattern
+from wms_app.wms_app.stock_entry_scan import _idempotency_get, _idempotency_set
 
 
 def _require_opname_read():
@@ -37,11 +40,7 @@ def _check_warehouse(warehouse, company=None):
 
 
 def _find_product_qr(code):
-	if not frappe.db.exists("DocType", "Product QR Serial") or not frappe.has_permission("Product QR Serial", "read"):
-		return None
-	from product_qr.api import find_serial
-
-	return find_serial(code)
+	return find_product_qr(code)
 
 
 def _item_uoms(item):
@@ -247,7 +246,7 @@ def _collect_warehouse_snapshot(warehouse, item_group=None):
 	return snapshot
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET"])
 def get_opname_setup(company=None):
 	"""Return companies, active leaf warehouses, item groups, and existing Draft Stock Reconciliations."""
 	_require_opname_read()
@@ -313,7 +312,7 @@ def get_opname_setup(company=None):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET"])
 def get_warehouse_snapshot(warehouse, company=None, item_group=None):
 	"""Return current system stock snapshot for a warehouse (used for review diff & uncounted-zero)."""
 	_require_opname_read()
@@ -329,7 +328,7 @@ def get_warehouse_snapshot(warehouse, company=None, item_group=None):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET"])
 def resolve_opname_scan(code, warehouse, company=None):
 	"""Resolve a Product QR Serial (Unit/Mother), Item barcode, or Item code for Stock Opname."""
 	_require_opname_read()
@@ -383,6 +382,12 @@ def resolve_opname_scan(code, warehouse, company=None):
 			"batches": _active_item_batches(item.name, warehouse=wh.name) if cint(item.has_batch_no) else [],
 		}
 
+	if is_product_qr_pattern(raw) and frappe.db.exists("DocType", "Product QR Serial"):
+		if not frappe.has_permission("Product QR Serial", "read"):
+			frappe.throw(_("Anda tidak memiliki izin membaca label Product QR."), frappe.PermissionError)
+		if not frappe.db.exists("Item", {"name": raw, "is_stock_item": 1, "disabled": 0}):
+			frappe.throw(_("Label QR {0} tidak terdaftar sebagai Product QR.").format(raw))
+
 	scanned = scan_barcode(raw) or {}
 	item_code = scanned.get("item_code")
 	batch_no = scanned.get("batch_no") or ""
@@ -430,9 +435,9 @@ def resolve_opname_scan(code, warehouse, company=None):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET"])
 def search_opname_items(query="", warehouse=None, item_group=None):
-	"""Search active stock items for manual weighing / bulk Kg counting."""
+	"""Search active stock items for manual weighing / bulk Kg counting (batch-loaded, no N+1)."""
 	_require_opname_read()
 	q = (query or "").strip()
 	filters = {"is_stock_item": 1, "disabled": 0}
@@ -450,19 +455,76 @@ def search_opname_items(query="", warehouse=None, item_group=None):
 		order_by="item_name asc",
 		limit_page_length=20,
 	)
+	if not rows:
+		return []
+
+	item_codes = [r.name for r in rows]
+	uoms_by_item = defaultdict(list)
+	for u in frappe.get_all(
+		"UOM Conversion Detail",
+		filters={"parent": ("in", item_codes), "parenttype": "Item"},
+		fields=["parent", "uom", "conversion_factor"],
+		limit_page_length=0,
+	):
+		if u.uom and flt(u.conversion_factor) > 0:
+			uoms_by_item[u.parent].append(u)
+
+	batched_codes = [r.name for r in rows if cint(r.has_batch_no)]
+	batches_by_item = defaultdict(list)
+	if batched_codes:
+		wh_qty_by_batch = {}
+		if warehouse:
+			try:
+				wh_batches = get_batch_qty(warehouse=warehouse) or []
+			except Exception:
+				wh_batches = []
+			if isinstance(wh_batches, list):
+				for b in wh_batches:
+					bno = b.get("batch_no")
+					if bno:
+						wh_qty_by_batch[bno] = flt(b.get("qty"), 6)
+		all_batches = frappe.get_all(
+			"Batch",
+			filters={"item": ("in", batched_codes), "disabled": 0},
+			fields=["name", "item", "expiry_date"],
+			order_by="creation desc",
+			limit_page_length=200,
+		)
+		for b in all_batches:
+			q_val = flt(wh_qty_by_batch.get(b.name, 0.0), 6)
+			batches_by_item[b.item].append(
+				{
+					"batch_no": b.name,
+					"qty": q_val,
+					"expiry_date": str(b.expiry_date or "") or None,
+				}
+			)
+		for code in batched_codes:
+			batches_by_item[code].sort(key=lambda x: (0 if x["qty"] != 0 else 1, x["batch_no"]))
+			batches_by_item[code] = batches_by_item[code][:25]
+
 	out = []
 	for row in rows:
-		item = frappe.get_doc("Item", row.name)
+		uoms = [{"uom": row.stock_uom, "conversion_factor": 1.0}]
+		seen = {row.stock_uom}
+		for u in uoms_by_item.get(row.name, []):
+			if u.uom not in seen:
+				seen.add(u.uom)
+				uoms.append({"uom": u.uom, "conversion_factor": flt(u.conversion_factor, 6)})
+		if _is_kg_uom(row.stock_uom) and not any(
+			(x["uom"] or "").strip().lower() in ("g", "gr", "gram", "grams") for x in uoms
+		):
+			uoms.append({"uom": "Gram", "conversion_factor": 0.001, "virtual": True})
 		out.append(
 			{
-				"item_code": item.name,
-				"item_name": item.item_name or item.name,
-				"item_group": item.item_group or "",
-				"stock_uom": item.stock_uom,
-				"is_kg": _is_kg_uom(item.stock_uom),
-				"has_batch_no": cint(item.has_batch_no),
-				"uoms": _item_uoms(item),
-				"batches": _active_item_batches(item.name, warehouse=warehouse) if cint(item.has_batch_no) else [],
+				"item_code": row.name,
+				"item_name": row.item_name or row.name,
+				"item_group": row.item_group or "",
+				"stock_uom": row.stock_uom,
+				"is_kg": _is_kg_uom(row.stock_uom),
+				"has_batch_no": cint(row.has_batch_no),
+				"uoms": uoms,
+				"batches": batches_by_item.get(row.name, []) if cint(row.has_batch_no) else [],
 			}
 		)
 	return out
@@ -477,14 +539,26 @@ def create_stock_reconciliation(
 	item_group=None,
 	note="",
 	remarks="",
+	request_key=None,
 ):
 	"""Aggregate scanned & weighed opname entries into a Draft Stock Reconciliation (never auto-submits)."""
 	_require_opname_create()
+	if existing := _idempotency_get("opname_sr", request_key, "Stock Reconciliation", 0):
+		return {
+			"name": existing,
+			"docstatus": 0,
+			"warehouse": warehouse,
+			"company": company,
+			"deduplicated": True,
+		}
 	wh = _check_warehouse(warehouse, company=company)
 	if isinstance(entries, str):
-		entries = json.loads(entries)
-	if not isinstance(entries, list):
-		frappe.throw(_("Data hasil opname tidak valid."))
+		try:
+			entries = json.loads(entries)
+		except (TypeError, ValueError):
+			frappe.throw(_("Data hasil opname tidak valid."))
+	if not isinstance(entries, list) or len(entries) > 2000:
+		frappe.throw(_("Data hasil opname tidak valid (maksimal 2000 baris)."))
 
 	include_zero = cint(include_uncounted_zero) == 1
 	grouped = {}
@@ -498,13 +572,25 @@ def create_stock_reconciliation(
 		if not item_code or not frappe.db.exists("Item", {"name": item_code, "is_stock_item": 1, "disabled": 0}):
 			frappe.throw(_("Baris #{0}: Item {1} tidak valid.").format(idx, item_code or "-"))
 		qty = flt(raw.get("stock_qty"), 6)
-		if qty < 0:
-			frappe.throw(_("Baris #{0}: Qty fisik tidak boleh negatif.").format(idx))
+		if not math.isfinite(qty) or qty < 0 or qty > 1000000000:
+			frappe.throw(_("Baris #{0}: Qty fisik tidak valid atau negatif.").format(idx))
 		batch_no = (raw.get("batch_no") or "").strip()
 		qr_value = (raw.get("qr_value") or "").strip()
 		if qr_value:
+			if len(qr_value) > 500:
+				frappe.throw(_("Baris #{0}: Nilai QR tidak valid.").format(idx))
 			if qr_value in seen_serials:
 				frappe.throw(_("Label serial {0} tercatat lebih dari sekali.").format(qr_value))
+			qr_doc = _find_product_qr(qr_value)
+			if not qr_doc:
+				frappe.throw(_("Baris #{0}: Label QR {1} tidak terdaftar.").format(idx, qr_value))
+			if qr_doc.get("label_type") == "Mother" and (
+				qr_doc.get("status") == "Empty"
+				or (cint(qr_doc.get("child_qty")) > 0 and qr_doc.get("remaining_child_qty") is not None and cint(qr_doc.get("remaining_child_qty")) <= 0)
+			):
+				frappe.throw(_("Baris #{0}: Barcode Parent {1} sudah habis (Empty).").format(idx, qr_value))
+			if qr_doc.get("item_code") != item_code or (qr_doc.get("batch_no") or "") != batch_no:
+				frappe.throw(_("Baris #{0}: Label QR {1} tidak cocok dengan Item/Batch.").format(idx, qr_value))
 			seen_serials.add(qr_value)
 
 		key = (item_code, batch_no)
@@ -629,6 +715,23 @@ def create_stock_reconciliation(
 	if note_text:
 		header += f"\nNote: {note_text}"
 	sr.add_comment("Comment", text=header + "\n" + "\n".join(comment_lines))
+	history_details = [
+		{
+			"item_code": r["item_code"],
+			"item_name": r["item_name"],
+			"batch_no": r["batch_no"],
+			"qty": r["physical_qty"],
+			"uom": r["stock_uom"],
+			"stock_qty": r["physical_qty"],
+			"stock_uom": r["stock_uom"],
+			"source_warehouse": wh.name,
+			"target_warehouse": None,
+			"qr_values": breakdown[(r["item_code"], r["batch_no"])]["serials"],
+		}
+		for r in summary_items
+	]
+	record_history(sr, "Stock Opname", history_details)
+	_idempotency_set("opname_sr", request_key, sr.name)
 
 	return {
 		"name": sr.name,

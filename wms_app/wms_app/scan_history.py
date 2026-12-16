@@ -27,14 +27,37 @@ def record_history(doc, operation, details, source_doctype=None, source_name=Non
 
 def record_stock_history(doc, scans, source_doctype=None, source_name=None):
 	# Item/quantity/racks come from the validated document, not browser display data.
+	# Match qr_values resiliently if ERPNext hooks split or append rows during submit.
+	scan_list = list(scans or [])
+	by_key = {}
+	by_item_batch = {}
+	if len(doc.items) != len(scan_list):
+		for scan in scan_list:
+			if not isinstance(scan, dict):
+				continue
+			qrs = list(scan.get("qr_values") or [])
+			if not qrs:
+				continue
+			k = (scan.get("item_code") or "", scan.get("batch_no") or "", scan.get("s_warehouse") or "", scan.get("t_warehouse") or "")
+			by_key.setdefault(k, []).extend(qrs)
+			by_item_batch.setdefault((scan.get("item_code") or "", scan.get("batch_no") or ""), []).extend(qrs)
 	details = []
-	for row, scan in zip(doc.items, scans, strict=True):
+	for idx, row in enumerate(doc.items):
+		if len(doc.items) == len(scan_list):
+			qr_vals = (scan_list[idx].get("qr_values") or []) if isinstance(scan_list[idx], dict) else []
+		else:
+			k = (row.item_code or "", row.batch_no or "", row.s_warehouse or "", row.t_warehouse or "")
+			qr_vals = by_key.pop(k, None)
+			if qr_vals is None:
+				qr_vals = by_item_batch.pop((row.item_code or "", row.batch_no or ""), [])
+			else:
+				by_item_batch.pop((row.item_code or "", row.batch_no or ""), None)
 		details.append({
 			"item_code": row.item_code, "batch_no": row.batch_no,
 			"serial_no": row.serial_no, "qty": row.qty, "uom": row.uom,
 			"stock_qty": flt(row.qty) * flt(row.conversion_factor), "stock_uom": row.stock_uom,
 			"source_warehouse": row.s_warehouse, "target_warehouse": row.t_warehouse,
-			"qr_values": scan.get("qr_values") or [],
+			"qr_values": qr_vals,
 			"barcode": row.barcode,
 		})
 	return record_history(doc, doc.purpose, details, source_doctype, source_name)
@@ -48,7 +71,7 @@ def get_history(start=0, search="", activity="", scope="mine"):
 	search = str(search or "").strip()[:100]
 	filters = {"scanned_by": frappe.session.user}
 	if activity:
-		if activity not in ("Stock Entry", "Pick List", "Delivery Note"):
+		if activity not in ("Stock Entry", "Pick List", "Delivery Note", "Stock Reconciliation"):
 			frappe.throw(_("Invalid scanner activity."))
 		filters["reference_doctype"] = activity
 	or_filters = None
