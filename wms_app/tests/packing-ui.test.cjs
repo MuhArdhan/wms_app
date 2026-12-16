@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(path.resolve(__dirname, '../www/wms/index.html'), 'utf8');
-const script = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].at(-1)[1];
+const css = fs.readFileSync(path.resolve(__dirname, '../public/wms/app.css'), 'utf8');
+const script = fs.readFileSync(path.resolve(__dirname, '../public/wms/app.js'), 'utf8');
 const PackingLabel = require('../public/packing.js');
 
 function harness(options={}) {
@@ -34,14 +35,10 @@ function harness(options={}) {
   return {ui:context.window.packingUI,elements,listeners,main,calls};
 }
 
-test('redesigned CSS is scoped exclusively to the packing page', () => {
-  const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(match=>match[1]).find(value=>value.includes('Packing-only visual redesign'));
-  assert.ok(css);
-  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const [,selector] of clean.matchAll(/([^{}]+)\{/g)) {
-    if (selector.trim().startsWith('@media')) continue;
-    assert.ok(selector.split(',').every(part=>part.includes('#packing')),selector);
-  }
+test('WMS stylesheet is served as cached static asset with packing rules intact', () => {
+  assert.ok(html.includes('/assets/wms_app/wms/app.css?v='));
+  assert.ok(html.includes('/assets/wms_app/wms/app.js?v='));
+  assert.ok(css.includes('#packing .packing-heading'));
   assert.ok(!css.includes('{#'));
   assert.ok(!html.includes('scanner-ui.css'));
 });
@@ -79,7 +76,8 @@ test('new packing action is in the header and back retains a border',()=>{
   assert.match(heading,/id="packing-create"/);
   assert.match(heading,/id="packing-back"/);
   assert.ok(heading.indexOf('id="packing-create"')<heading.indexOf('id="packing-back"'));
-  assert.match(html,/#packing #packing-back\{[^}]*border:1px solid var\(--line\)/);
+  assert.match(heading,/id="packing-back"[^>]*class="[^"]*back-btn/);
+  assert.match(css,/\.back-btn\{[^}]*border-color:var\(--border\)/);
 });
 test('gear dropdown opens scanner modal and dedicated printer & layout page without dark mode toggle',()=>{
   const packing=html.slice(html.indexOf('<section id="packing"'),html.indexOf('<section id="pick"'));
@@ -89,7 +87,7 @@ test('gear dropdown opens scanner modal and dedicated printer & layout page with
   for(const id of ['printer-method','packing-qz-mode','packing-qz-connect','packing-qz-printer','label-layout-card','label-tab-unit','label-tab-mother','label-layout-save'])assert.ok(printerPage.includes(`id="${id}"`),id);
   for(const id of ['settings-scanner-open','settings-printer-open'])assert.ok(menu.includes(`id="${id}"`));
   assert.ok(!menu.includes('theme-toggle'));assert.ok(!printerPage.includes('theme-toggle'));
-  const header=html.slice(html.indexOf('<div class="bar app-header"'),html.indexOf('<div id="status"'));
+  const header=html.slice(html.indexOf('<header class="app-header"'),html.indexOf('</header>'));
   assert.ok(header.indexOf('id="open-settings"')>header.indexOf('id="open-history"'));
   assert.ok(html.includes('<option>Packing Box</option>'));
 });
@@ -180,4 +178,39 @@ test('reprint popup keeps duplicate-label warning and requires explicit confirma
  assert.match(app.elements.get('packing-print-warning').textContent,/label tambahan/);
  assert.equal(await app.ui.confirm(true),false);
  app.ui.close(true);assert.equal(await result,true);
+});
+test('PWA manifest uses white theme and service worker caches only /assets/wms_app/ GET assets',async()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../public/wms/manifest.json'),'utf8'));
+ assert.equal(manifest.theme_color,'#ffffff');
+ assert.equal(manifest.background_color,'#ffffff');
+ const swCode=fs.readFileSync(path.resolve(__dirname,'../www/wms/sw.min.js'),'utf8');
+ const listeners={};
+ const store=new Map();
+ const fakeCache={
+  match:async req=>store.get(req.url),
+  put:async(req,res)=>{store.set(req.url,res);},
+  keys:async()=>[...store.keys()].map(url=>({url})),
+  delete:async key=>store.delete(typeof key==='string'?key:key.url),
+ };
+ let fetchCount=0;
+ const ctx={
+  self:{location:{origin:'https://wms.test'},addEventListener:(e,fn)=>{listeners[e]=fn;},skipWaiting(){},clients:{claim:async()=>{}}},
+  caches:{open:async()=>fakeCache,keys:async()=>['wms-static-v0','wms-static-v1'],delete:async()=>{}},
+  fetch:async req=>{fetchCount++;return {ok:true,type:'basic',body:'ok:'+req.url,clone(){return this;}};},
+  URL,Promise,
+ };
+ vm.runInNewContext(swCode,ctx);
+ // API & HTML shell are not intercepted (network-only)
+ let responded=false;
+ listeners.fetch({request:{method:'GET',url:'https://wms.test/api/method/test'},respondWith(){responded=true;},waitUntil(){}});
+ listeners.fetch({request:{method:'GET',url:'https://wms.test/wms/'},respondWith(){responded=true;},waitUntil(){}});
+ assert.equal(responded,false);
+ // Versioned static asset is cached and served cache-first on repeat fetch
+ let pending;
+ listeners.fetch({request:{method:'GET',url:'https://wms.test/assets/wms_app/wms/app.js?v=abc123'},respondWith(p){pending=p;},waitUntil(){}});
+ await pending;
+ assert.equal(fetchCount,1);
+ listeners.fetch({request:{method:'GET',url:'https://wms.test/assets/wms_app/wms/app.js?v=abc123'},respondWith(p){pending=p;},waitUntil(){}});
+ await pending;
+ assert.equal(fetchCount,1);
 });

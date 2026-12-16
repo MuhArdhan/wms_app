@@ -4,10 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.resolve(__dirname, '../../www/wms/index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
-const appScript = scripts.at(-1)?.[1];
-assert.ok(appScript, 'main inline app script exists');
+const appScript = fs.readFileSync(path.resolve(__dirname, '../../public/wms/app.js'), 'utf8');
+assert.ok(appScript, 'main app script exists');
 
 function harness(hash = '', session = null, validate = async () => ({name:'PL-1',scans:[],items:[]})) {
   const classes = new Set(['hidden']);

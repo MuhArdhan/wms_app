@@ -4,10 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.resolve(__dirname, '../../www/wms/index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
-const appScript = scripts.at(-1)?.[1];
-assert.ok(appScript, 'main inline app script exists');
+const appScript = fs.readFileSync(path.resolve(__dirname, '../../public/wms/app.js'), 'utf8');
+assert.ok(appScript, 'main app script exists');
 
 function makeNode(tag = 'div') {
   const classes = new Set();
@@ -1032,6 +1030,45 @@ test('Stock Opname (#opname) scans sealed QR with anti-duplicate, accumulates Gr
   assert.equal(submitted[0].entries[0].stock_qty, 25);
   assert.equal(submitted[0].entries[1].stock_qty, 0.45);
   assert.match(app.getEl('status').textContent, /MAT-RECO-2026-00001/);
+});
+
+test('save() reuses idempotency request_key on retry and resets after success', async () => {
+  const keys = [];
+  let attempt = 0;
+  const app = harness({
+    lookup_item: async ({ code }) => ({ item_code: 'ITEM-001', item_name: 'Tepung', uom: 'Pcs', conversion_factor: 1, barcode: code }),
+    validate_source_scan: async () => ({ ok: true }),
+    submit_entry: async (args) => {
+      keys.push(args.request_key);
+      attempt++;
+      if (attempt === 1) throw new Error('Koneksi terputus saat mengirim.');
+      return { name: 'MAT-STE-0001', docstatus: 1 };
+    },
+  });
+  app.getEl('source').value = 'Gudang Utama - TC';
+  app.getEl('target').value = 'Gudang Produksi - TC';
+  await app.api.resolveScan('8990001');
+  await app.api.save();
+  assert.equal(keys.length, 1);
+  assert.ok(keys[0] && keys[0].length >= 8);
+  await app.api.save();
+  assert.equal(keys.length, 2);
+  assert.equal(keys[1], keys[0], 'retry sends identical request_key');
+  assert.match(app.getEl('status').textContent, /MAT-STE-0001/);
+});
+
+test('call() reports friendly HTTP error when proxy returns HTML instead of JSON', async () => {
+  const app = harness();
+  const realCallMatch = appScript.match(/async function call\([\s\S]*?\n\}/);
+  assert.ok(realCallMatch);
+  const ctx = {
+    URLSearchParams,
+    api: 'wms_app.wms_app.stock_entry_scan.',
+    csrf: () => 'tok',
+    fetch: async () => ({ ok: false, status: 502, text: async () => '<html><body>502 Bad Gateway</body></html>' }),
+  };
+  vm.runInNewContext(realCallMatch[0] + '; globalThis._call = call;', ctx);
+  await assert.rejects(() => ctx._call('get_setup'), /Server bermasalah \(HTTP 502\)/);
 });
 
 

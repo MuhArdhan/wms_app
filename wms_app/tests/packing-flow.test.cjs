@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(path.resolve(__dirname, '../www/wms/index.html'), 'utf8');
-const script = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].at(-1)[1];
+const script = fs.readFileSync(path.resolve(__dirname, '../public/wms/app.js'), 'utf8');
 
 function harness(options={}) {
  const listeners = new Map(), elements = new Map(), calls = [], storage = new Map();let created=0;
