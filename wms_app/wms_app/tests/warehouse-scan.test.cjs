@@ -12,6 +12,7 @@ assert.ok(appScript, 'main inline app script exists');
 function makeNode(tag = 'div') {
   const classes = new Set();
   const children = [];
+  const nodeListeners = new Map();
   const node = {
     tagName: tag.toUpperCase(),
     id: '',
@@ -35,7 +36,13 @@ function makeNode(tag = 'div') {
       },
       contains: name => classes.has(name),
     },
-    addEventListener() {},
+    addEventListener(name, cb) {
+      if (!nodeListeners.has(name)) nodeListeners.set(name, []);
+      nodeListeners.get(name).push(cb);
+    },
+    click() {
+      for (const cb of nodeListeners.get('click') || []) cb({ target: node, preventDefault() {}, stopPropagation() {} });
+    },
     setAttribute() {},
     focus() {},
     replaceChildren(...items) {
@@ -924,6 +931,106 @@ test('Dedicated #printer page loads, switches Barcode Item/Parent tabs, saves Pr
   assert.equal(savedPayloads[0].mother.width_mm, 70);
   assert.match(app.getEl('label-layout-status').textContent, /Layout tersimpan/);
 });
+
+test('Stock Opname (#opname) scans sealed QR with anti-duplicate, accumulates Gram/Kg weighing, and saves Draft SR', async () => {
+  const submitted = [];
+  const app = harness({
+    'wms_app.wms_app.stock_opname.get_opname_setup': async () => ({
+      companies: ['PT. JUARA ROTI INDONESIA'],
+      default_company: 'PT. JUARA ROTI INDONESIA',
+      warehouses: [{ name: 'Gudang Bahan Baku - JURI', warehouse_name: 'Gudang Bahan Baku', company: 'PT. JUARA ROTI INDONESIA' }],
+      item_groups: ['Bahan Baku'],
+      can_create: true,
+      drafts: [],
+    }),
+    'wms_app.wms_app.stock_opname.get_warehouse_snapshot': async () => ({
+      warehouse: 'Gudang Bahan Baku - JURI',
+      company: 'PT. JUARA ROTI INDONESIA',
+      items: [{ item_code: 'BB-TEPUNG', item_name: 'Tepung Terigu', stock_uom: 'Kg', has_batch_no: 1, batch_no: 'B-01', system_qty: 30 }],
+    }),
+    'wms_app.wms_app.stock_opname.resolve_opname_scan': async () => ({
+      is_serialized_qr: true,
+      qr_value: 'BB-TEPUNG-B01-M001',
+      serial_no: 'BB-TEPUNG-B01-M001',
+      label_type: 'Mother',
+      item_code: 'BB-TEPUNG',
+      item_name: 'Tepung Terigu',
+      stock_uom: 'Kg',
+      is_kg: true,
+      uom: 'Sak',
+      conversion_factor: 25,
+      stock_qty: 25,
+      has_batch_no: 1,
+      batch_no: 'B-01',
+      uoms: [{ uom: 'Kg', conversion_factor: 1 }, { uom: 'Gram', conversion_factor: 0.001 }],
+      batches: [{ batch_no: 'B-01', qty: 30 }],
+    }),
+    'wms_app.wms_app.stock_opname.search_opname_items': async () => ([
+      {
+        item_code: 'BB-TEPUNG',
+        item_name: 'Tepung Terigu',
+        stock_uom: 'Kg',
+        is_kg: true,
+        has_batch_no: 1,
+        uoms: [{ uom: 'Kg', conversion_factor: 1 }, { uom: 'Gram', conversion_factor: 0.001 }],
+        batches: [{ batch_no: 'B-01', qty: 30 }],
+      },
+    ]),
+    'wms_app.wms_app.stock_opname.create_stock_reconciliation': async (args) => {
+      submitted.push(args);
+      return { name: 'MAT-RECO-2026-00001', docstatus: 0, item_count: 1, diff_count: 1 };
+    },
+  });
+
+  app.api.setRoute('opname', true);
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(app.api.currentRoute(), 'opname');
+
+  app.getEl('opname-warehouse').value = 'Gudang Bahan Baku - JURI';
+  app.getEl('opname-company').value = 'PT. JUARA ROTI INDONESIA';
+  await app.listeners.get('opname-start:click')();
+  assert.equal(app.getEl('opname-work-card').classList.contains('hidden'), false);
+
+  // Scan 1 sealed Mother QR (+25 Kg)
+  app.getEl('opname-scan-input').value = 'BB-TEPUNG-B01-M001';
+  await app.listeners.get('opname-scan-btn:click')();
+  assert.match(app.getEl('opname-stats').textContent, /1 item\/batch · 1 scan utuh · 0 timbang/);
+
+  // Re-scanning exact same serial must be blocked
+  app.getEl('opname-scan-input').value = 'BB-TEPUNG-B01-M001';
+  await app.listeners.get('opname-scan-btn:click')();
+  assert.match(app.getEl('status').textContent, /sudah di-scan/);
+
+  // Weigh 450 Gram of same item & batch (+0.45 Kg -> total 25.45 Kg)
+  app.getEl('opname-item-search').value = 'Tepung';
+  app.listeners.get('opname-item-search:input')();
+  await new Promise(r => setTimeout(r, 280));
+  const hitBtn = app.getEl('opname-item-results').children[0];
+  assert.ok(hitBtn, 'search result rendered');
+  hitBtn.click();
+  assert.equal(app.getEl('opname-weigh-form').classList.contains('hidden'), false);
+  app.getEl('opname-weigh-batch').value = 'B-01';
+  app.getEl('opname-weigh-uom').value = 'Gram';
+  app.getEl('opname-weigh-qty').value = '450';
+  app.listeners.get('opname-weigh-qty:input')();
+  assert.match(app.getEl('opname-weigh-preview').textContent, /0\.45 Kg/);
+  app.listeners.get('opname-weigh-add:click')();
+  assert.match(app.getEl('opname-stats').textContent, /1 item\/batch · 1 scan utuh · 1 timbang/);
+
+  // Open Review modal and submit Draft Stock Reconciliation
+  await app.listeners.get('opname-review-btn:click')();
+  assert.equal(app.getEl('opname-review-modal').classList.contains('hidden'), false);
+  assert.match(app.getEl('opname-review-summary').textContent, /1 item dihitung · 1 berselisih/);
+  app.getEl('opname-remarks').value = 'SO Mingguan Bahan Baku';
+  await app.listeners.get('confirm-opname-submit:click')();
+  assert.equal(submitted.length, 1);
+  assert.equal(submitted[0].note, 'SO Mingguan Bahan Baku');
+  assert.equal(submitted[0].entries.length, 2);
+  assert.equal(submitted[0].entries[0].stock_qty, 25);
+  assert.equal(submitted[0].entries[1].stock_qty, 0.45);
+  assert.match(app.getEl('status').textContent, /MAT-RECO-2026-00001/);
+});
+
 
 
 
