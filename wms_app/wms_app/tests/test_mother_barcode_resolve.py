@@ -172,3 +172,31 @@ class TestMotherAndBarcodeResolution(unittest.TestCase):
 		self.assertEqual(res["uom"], "Kg")
 		self.assertEqual(res["conversion_factor"], 1.0)
 		self.assertFalse(res["explicit_uom"])
+
+	def test_submit_entry_deduplicates_on_request_key(self):
+		with (
+			mock.patch.object(self.api, "_require_stock_entry_access"),
+			mock.patch.object(self.api, "_idempotency_get", return_value="MAT-STE-0001"),
+			mock.patch.object(self.api.frappe, "get_doc", side_effect=AssertionError("should not create new SE")),
+		):
+			res = self.api.submit_entry(
+				purpose="Material Transfer",
+				company="Test Co",
+				items="[]",
+				request_key="req-dup-123",
+			)
+		self.assertEqual(res["name"], "MAT-STE-0001")
+		self.assertTrue(res["deduplicated"])
+
+	def test_unregistered_mother_and_child_qr_rejected_with_specific_error(self):
+		for code in ("BB-TEPUNG-B01-M001", "BB-TEPUNG-B01-C002"):
+			with (
+				self.subTest(code=code),
+				mock.patch.object(self.api, "_find_product_label", return_value=None),
+				mock.patch.object(self.api.frappe.db, "exists", return_value=True),
+				mock.patch.object(self.api.frappe, "has_permission", return_value=True),
+				mock.patch.object(self.api, "scan_barcode", side_effect=AssertionError("should not fall through to scan_barcode")),
+				mock.patch.object(self.api.frappe, "throw", side_effect=self._raise_val),
+			):
+				with self.assertRaisesRegex(ValueError, "not registered as a Product QR label"):
+					self.api.resolve_item(code, "Test Co")

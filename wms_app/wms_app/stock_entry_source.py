@@ -190,14 +190,56 @@ def list_source_names(source_type, company=None, purpose=None, query="", details
 		or_filters = [[doctype, field, "like", pattern] for field in fields]
 		if source_type == "Material Request":
 			or_filters.extend([["Material Request Item", field, "like", pattern] for field in ("warehouse", "from_warehouse")])
+	if not details:
+		return frappe.get_list(doctype, filters=filters, or_filters=or_filters, pluck="name",
+			order_by="modified desc", limit_page_length=30, distinct=True)
+	if source_type == "Material Request":
+		headers = frappe.get_list(
+			doctype, filters=filters, or_filters=or_filters,
+			fields=["name", "company", "status", "material_request_type", "transaction_date", "modified", "set_from_warehouse", "set_warehouse"],
+			order_by="modified desc", limit_page_length=30, distinct=True,
+		)
+		if not headers:
+			return []
+		mr_names = [h.name for h in headers]
+		wh_by_mr = {}
+		from_by_mr = {}
+		for row in frappe.get_all(
+			"Material Request Item",
+			filters={"parent": ("in", mr_names)},
+			fields=["parent", "warehouse", "from_warehouse"],
+			limit_page_length=0,
+		):
+			if row.warehouse:
+				wh_by_mr.setdefault(row.parent, set()).add(row.warehouse)
+			if row.from_warehouse:
+				from_by_mr.setdefault(row.parent, set()).add(row.from_warehouse)
+		result = []
+		for h in headers:
+			req_type = h.get("material_request_type")
+			warehouses = sorted(wh_by_mr.get(h.name, ())) or ([h.set_warehouse] if h.get("set_warehouse") else [])
+			sources = sorted(from_by_mr.get(h.name, ())) or ([h.set_from_warehouse] if h.get("set_from_warehouse") else [])
+			if req_type == "Material Issue":
+				sources, targets = warehouses, []
+			else:
+				targets = warehouses
+			label = ("Tujuan: " + ", ".join(targets)) if targets else ("Asal: " + ", ".join(sources)) if sources else req_type or source_type
+			key = ("target:" + "|".join(targets)) if targets else ("source:" + "|".join(sources)) if sources else source_type
+			result.append({
+				"name": h.name, "group_key": key, "group_label": label,
+				"company": h.get("company"), "status": h.get("status"),
+				"purpose": req_type or source_type,
+				"date": h.get("transaction_date") or h.modified,
+				"source_warehouses": sources, "target_warehouses": targets,
+			})
+		return result
 	names = frappe.get_list(doctype, filters=filters, or_filters=or_filters, pluck="name",
 		order_by="modified desc", limit_page_length=30, distinct=True)
-	if not details:
-		return names
-	return [source_list_detail(frappe.get_doc(doctype, name), source_type) for name in names]
+	party_cache = {}
+	return [source_list_detail(frappe.get_doc(doctype, name), source_type, party_cache=party_cache) for name in names]
 
 
-def source_list_detail(doc, source_type):
+def source_list_detail(doc, source_type, party_cache=None):
 	doc.check_permission("read")
 	request_type = doc.get("material_request_type")
 	items = doc.get("items") or []
@@ -219,11 +261,17 @@ def source_list_detail(doc, source_type):
 	party_name = doc.get("customer_name") or doc.get("supplier_name") or party
 	if party and not (doc.get("customer_name") or doc.get("supplier_name")):
 		party_type = "Customer" if doc.get("customer") else "Supplier"
-		field = "customer_name" if party_type == "Customer" else "supplier_name"
-		if frappe.has_permission(party_type, "read"):
-			matches = frappe.get_list(party_type, filters={"name": party}, fields=[field], limit_page_length=1)
-			if matches:
-				party_name = matches[0].get(field) or party
+		cache_key = (party_type, party)
+		if party_cache is not None and cache_key in party_cache:
+			party_name = party_cache[cache_key]
+		else:
+			field = "customer_name" if party_type == "Customer" else "supplier_name"
+			if frappe.has_permission(party_type, "read"):
+				matches = frappe.get_list(party_type, filters={"name": party}, fields=[field], limit_page_length=1)
+				if matches:
+					party_name = matches[0].get(field) or party
+			if party_cache is not None:
+				party_cache[cache_key] = party_name
 	label = party_name or ("Tujuan: " + ", ".join(targets) if targets else "Asal: " + ", ".join(sources) if sources else request_type or source_type)
 	key = ("party:" + party) if party else ("target:" + "|".join(targets)) if targets else ("source:" + "|".join(sources)) if sources else source_type
 	return {"name": doc.name, "group_key": key, "group_label": label,

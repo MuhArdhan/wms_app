@@ -13,7 +13,7 @@ from wms_app.wms_app.scan_history import record_stock_history
 from erpnext.stock.doctype.batch.batch import get_batch_qty
 
 from wms_app.wms_app.scan_uom import conversion_factor as _conversion_factor
-from wms_app.wms_app.scan_uom import default_inventory_uom
+from wms_app.wms_app.scan_uom import default_inventory_uom, find_product_qr, is_product_qr_pattern
 from wms_app.wms_app.stock_entry_source import (
 	allowed_sources,
 	guide_rows,
@@ -102,11 +102,38 @@ def _rack_warehouse_name(code, company):
 
 def _find_product_label(code):
 	"""Resolve the complete Product QR value without splitting Item or Batch codes."""
-	if not frappe.db.exists("DocType", "Product QR Serial") or not frappe.has_permission("Product QR Serial", "read"):
-		return None
-	from product_qr.api import find_serial
+	return find_product_qr(code)
 
-	return find_serial(code)
+
+def _idempotency_get(prefix, request_key, doctype, expected_docstatus):
+	if not request_key:
+		return None
+	if not isinstance(request_key, str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", request_key):
+		frappe.throw(_("Invalid request key."))
+	cache_fn = getattr(frappe, "cache", None)
+	if not cache_fn:
+		return None
+	try:
+		key = f"wms:{prefix}:{frappe.session.user}:{request_key}"
+		existing = cache_fn().get_value(key)
+		if existing and frappe.db.get_value(doctype, existing, "docstatus") == expected_docstatus:
+			return existing
+	except Exception:
+		return None
+	return None
+
+
+def _idempotency_set(prefix, request_key, doc_name):
+	if not request_key:
+		return
+	cache_fn = getattr(frappe, "cache", None)
+	if not cache_fn:
+		return
+	try:
+		key = f"wms:{prefix}:{frappe.session.user}:{request_key}"
+		cache_fn().set_value(key, doc_name, expires_in_sec=900)
+	except Exception:
+		pass
 
 
 def _item_uom_factor(item, uom):
@@ -290,7 +317,7 @@ def resolve_item(code, company=None):
 			"qr_value": label["qr_value"],
 			"product_serial": label["serial_no"],
 		}
-	if re.fullmatch(r".+-S[0-9]+", code) and frappe.db.exists("DocType", "Product QR Serial"):
+	if is_product_qr_pattern(code) and frappe.db.exists("DocType", "Product QR Serial"):
 		if not frappe.has_permission("Product QR Serial", "read"):
 			frappe.throw(_("You do not have permission to read Product QR labels."), frappe.PermissionError)
 		frappe.throw(_("QR {0} is not registered as a Product QR label.").format(frappe.bold(code)))
@@ -499,8 +526,10 @@ def _source_row_warehouse_roles(purpose, row):
 
 
 @frappe.whitelist(methods=["POST"])
-def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None, source_type=None, source_name=None, source_options=None):
+def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None, source_type=None, source_name=None, source_options=None, request_key=None):
 	_require_stock_entry_access()
+	if existing := _idempotency_get("submit_se", request_key, "Stock Entry", 1):
+		return {"name": existing, "docstatus": 1, "deduplicated": True}
 	if purpose not in PURPOSES:
 		frappe.throw(_("Unsupported Stock Entry purpose."))
 	if not frappe.db.exists("Company", company):
@@ -515,10 +544,12 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 	if not isinstance(items, list) or not 0 < len(items) <= 200:
 		frappe.throw(_("Add between 1 and 200 item rows."))
 	if source_type:
-		return _submit_source_entry(
+		result = _submit_source_entry(
 			purpose, company, items, source_type, source_name, source_options,
 			from_warehouse, to_warehouse,
 		)
+		_idempotency_set("submit_se", request_key, result["name"])
+		return result
 	if purpose not in MANUAL_PURPOSES:
 		frappe.throw(_("Use Get Items From to prepare this Stock Entry purpose."))
 
@@ -638,4 +669,5 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 	doc.insert()
 	doc.submit()
 	record_stock_history(doc, items)
+	_idempotency_set("submit_se", request_key, doc.name)
 	return {"name": doc.name, "docstatus": doc.docstatus}
