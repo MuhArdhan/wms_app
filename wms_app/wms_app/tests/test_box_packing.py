@@ -55,6 +55,9 @@ class BoxPackingTests(unittest.TestCase):
 		frappe_mock.get_roles.return_value = ["Stock User"]
 		frappe_mock.get_doc.reset_mock()
 		frappe_mock.get_all.reset_mock()
+		frappe_mock.get_list.reset_mock()
+		frappe_mock.get_list.side_effect = None
+		frappe_mock.get_list.return_value = []
 		frappe_mock.db.get_value.reset_mock()
 		frappe_mock.db.sql.reset_mock()
 		frappe_mock.db.sql.side_effect = None
@@ -214,6 +217,7 @@ class BoxPackingTests(unittest.TestCase):
 				return [types.SimpleNamespace(batch_no="B-1", expiry_date="2027-10-09", product_qr_serial="S001", item_code="I-1", name="C-1", scanned_at="2026-10-09")]
 			return []
 		frappe_mock.db.sql.side_effect = sql_mock
+		frappe_mock.get_list.return_value = ["S001"]
 		
 		box_packing.add_child("BOX-1", "I-1-B-1-S001")
 		self.assertEqual(self.box.item_code, "I-1")
@@ -221,6 +225,25 @@ class BoxPackingTests(unittest.TestCase):
 		self.box.item_code = "I-2"
 		with self.assertRaises(ValueError):
 			box_packing.add_child("BOX-1", "I-1-B-1-S001")
+
+	def test_item_label_uom_prefers_inventory_uom_over_default_uom(self):
+		item = types.SimpleNamespace(
+			custom_default_inventory_unit_of_measure="Pack",
+			custom_default_uom="Box",
+			stock_uom="Kg",
+		)
+		self.assertEqual(box_packing._item_label_uom(item), "Pack")
+		item.custom_default_inventory_unit_of_measure = ""
+		self.assertEqual(box_packing._item_label_uom(item), "Box")
+
+	def test_snapshot_rejects_unreadable_serial_in_batch_check(self):
+		frappe_mock.db.sql.return_value = [
+			types.SimpleNamespace(batch_no="B-1", expiry_date="2027-10-09", product_qr_serial="S001", item_code="I-1", name="C-1", scanned_at="2026-10-09"),
+			types.SimpleNamespace(batch_no="B-1", expiry_date="2027-10-09", product_qr_serial="S002", item_code="I-1", name="C-2", scanned_at="2026-10-09"),
+		]
+		frappe_mock.get_list.return_value = ["S001"]
+		with self.assertRaises(PermissionError):
+			box_packing._snapshot(self.box)
 
 if __name__ == '__main__':
 	unittest.main()

@@ -23,8 +23,8 @@ _internal = ContextVar("scanner_box_mutation", default=False)
 
 def _item_label_uom(item):
 	"""Display unit only: a box quantity remains the unique child QR count."""
-	# Sites may use the current inventory field or the older warehouse field.
-	for field in ("custom_default_uom", "custom_default_inventory_unit_of_measure",
+	# Match scan_uom.default_inventory_uom precedence: current inventory field first.
+	for field in ("custom_default_inventory_unit_of_measure", "custom_default_uom",
 		"custom_default_uom_warehouse", "stock_uom"):
 		value = getattr(item, field, None)
 		if value:
@@ -174,11 +174,23 @@ def _receipt_dates(children):
 
 def _snapshot(box, lock=False):
 	children = _children(box, lock)
-	for c in children:
-		frappe.get_doc(SERIAL, c.product_qr_serial).check_permission("read")
-		frappe.get_doc("Item", c.item_code).check_permission("read")
-		if c.batch_no:
-			frappe.get_doc("Batch", c.batch_no).check_permission("read")
+	if children:
+		serial_names = sorted({c.product_qr_serial for c in children if c.product_qr_serial})
+		if serial_names:
+			if not frappe.has_permission(SERIAL, "read"):
+				frappe.throw(_("No permission to read Product QR Serial."), frappe.PermissionError)
+			allowed_serials = set(frappe.get_list(SERIAL, filters={"name": ("in", serial_names)}, pluck="name", limit_page_length=0))
+			if len(allowed_serials) < len(serial_names):
+				frappe.throw(_("No permission to read all Product QR Serials in this box."), frappe.PermissionError)
+		checked_items = set()
+		checked_batches = set()
+		for c in children:
+			if c.item_code and c.item_code not in checked_items and c.item_code != box.item_code:
+				frappe.get_doc("Item", c.item_code).check_permission("read")
+				checked_items.add(c.item_code)
+			if c.batch_no and c.batch_no not in checked_batches:
+				frappe.get_doc("Batch", c.batch_no).check_permission("read")
+				checked_batches.add(c.batch_no)
 	label_uom = "-"
 	if box.item_code:
 		item = frappe.get_doc("Item", box.item_code)

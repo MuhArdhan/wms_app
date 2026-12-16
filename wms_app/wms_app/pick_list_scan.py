@@ -69,9 +69,43 @@ def list_drafts(query=""):
 		fields=["name", "company", "purpose", "modified", "customer", "customer_name", "custom_picking_status"],
 		order_by="modified desc", limit_page_length=30, distinct=True,
 	)
+	if not docs:
+		return docs
+	pl_names = [d.name for d in docs]
+	orders_by_pl = {}
+	all_orders = set()
+	for row in frappe.get_all(
+		"Pick List Item",
+		filters={"parent": ("in", pl_names), "sales_order": ("is", "set")},
+		fields=["parent", "sales_order"],
+		limit_page_length=0,
+	):
+		if row.sales_order:
+			orders_by_pl.setdefault(row.parent, set()).add(row.sales_order)
+			all_orders.add(row.sales_order)
+	so_customers = {}
+	if all_orders and frappe.has_permission("Sales Order", "read"):
+		for order in frappe.get_list(
+			"Sales Order",
+			filters={"name": ("in", sorted(all_orders))},
+			fields=["name", "customer", "customer_name"],
+			limit_page_length=0,
+		):
+			if order.customer:
+				so_customers[order.name] = (order.customer, order.customer_name or order.customer)
 	for summary in docs:
-		doc = frappe.get_doc("Pick List", summary.name)
-		summary.update(customer_context(doc))
+		customers = {}
+		if summary.get("customer"):
+			customers[summary.customer] = summary.get("customer_name") or summary.customer
+		orders = sorted(orders_by_pl.get(summary.name, ()))
+		for so_name in orders:
+			if so_name in so_customers:
+				c_id, c_name = so_customers[so_name]
+				customers[c_id] = c_name
+		summary.update({
+			"customers": [{"name": key, "customer_name": value} for key, value in customers.items()],
+			"sales_orders": orders,
+		})
 	return docs
 
 
@@ -154,6 +188,10 @@ def _save_progress(name, modified, scans, submit=False):
 	seen_serials = set()
 	history = []
 	normalized = []
+	# Per-request caches prevent O(n^2) DB queries inside the FOR UPDATE lock.
+	rack_cache = {}
+	code_cache = {}
+	item_cache = {}
 	for row in doc.locations:
 		row.serial_no = None
 	for scan in scans:
@@ -161,18 +199,25 @@ def _save_progress(name, modified, scans, submit=False):
 			frappe.throw(_("Scanned item refers to an invalid Pick List row."))
 		row = rows[scan["row_name"]]
 		expected = guide[row.name]
-		rack = verified_rack(scan.get("source_rack_code"), doc.company)
+		raw_rack = scan.get("source_rack_code")
+		if raw_rack not in rack_cache:
+			rack_cache[raw_rack] = verified_rack(raw_rack, doc.company)
+		rack = rack_cache[raw_rack]
 		if row.name in selected_racks and selected_racks[row.name] != rack:
 			frappe.throw(_("Pick List row {0} was scanned from multiple racks.").format(row.idx))
 		selected_racks[row.name] = rack
 		code = str(scan.get("code") or "").strip()
 		if not code or len(code) > 500:
 			frappe.throw(_("Invalid scanned code."))
-		found = resolve_item(code, doc.company)
+		if code not in code_cache:
+			code_cache[code] = resolve_item(code, doc.company)
+		found = code_cache[code]
 		if found.get("warehouse") or found.get("item_code") != row.item_code:
 			frappe.throw(_("Scan {0} does not match Pick List row {1}.").format(frappe.bold(code), row.idx))
 		batch = found.get("batch_no") or ""
-		item = _get_item(row.item_code)
+		if row.item_code not in item_cache:
+			item_cache[row.item_code] = _get_item(row.item_code)
+		item = item_cache[row.item_code]
 		if item.has_batch_no and not batch:
 			frappe.throw(_("Scan the Batch or Product QR for Pick List row {0}.").format(row.idx))
 		if item.has_serial_no and not found.get("serial_no"):
@@ -191,6 +236,7 @@ def _save_progress(name, modified, scans, submit=False):
 				frappe.throw(_("Serial No {0} is duplicate or does not belong to the Item.").format(serial))
 			seen_serials.add(serial)
 			row.serial_no = "\n".join(filter(None, [row.serial_no, serial]))
+			assert_source_stock(row.item_code, rack, doc.company, flt(scan.get("qty")) * expected["conversion_factor"], batch, serial)
 		qty = flt(scan.get("qty"))
 		if not math.isfinite(qty) or qty <= 0 or qty > 1000000000:
 			frappe.throw(_("Invalid scan quantity."))
@@ -205,9 +251,10 @@ def _save_progress(name, modified, scans, submit=False):
 			"qr_values": [code]})
 		key = (row.item_code, rack, batch)
 		source_totals[key] = source_totals.get(key, 0) + qty * expected["conversion_factor"]
-		assert_source_stock(row.item_code, rack, doc.company, source_totals[key], batch, found.get("serial_no"))
 		if progress[row.name] > expected["stock_qty"] + 0.000001:
 			frappe.throw(_("Scanned quantity exceeds Pick List row {0}.").format(row.idx))
+	for (item_code, rack, batch), total_stock_qty in source_totals.items():
+		assert_source_stock(item_code, rack, doc.company, total_stock_qty, batch, None)
 	for key, expected in guide.items():
 		if submit and abs(progress[key] - expected["stock_qty"]) > 0.000001:
 			frappe.throw(_("Scan all quantities for Pick List row {0} first.").format(rows[key].idx))
