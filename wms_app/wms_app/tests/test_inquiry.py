@@ -156,6 +156,8 @@ class TestWmsInquiry(unittest.TestCase):
 			[_Doc(item_code="SKU-001", actual_qty=12, reserved_qty=0)]
 			if dt == "Bin"
 			else [_Doc(name="SKU-001", item_name="Tepung Terigu", stock_uom="Kg")]
+			if dt == "Item"
+			else []
 		)
 
 		res = self.inquiry.lookup("Gudang Utama - R")
@@ -163,6 +165,55 @@ class TestWmsInquiry(unittest.TestCase):
 		self.assertEqual(res["warehouse"], "Gudang Utama - R")
 		self.assertEqual(res["item_count"], 1)
 		self.assertEqual(res["items"][0]["item_name"], "Tepung Terigu")
+		self.assertEqual(res["items"][0]["display_uom"], "Kg")
+		self.assertEqual(res["items"][0]["display_actual_qty"], 12.0)
+
+	def test_lookup_converts_display_qty_to_inventory_uom(self):
+		item = _Doc(
+			name="SKU-GRAM",
+			item_name="Tepung Cakra",
+			item_group="Bahan Baku",
+			stock_uom="Gram",
+			custom_default_inventory_unit_of_measure="Kg",
+			uoms=[_Doc(uom="Kg", conversion_factor=1000)],
+			barcodes=[],
+		)
+		self.frappe.db.exists = lambda dt, filt=None: dt == "Item"
+		self.frappe.get_doc = lambda dt, name: item
+		self.frappe.get_all = lambda dt, **kw: (
+			[_Doc(warehouse="Gudang Utama - R", actual_qty=25000, reserved_qty=2500, projected_qty=22500)]
+			if dt == "Bin"
+			else []
+		)
+		self.frappe.get_list = lambda dt, **kw: (
+			["Gudang Utama - R"] if dt == "Warehouse" and kw.get("pluck") == "name" else []
+		)
+
+		res = self.inquiry.lookup("SKU-GRAM")
+		self.assertEqual(res["display_uom"], "Kg")
+		self.assertEqual(res["display_conversion_factor"], 1000.0)
+		self.assertEqual(res["display_total_qty"], 25.0)
+		self.assertEqual(res["bins"][0]["display_actual_qty"], 25.0)
+		self.assertEqual(res["bins"][0]["display_reserved_qty"], 2.5)
+		self.assertEqual(res["total_qty"], 25000.0)
+
+		wh = _Doc(name="Gudang Utama - R", warehouse_name="Gudang Utama", company="ROPI", parent_warehouse="")
+		self.frappe.db.exists = lambda dt, filt=None: dt == "Warehouse"
+		self.frappe.db.has_column = lambda dt, col: col == "custom_default_inventory_unit_of_measure"
+		self.frappe.get_doc = lambda dt, name: wh
+		self.frappe.get_all = lambda dt, **kw: (
+			[_Doc(item_code="SKU-GRAM", actual_qty=25000, reserved_qty=500)]
+			if dt == "Bin"
+			else [_Doc(name="SKU-GRAM", item_name="Tepung Cakra", stock_uom="Gram", custom_default_inventory_unit_of_measure="Kg")]
+			if dt == "Item"
+			else [_Doc(parent="SKU-GRAM", uom="Kg", conversion_factor=1000)]
+			if dt == "UOM Conversion Detail"
+			else []
+		)
+		wh_res = self.inquiry.lookup("Gudang Utama - R")
+		self.assertEqual(wh_res["items"][0]["display_uom"], "Kg")
+		self.assertEqual(wh_res["items"][0]["display_actual_qty"], 25.0)
+		self.assertEqual(wh_res["items"][0]["display_reserved_qty"], 0.5)
 
 	def test_lookup_unknown_code_raises_validation_error(self):
 		with self.assertRaises(_ValidationError):

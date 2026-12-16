@@ -5,7 +5,13 @@ from frappe import _
 from frappe.utils import cint, flt
 
 from erpnext.stock.utils import scan_barcode
-from wms_app.wms_app.scan_uom import default_inventory_uom
+from wms_app.wms_app.scan_uom import conversion_factor, default_inventory_uom
+
+_INVENTORY_UOM_FIELDS = (
+	"custom_default_inventory_unit_of_measure",
+	"custom_default_uom",
+	"custom_default_uom_warehouse",
+)
 
 
 def _require_inquiry_access():
@@ -95,6 +101,11 @@ def _item_barcodes(item):
 def _build_item_payload(item, *, scan_source, matched_code="", matched_uom="", batch_no=None, serial_no=None, qr_info=None, company=None):
 	bins = _item_bins(item.name, company=company)
 	total_qty = flt(sum(b["actual_qty"] for b in bins), 4)
+	inv_uom = default_inventory_uom(item)
+	inv_factor = flt(conversion_factor(item, inv_uom), 6) or 1.0
+	for b in bins:
+		b["display_actual_qty"] = flt(b["actual_qty"] / inv_factor, 4)
+		b["display_reserved_qty"] = flt(b["reserved_qty"] / inv_factor, 4)
 	expiry_date = None
 	if batch_no and frappe.db.exists("Batch", batch_no):
 		expiry_date = frappe.db.get_value("Batch", batch_no, "expiry_date")
@@ -111,7 +122,10 @@ def _build_item_payload(item, *, scan_source, matched_code="", matched_uom="", b
 		"item_name": item.item_name or item.name,
 		"item_group": item.item_group or "",
 		"stock_uom": item.stock_uom,
-		"default_inventory_uom": default_inventory_uom(item),
+		"default_inventory_uom": inv_uom,
+		"display_uom": inv_uom,
+		"display_conversion_factor": inv_factor,
+		"display_total_qty": flt(total_qty / inv_factor, 4),
 		"batch_no": batch_no or None,
 		"expiry_date": expiry_date,
 		"serial_no": serial_no or None,
@@ -123,6 +137,52 @@ def _build_item_payload(item, *, scan_source, matched_code="", matched_uom="", b
 	}
 
 
+def _resolve_warehouse_item_uoms(item_codes):
+	item_meta = {}
+	if not item_codes:
+		return item_meta
+	has_col = getattr(frappe.db, "has_column", None)
+	extra_fields = [f for f in _INVENTORY_UOM_FIELDS if has_col and has_col("Item", f)]
+	for row in frappe.get_all(
+		"Item",
+		filters={"name": ("in", item_codes)},
+		fields=["name", "item_name", "stock_uom", *extra_fields],
+		limit_page_length=0,
+	):
+		item_meta[row.name] = row
+
+	factors_by_item = {}
+	for row in frappe.get_all(
+		"UOM Conversion Detail",
+		filters={"parent": ("in", item_codes), "parenttype": "Item"},
+		fields=["parent", "uom", "conversion_factor"],
+		limit_page_length=0,
+	):
+		if row.uom and flt(row.conversion_factor) > 0:
+			factors_by_item.setdefault(row.parent, {})[row.uom] = flt(row.conversion_factor, 6)
+
+	for code, meta in item_meta.items():
+		stock_uom = meta.get("stock_uom") or ""
+		factors = factors_by_item.get(code, {})
+		display_uom = stock_uom
+		display_factor = 1.0
+		for field in _INVENTORY_UOM_FIELDS:
+			candidate = meta.get(field)
+			if not candidate:
+				continue
+			if candidate == stock_uom:
+				display_uom = stock_uom
+				display_factor = 1.0
+				break
+			if candidate in factors:
+				display_uom = candidate
+				display_factor = factors[candidate]
+				break
+		meta["display_uom"] = display_uom
+		meta["display_conversion_factor"] = display_factor
+	return item_meta
+
+
 def _build_warehouse_payload(wh):
 	bins = frappe.get_all(
 		"Bin",
@@ -131,27 +191,29 @@ def _build_warehouse_payload(wh):
 		order_by="actual_qty desc, item_code asc",
 		limit_page_length=100,
 	)
-	item_codes = [b.item_code for b in bins]
-	item_meta = {}
-	if item_codes:
-		for row in frappe.get_all(
-			"Item",
-			filters={"name": ("in", item_codes)},
-			fields=["name", "item_name", "stock_uom"],
-			limit_page_length=0,
-		):
-			item_meta[row.name] = row
+	item_meta = _resolve_warehouse_item_uoms([b.item_code for b in bins])
 
-	items = [
-		{
-			"item_code": b.item_code,
-			"item_name": item_meta.get(b.item_code, {}).get("item_name") or b.item_code,
-			"stock_uom": item_meta.get(b.item_code, {}).get("stock_uom") or "",
-			"actual_qty": flt(b.actual_qty, 4),
-			"reserved_qty": flt(b.reserved_qty, 4),
-		}
-		for b in bins
-	]
+	items = []
+	for b in bins:
+		meta = item_meta.get(b.item_code, {})
+		stock_uom = meta.get("stock_uom") or ""
+		display_uom = meta.get("display_uom") or stock_uom
+		factor = flt(meta.get("display_conversion_factor"), 6) or 1.0
+		actual_qty = flt(b.actual_qty, 4)
+		reserved_qty = flt(b.reserved_qty, 4)
+		items.append(
+			{
+				"item_code": b.item_code,
+				"item_name": meta.get("item_name") or b.item_code,
+				"stock_uom": stock_uom,
+				"display_uom": display_uom,
+				"display_conversion_factor": factor,
+				"actual_qty": actual_qty,
+				"reserved_qty": reserved_qty,
+				"display_actual_qty": flt(actual_qty / factor, 4),
+				"display_reserved_qty": flt(reserved_qty / factor, 4),
+			}
+		)
 	return {
 		"kind": "warehouse",
 		"warehouse": wh.name,
