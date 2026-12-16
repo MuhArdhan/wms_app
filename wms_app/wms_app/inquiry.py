@@ -5,7 +5,7 @@ from frappe import _
 from frappe.utils import cint, flt
 
 from erpnext.stock.utils import scan_barcode
-from wms_app.wms_app.scan_uom import conversion_factor, default_inventory_uom
+from wms_app.wms_app.scan_uom import conversion_factor, default_inventory_uom, find_product_qr
 
 _INVENTORY_UOM_FIELDS = (
 	"custom_default_inventory_unit_of_measure",
@@ -20,11 +20,7 @@ def _require_inquiry_access():
 
 
 def _find_product_qr(code):
-	if not frappe.db.exists("DocType", "Product QR Serial") or not frappe.has_permission("Product QR Serial", "read"):
-		return None
-	from product_qr.api import find_serial
-
-	return find_serial(code)
+	return find_product_qr(code)
 
 
 def _find_warehouse(code, company=None):

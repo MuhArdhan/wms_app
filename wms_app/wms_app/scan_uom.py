@@ -1,5 +1,7 @@
 """UOM rules shared by manual scans and Get Items From rows."""
 
+import re
+
 import frappe
 from frappe import _
 from frappe.utils import flt
@@ -30,3 +32,20 @@ def default_inventory_uom(item):
 		if field == fields[0]:
 			frappe.throw(_("Default Inventory UOM {0} is invalid for item {1}.").format(uom, item.name))
 	return item.stock_uom
+
+
+PRODUCT_QR_CODE_RE = re.compile(r".+-(?:S|M|C)[0-9]+")
+
+
+def is_product_qr_pattern(code):
+	"""Return True if code looks like a Unit (-S), Parent (-M), or Child (-C) Product QR payload."""
+	return bool(PRODUCT_QR_CODE_RE.fullmatch(str(code or "").strip()))
+
+
+def find_product_qr(code):
+	"""Shared Product QR Serial lookup honoring read permission."""
+	if not frappe.db.exists("DocType", "Product QR Serial") or not frappe.has_permission("Product QR Serial", "read"):
+		return None
+	from product_qr.api import find_serial
+
+	return find_serial(code)
