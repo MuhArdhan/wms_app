@@ -317,7 +317,7 @@ def lookup(code, company=None):
 @frappe.whitelist(methods=["GET"])
 def get_dashboard_counts(company=None):
 	"""Return lightweight pending task counts for Odoo-style WMS home tile badges."""
-	counts = {"pending_transfers": 0, "pending_picks": 0, "pending_receipts": 0}
+	counts = {"pending_transfers": 0, "pending_picks": 0, "pending_receipts": 0, "pending_packings": 0}
 	base_company = {"company": company} if company else {}
 
 	if frappe.has_permission("Material Request", "read"):
@@ -336,6 +336,26 @@ def get_dashboard_counts(company=None):
 		counts["pending_picks"] = len(
 			frappe.get_list("Pick List", filters=pick_filters, pluck="name", limit_page_length=100)
 		)
+
+	if frappe.has_permission("Delivery Note", "read") and frappe.has_permission("Packing Slip", "read"):
+		draft_dns = frappe.get_list(
+			"Delivery Note",
+			filters={"docstatus": 0, "is_return": 0, **base_company},
+			pluck="name",
+			limit_page_length=100,
+		)
+		if draft_dns:
+			unpacked_parents = {
+				r.parent
+				for r in frappe.get_all(
+					"Delivery Note Item",
+					filters={"parent": ("in", draft_dns)},
+					fields=["parent", "qty", "packed_qty"],
+					limit_page_length=0,
+				)
+				if flt(r.qty) - flt(r.packed_qty) > 1e-6
+			}
+			counts["pending_packings"] = len(unpacked_parents)
 
 	if frappe.has_permission("Purchase Order", "read"):
 		po_filters = {

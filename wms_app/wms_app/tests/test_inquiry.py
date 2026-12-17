@@ -221,10 +221,17 @@ class TestWmsInquiry(unittest.TestCase):
 
 	def test_get_dashboard_counts_respects_permissions(self):
 		self.frappe.get_list = lambda dt, **kw: (
-			["MR-1", "MR-2"] if dt == "Material Request" else ["PL-1"] if dt == "Pick List" else ["PO-1", "PO-2", "PO-3"]
+			["MR-1", "MR-2"]
+			if dt == "Material Request"
+			else ["PL-1"]
+			if dt == "Pick List"
+			else ["DN-1"]
+			if dt == "Delivery Note"
+			else ["PO-1", "PO-2", "PO-3"]
 		)
+		self.frappe.get_all = lambda dt, **kw: [_Doc(parent="DN-1", qty=5, packed_qty=0)] if dt == "Delivery Note Item" else []
 		res = self.inquiry.get_dashboard_counts(company="ROPI")
-		self.assertEqual(res, {"pending_transfers": 2, "pending_picks": 1, "pending_receipts": 3})
+		self.assertEqual(res, {"pending_transfers": 2, "pending_picks": 1, "pending_receipts": 3, "pending_packings": 1})
 
 	def test_list_and_get_check_items_are_read_only(self):
 		self.frappe.get_list = lambda dt, **kw: [
