@@ -101,3 +101,96 @@ class PickProgressTests(unittest.TestCase):
 			context = api.customer_context(doc)
 			self.assertEqual([row["customer_name"] for row in context["customers"]], ["Toko A", "Toko B"])
 			self.assertEqual(context["sales_orders"], ["SO-1", "SO-2"])
+
+	def test_fulfillment_run_transitions_to_picking_and_picked(self):
+		self.doc.custom_fulfillment_run = "WFR-2026-00001"
+		self.doc.custom_fulfillment_group = "Dry"
+		run_doc = SimpleNamespace(
+			name="WFR-2026-00001", company="ROPI", status="PLANNING",
+			dry_pick_list="PL-1", frozen_pick_list="PL-2", delivery_note=None, save=Mock(),
+		)
+		docstatus_map = {"PL-1": 0, "PL-2": 0}
+
+		def fake_get_value(doctype, name, fields, **kw):
+			if doctype == "Pick List" and fields == "docstatus":
+				return docstatus_map[name]
+			if doctype == api.FULFILLMENT_RUN:
+				return run_doc.name
+			return SimpleNamespace(modified=self.doc.modified, docstatus=self.doc.docstatus)
+
+		with (
+			patch.object(api.frappe, "db", SimpleNamespace(
+				get_value=fake_get_value,
+				exists=lambda dt, name: True,
+			)),
+			patch.object(api.frappe, "get_doc", return_value=run_doc),
+		):
+			# Partial save moves PLANNING -> PICKING
+			api.save_progress("PL-1", "v1", [self.scan()])
+			self.assertEqual(run_doc.status, "PICKING")
+			run_doc.save.assert_called_once_with(ignore_permissions=True)
+
+			# Submit Dry PL while Frozen PL is still draft -> stays PICKING
+			docstatus_map["PL-1"] = 1
+			api.submit_draft("PL-1", "v1", [self.scan(), self.scan("QR-2")])
+			self.assertEqual(run_doc.status, "PICKING")
+
+			# Submit when sibling Frozen PL is already submitted -> transitions to PICKED
+			docstatus_map["PL-2"] = 1
+			api.submit_draft("PL-1", "v1", [self.scan(), self.scan("QR-2")])
+			self.assertEqual(run_doc.status, "PICKED")
+			self.assertEqual(run_doc.save.call_count, 2)
+
+	def test_list_drafts_filters_by_fulfillment_group_and_returns_metadata(self):
+		row = {
+			"name": "PL-FRZ-1", "company": "ROPI", "purpose": "Delivery",
+			"modified": "2026-12-17 12:00:00", "customer": "C1", "customer_name": "Outlet A",
+			"custom_picking_status": "Not Picked",
+			"custom_fulfillment_group": "Frozen",
+			"custom_fulfillment_run": "WFR-2026-00001",
+		}
+		fake_doc = SimpleNamespace(**row)
+		fake_doc.get = row.get
+		fake_doc.update = row.update
+		with (
+			patch.object(api.frappe, "db", SimpleNamespace(has_column=lambda dt, col: True)),
+			patch.object(api.frappe, "get_list", return_value=[fake_doc]) as get_list,
+			patch.object(api.frappe, "get_all", return_value=[]),
+		):
+			docs = api.list_drafts(group="frozen")
+			self.assertEqual(get_list.call_args.kwargs["filters"], {"docstatus": 0, "custom_fulfillment_group": "Frozen"})
+			self.assertEqual(row["fulfillment_group"], "Frozen")
+			self.assertEqual(row["fulfillment_run"], "WFR-2026-00001")
+			self.assertEqual(len(docs), 1)
+			with self.assertRaises(ValueError):
+				api.list_drafts(group="invalid")
+
+	def test_lookup_item_returns_open_partial_parents_for_sealed_mother(self):
+		partial_row = {
+			"name": "PQR-0001", "qr_payload": "ITEM-1-B1-S001", "batch_no": "B1",
+			"remaining_child_qty": 4, "child_qty": 10, "child_uom": "Pack",
+			"expiry_date": "2027-01-15", "opened_at": "2026-12-16 10:00:00",
+		}
+		sealed_res = {
+			"item_code": "ITEM-1", "label_type": "Mother", "mother_status": "Sealed",
+			"qr_value": "ITEM-1-B1-S002",
+		}
+		with (
+			patch.object(api, "resolve_item", return_value=dict(sealed_res)),
+			patch.object(api.frappe, "db", SimpleNamespace(exists=lambda dt, name: True)),
+			patch.object(api.frappe, "get_list", return_value=[partial_row]) as get_list,
+		):
+			out = api.lookup_item("ITEM-1-B1-S002", "ROPI")
+			self.assertEqual(len(out["open_partial_parents"]), 1)
+			self.assertEqual(out["open_partial_parents"][0]["qr_value"], "ITEM-1-B1-S001")
+			self.assertEqual(out["open_partial_parents"][0]["remaining_child_qty"], 4)
+			self.assertEqual(get_list.call_args.kwargs["filters"]["status"], "Partial")
+
+		# Non-sealed (Partial or Unit) does not query open_partial_parents
+		with (
+			patch.object(api, "resolve_item", return_value={"item_code": "ITEM-1", "label_type": "Mother", "mother_status": "Partial", "qr_value": "ITEM-1-B1-S001"}),
+			patch.object(api.frappe, "get_list") as get_list,
+		):
+			out_partial = api.lookup_item("ITEM-1-B1-S001", "ROPI")
+			self.assertNotIn("open_partial_parents", out_partial)
+			get_list.assert_not_called()

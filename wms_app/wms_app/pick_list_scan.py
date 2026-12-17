@@ -12,6 +12,47 @@ from wms_app.wms_app.stock_entry_scan import _get_item, resolve_item, verified_r
 from wms_app.wms_app.scan_history import record_history
 
 
+FULFILLMENT_RUN = "Warehouse Fulfillment Run"
+FULFILLMENT_GROUPS = {"dry": "Dry", "frozen": "Frozen"}
+
+
+def _has_fulfillment_fields():
+	has_column = getattr(frappe.db, "has_column", None)
+	return bool(
+		callable(has_column)
+		and has_column("Pick List", "custom_fulfillment_group")
+		and has_column("Pick List", "custom_fulfillment_run")
+	)
+
+
+def _sync_fulfillment_run(doc, submitted=False):
+	"""Keep Warehouse Fulfillment Run status aligned when Pick List is updated via WMS."""
+	run_name = getattr(doc, "custom_fulfillment_run", None)
+	if not run_name:
+		return
+	exists = getattr(frappe.db, "exists", None)
+	if not callable(exists) or not exists("DocType", FULFILLMENT_RUN) or not exists(FULFILLMENT_RUN, run_name):
+		return
+	frappe.db.get_value(FULFILLMENT_RUN, run_name, "name", for_update=True)
+	run_doc = frappe.get_doc(FULFILLMENT_RUN, run_name)
+	if run_doc.company != doc.company or run_doc.delivery_note:
+		return
+	run_pl_names = [pl for pl in (run_doc.dry_pick_list, run_doc.frozen_pick_list) if pl]
+	if doc.name not in run_pl_names:
+		return
+	if submitted:
+		all_submitted = all(
+			frappe.db.get_value("Pick List", pl_name, "docstatus") == 1
+			for pl_name in run_pl_names
+		)
+		next_status = "PICKED" if all_submitted else ("PICKING" if run_doc.status == "PLANNING" else run_doc.status)
+	else:
+		next_status = "PICKING" if run_doc.status == "PLANNING" else run_doc.status
+	if next_status and next_status != run_doc.status:
+		run_doc.status = next_status
+		run_doc.save(ignore_permissions=True)
+
+
 def _draft(name, permission="read"):
 	if not name:
 		frappe.throw(_("Select a Pick List."))
@@ -50,23 +91,40 @@ def _guide(doc):
 
 
 @frappe.whitelist(methods=["GET"])
-def list_drafts(query=""):
+def list_drafts(query="", group=""):
 	if not frappe.has_permission("Pick List", "read"):
 		frappe.throw(_("You do not have permission to read Pick Lists."), frappe.PermissionError)
 	query = str(query or "").strip()[:100]
+	raw_group = str(group or "").strip()
+	normalized_group = ""
+	if raw_group:
+		normalized_group = FULFILLMENT_GROUPS.get(raw_group.lower(), "")
+		if not normalized_group:
+			frappe.throw(_("Invalid Pick List fulfillment group."))
+	has_fulfillment = _has_fulfillment_fields()
 	filters = {"docstatus": 0}
+	if normalized_group:
+		if not has_fulfillment:
+			return []
+		filters["custom_fulfillment_group"] = normalized_group
 	or_filters = None
 	if query:
 		pattern = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-		or_filters = [["Pick List", field, "like", pattern] for field in ("name", "customer", "customer_name")]
+		search_fields = ["name", "customer", "customer_name"]
+		if has_fulfillment:
+			search_fields.append("custom_fulfillment_run")
+		or_filters = [["Pick List", field, "like", pattern] for field in search_fields]
 		if frappe.has_permission("Sales Order", "read"):
 			orders = frappe.get_list("Sales Order", or_filters={field: ["like", pattern]
 				for field in ("customer", "customer_name")}, pluck="name", limit_page_length=0)
 			if orders:
 				or_filters.append(["Pick List Item", "sales_order", "in", orders])
+	fields = ["name", "company", "purpose", "modified", "customer", "customer_name", "custom_picking_status"]
+	if has_fulfillment:
+		fields.extend(["custom_fulfillment_group", "custom_fulfillment_run"])
 	docs = frappe.get_list(
 		"Pick List", filters=filters, or_filters=or_filters,
-		fields=["name", "company", "purpose", "modified", "customer", "customer_name", "custom_picking_status"],
+		fields=fields,
 		order_by="modified desc", limit_page_length=30, distinct=True,
 	)
 	if not docs:
@@ -105,6 +163,8 @@ def list_drafts(query=""):
 		summary.update({
 			"customers": [{"name": key, "customer_name": value} for key, value in customers.items()],
 			"sales_orders": orders,
+			"fulfillment_group": summary.get("custom_fulfillment_group") or "",
+			"fulfillment_run": summary.get("custom_fulfillment_run") or "",
 		})
 	return docs
 
@@ -127,6 +187,8 @@ def draft_payload(doc):
 	return {"name": doc.name, "company": doc.company, "purpose": doc.purpose,
 		"modified": str(doc.modified), "items": _guide(doc),
 		"picking_status": doc.custom_picking_status or "Not Picked",
+		"fulfillment_group": getattr(doc, "custom_fulfillment_group", None) or "",
+		"fulfillment_run": getattr(doc, "custom_fulfillment_run", None) or "",
 		"scans": json.loads(doc.custom_scanner_pick_state or "[]"), **customer_context(doc)}
 
 
@@ -138,11 +200,57 @@ def get_draft(name):
 	return draft_payload(doc)
 
 
+def _find_open_partial_parents(item_code, exclude_qr=None):
+	"""Return open (Partial) Parent labels for the same item so Pick List operators finish them first."""
+	if not item_code:
+		return []
+	exists = getattr(frappe.db, "exists", None)
+	if not callable(exists) or not exists("DocType", "Product QR Serial"):
+		return []
+	if not frappe.has_permission("Product QR Serial", "read"):
+		return []
+	rows = frappe.get_list(
+		"Product QR Serial",
+		filters={
+			"item_code": item_code,
+			"label_type": "Mother",
+			"status": "Partial",
+			"remaining_child_qty": (">", 0),
+		},
+		fields=[
+			"name", "qr_payload", "batch_no",
+			"remaining_child_qty", "child_qty", "child_uom", "expiry_date", "opened_at",
+		],
+		order_by="expiry_date asc, opened_at asc, creation asc",
+		limit_page_length=5,
+	)
+	result = []
+	for r in rows or []:
+		qr_val = r.get("qr_payload") or ""
+		if not qr_val or (exclude_qr and qr_val == exclude_qr):
+			continue
+		result.append({
+			"name": r.get("name") or "",
+			"qr_value": qr_val,
+			"batch_no": r.get("batch_no") or "",
+			"remaining_child_qty": int(r.get("remaining_child_qty") or 0),
+			"child_qty": int(r.get("child_qty") or 0),
+			"child_uom": r.get("child_uom") or "",
+			"expiry_date": str(r.get("expiry_date")) if r.get("expiry_date") else "",
+		})
+	return result
+
+
 @frappe.whitelist(methods=["GET"])
 def lookup_item(code, company=None):
 	if not frappe.has_permission("Pick List", "read"):
 		frappe.throw(_("You do not have permission to read Pick Lists."), frappe.PermissionError)
-	return resolve_item(code, company)
+	res = resolve_item(code, company)
+	if res.get("label_type") == "Mother" and res.get("mother_status") == "Sealed":
+		res["open_partial_parents"] = _find_open_partial_parents(
+			res.get("item_code"), exclude_qr=res.get("qr_value")
+		)
+	return res
 
 
 @frappe.whitelist(methods=["GET"])
@@ -283,9 +391,12 @@ def _save_progress(name, modified, scans, submit=False):
 	doc.custom_picking_status = picking_status(progress, guide)
 	if submit:
 		doc.submit()
+		_sync_fulfillment_run(doc, submitted=True)
 		record_history(doc, "Pick List", history)
 		return {"name": doc.name, "docstatus": doc.docstatus}
 	doc.save()
+	if normalized:
+		_sync_fulfillment_run(doc, submitted=False)
 	return draft_payload(doc)
 
 
