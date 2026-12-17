@@ -196,7 +196,7 @@ button:disabled{opacity:.42}
   width:44px;height:44px;min-height:44px;padding:0;
   flex:none;border-radius:var(--r-md);
 }
-.icon-button svg,.back-btn svg,.wms-bottom-dock svg,#pick-camera-button svg,#pickcheck-camera-button svg,#opname-camera-button svg,#delivery-camera-button svg{
+.icon-button svg,.back-btn svg,.wms-bottom-dock svg,#pick-camera-button svg,#pickcheck-camera-button svg,#orderpack-camera-button svg,#opname-camera-button svg,#delivery-camera-button svg{
   width:18px;height:18px;flex:none;
 }
 .back-btn{font-size:13px;padding:0 12px 0 9px;min-height:44px;gap:4px;background:var(--field);border-color:var(--border)}
@@ -296,6 +296,7 @@ details:not(.history-entry):not(.pick-customer-group)>summary:hover::after{backg
 }
 .destination-icon.pickcheck{background:var(--ok-soft);color:var(--ok)}
 .destination-icon.pick{background:var(--warn-soft);color:var(--warn-ink)}
+.destination-icon.orderpack{background:#dbeafe;color:#1e40af}
 .destination-icon.opname{background:var(--subtle);color:var(--ink)}
 .destination-icon.repack{background:var(--warn-soft);color:var(--warn-ink)}
 .destination-icon.issue{background:var(--danger-soft);color:var(--danger)}
@@ -381,6 +382,7 @@ details:not(.history-entry):not(.pick-customer-group)>summary:hover::after{backg
 body.scanner-hardware-only #camera-button,
 body.scanner-hardware-only #pickcheck-camera-button,
 body.scanner-hardware-only #pick-camera-button,
+body.scanner-hardware-only #orderpack-camera-button,
 body.scanner-hardware-only #delivery-camera-button,
 body.scanner-hardware-only #packing-camera-button{display:none!important}
 
@@ -489,6 +491,21 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
 }
 .picking-badge.partial{background:var(--warn-soft);color:var(--warn-ink);border-color:rgb(217 119 6 / 35%)}
 .picking-badge.picked{background:var(--ok-soft);color:var(--ok-ink);border-color:rgb(4 120 87 / 35%)}
+.pick-group-filter{display:flex;gap:6px;margin-top:8px}
+.pick-group-pill{
+  flex:1;min-height:40px;padding:6px 10px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--field);color:var(--muted);
+  font-size:13px;font-weight:700;cursor:pointer;
+}
+.pick-group-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pick-group-pill.active[data-group="Dry"]{background:#fef3c7;color:#92400e;border-color:#d97706}
+.pick-group-pill.active[data-group="Frozen"]{background:#dbeafe;color:#1e40af;border-color:#2563eb}
+.pick-badge-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pick-group-badge{
+  font-size:11px;font-weight:750;border-radius:999px;padding:3px 8px;border:1px solid transparent;
+}
+.pick-group-badge.dry{background:#fef3c7;color:#92400e;border-color:rgb(217 119 6 / 35%)}
+.pick-group-badge.frozen{background:#dbeafe;color:#1e40af;border-color:rgb(37 99 235 / 35%)}
 #pick-load[hidden]{display:none!important}
 
 #pickcheck .pickcheck-done-banner{
@@ -498,16 +515,41 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
 }
 #pickcheck #pickcheck-finish{margin-top:10px;width:100%;background:var(--ok);color:#fff}
 #pickcheck #pickcheck-finish:hover:not(:disabled){background:var(--ok-hover)}
-#pickcheck-camera-button,#pick-camera-button,#opname-camera-button,#delivery-camera-button,#packing-camera-button{
+#pickcheck-camera-button,#pick-camera-button,#orderpack-camera-button,#opname-camera-button,#delivery-camera-button,#packing-camera-button{
   background:var(--scan);color:#fff;min-height:50px;width:100%;
 }
 #pickcheck-camera-button:hover:not(:disabled),
 #pick-camera-button:hover:not(:disabled),
+#orderpack-camera-button:hover:not(:disabled),
 #opname-camera-button:hover:not(:disabled),
 #delivery-camera-button:hover:not(:disabled),
 #packing-camera-button:hover:not(:disabled){background:var(--scan-hover)}
-#pick-save{background:var(--ok);color:#fff;min-height:50px}
-#pick-save:hover:not(:disabled){background:var(--ok-hover)}
+#pick-save,#orderpack-submit{background:var(--ok);color:#fff;min-height:50px}
+#pick-save:hover:not(:disabled),#orderpack-submit:hover:not(:disabled){background:var(--ok-hover)}
+.orderpack-box-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:4px}
+.orderpack-box-pill{
+  flex:none;min-height:40px;padding:6px 12px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--field);color:var(--muted);
+  font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.orderpack-box-pill.active.dry{background:#fef3c7;color:#92400e;border-color:#d97706}
+.orderpack-box-pill.active.frozen{background:#dbeafe;color:#1e40af;border-color:#2563eb}
+.orderpack-add-row{display:flex;gap:8px;margin-top:8px}
+.orderpack-add-row button{flex:1;min-height:42px;font-size:13px}
+.orderpack-active-box{
+  margin-top:10px;padding:10px 12px;border-radius:var(--r-md);
+  border:1px solid var(--border);background:var(--field);font-size:13px;font-weight:700;
+}
+.orderpack-active-box.dry{background:#fef3c7;color:#92400e;border-color:rgb(217 119 6 / 35%)}
+.orderpack-active-box.frozen{background:#dbeafe;color:#1e40af;border-color:rgb(37 99 235 / 35%)}
+.orderpack-box-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:8px 10px;margin-top:6px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--surface);font-size:13px;
+}
+.orderpack-box-item strong{display:block;font-size:13px;font-weight:650}
+.orderpack-box-item small{display:block;font-size:11.5px;color:var(--muted)}
+.orderpack-box-item span{font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--accent)}
 
 /* Inquiry Screen */
 .inquiry-badge{
@@ -775,6 +817,11 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
 
 .mother-unpack-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .mother-unpack-actions button{width:100%}
+.pick-partial-banner{
+  margin:10px 0;padding:10px 12px;border-radius:var(--r-md);
+  background:#fef3c7;color:#92400e;border:1px solid rgb(217 119 6 / 40%);border-left:4px solid #d97706;
+  font-size:13px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;
+}
 
 .pickcheck-done-panel{width:min(100%,420px)}
 .pickcheck-done-badge{

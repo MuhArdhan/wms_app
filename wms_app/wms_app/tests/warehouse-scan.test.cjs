@@ -156,6 +156,10 @@ window.test = {
   save,
   openPickCheckDoc,
   resolvePickCheckScan,
+  openOrderPack,
+  resolveOrderPackScan,
+  submitOrderPack,
+  orderPackBoxes: () => orderPackBoxes,
   currentRoute: () => lastRoute,
   rows: () => [...rows.values()],
   setPickDraft(doc) {
@@ -1069,6 +1073,186 @@ test('call() reports friendly HTTP error when proxy returns HTML instead of JSON
   };
   vm.runInNewContext(realCallMatch[0] + '; globalThis._call = call;', ctx);
   await assert.rejects(() => ctx._call('get_setup'), /Server bermasalah \(HTTP 502\)/);
+});
+
+test('Pick List filters by Dry/Frozen fulfillment group and renders group badge & Run summary', async () => {
+  const listCalls = [];
+  const sampleDocs = [
+    {
+      name: 'PL-DRY-1', company: 'Test Co', purpose: 'Delivery',
+      modified: '2026-12-17 12:00:00', customer: 'C1', customer_name: 'Outlet Klaten',
+      custom_picking_status: 'Not Picked',
+      fulfillment_group: 'Dry', fulfillment_run: 'WFR-2026-00001',
+      customers: [{ name: 'C1', customer_name: 'Outlet Klaten' }], sales_orders: ['SO-001'],
+    },
+    {
+      name: 'PL-FRZ-1', company: 'Test Co', purpose: 'Delivery',
+      modified: '2026-12-17 12:01:00', customer: 'C1', customer_name: 'Outlet Klaten',
+      custom_picking_status: 'Partially Picked',
+      fulfillment_group: 'Frozen', fulfillment_run: 'WFR-2026-00001',
+      customers: [{ name: 'C1', customer_name: 'Outlet Klaten' }], sales_orders: ['SO-001'],
+    },
+  ];
+  const app = harness({
+    list_drafts: async (args) => {
+      listCalls.push(args);
+      return args.group ? sampleDocs.filter(d => d.fulfillment_group === args.group) : sampleDocs;
+    },
+    get_draft: async ({ name }) => ({
+      ...sampleDocs.find(d => d.name === name),
+      items: [{ name: 'r1', item_code: 'FG-1', item_name: 'Roti Beku', warehouse: 'Cold Storage - TC', uom: 'Pack', conversion_factor: 1, stock_qty: 2, qty: 2, picked_qty: 0 }],
+      scans: [],
+    }),
+  });
+
+  app.listeners.get('pick-filter-frozen:click')();
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(listCalls.at(-1).group, 'Frozen');
+  assert.equal(app.getEl('pick-filter-frozen').classList.contains('active'), true);
+  assert.equal(app.getEl('pick-filter-all').classList.contains('active'), false);
+  const renderedCards = app.getEl('pick-document-list').children[0].children.filter(c => c.className === 'pick-document-card');
+  assert.equal(renderedCards.length, 1);
+  const badgeRow = renderedCards[0].children[0].children[1];
+  assert.equal(badgeRow.children[0].textContent, 'Frozen');
+  assert.equal(badgeRow.children[0].className, 'pick-group-badge frozen');
+  assert.ok(renderedCards[0].children.some(c => c.textContent === 'Run: WFR-2026-00001'));
+
+  app.getEl('pick-document').value = 'PL-FRZ-1';
+  await app.listeners.get('pick-load:click')();
+  assert.match(app.getEl('pick-summary').textContent, /^Frozen · Outlet Klaten · PL-FRZ-1 · Run: WFR-2026-00001/);
+  assert.equal(app.getEl('pick-group-filter').classList.contains('hidden'), true);
+});
+
+test('Pick List warns operator to finish open Partial Parent before opening or taking a Sealed Parent', async () => {
+  let savedCount = 0;
+  const openPartial = {
+    name: 'PQR-0001', qr_value: 'ITEM-1-B1-S001', batch_no: 'B1',
+    remaining_child_qty: 4, child_qty: 10, child_uom: 'Pack', expiry_date: '2027-01-15',
+  };
+  const app = harness({
+    lookup_item: async ({ code }) => ({
+      item_code: 'ITEM-1', item_name: 'Tepung', stock_uom: 'Pack', uom: 'Box',
+      conversion_factor: 10, scan_qty: 1, explicit_uom: true,
+      label_type: 'Mother', mother_status: 'Sealed',
+      child_uom: 'Pack', child_qty: 10, child_conversion_factor: 1, remaining_child_qty: 10,
+      batch_no: 'B1', qr_value: code,
+      open_partial_parents: [openPartial],
+    }),
+    validate_source_scan: async () => ({ ok: true }),
+    save_progress: async ({ scans }) => {
+      savedCount++;
+      return {
+        name: 'PL-PARTIAL-1', company: 'Test Co', purpose: 'Delivery', modified: '2026-12-17',
+        items: [{ name: 'r1', item_code: 'ITEM-1', item_name: 'Tepung', warehouse: 'Gudang - TC', uom: 'Pack', conversion_factor: 1, stock_qty: 15, qty: 15, picked_qty: 10 }],
+        scans,
+      };
+    },
+  });
+
+  // Case A: Oversized Sealed Parent (10 Pack > 3 Pack needed) shows amber warning inside #mother-unpack-modal
+  app.api.setPickDraft({
+    name: 'PL-PARTIAL-1', company: 'Test Co', purpose: 'Delivery', modified: '2026-12-17',
+    items: [{ name: 'r1', item_code: 'ITEM-1', item_name: 'Tepung', warehouse: 'Gudang - TC', uom: 'Pack', conversion_factor: 1, stock_qty: 3, qty: 3, picked_qty: 0 }],
+    scans: [],
+  });
+  await app.api.resolvePickScan('ITEM-1-B1-S002');
+  assert.equal(app.getEl('mother-unpack-modal').classList.contains('hidden'), false);
+  assert.equal(app.getEl('mother-unpack-partial-warning').classList.contains('hidden'), false);
+  assert.match(app.getEl('mother-unpack-partial-warning').textContent, /ITEM-1-B1-S001.*sisa 4 Pack/);
+  app.listeners.get('close-mother-unpack:click')();
+
+  // Case B1: Full Sealed Parent fits (10 Pack <= 15 Pack needed) -> opens #pick-partial-modal; cancel aborts save
+  app.api.setPickDraft({
+    name: 'PL-PARTIAL-1', company: 'Test Co', purpose: 'Delivery', modified: '2026-12-17',
+    items: [{ name: 'r1', item_code: 'ITEM-1', item_name: 'Tepung', warehouse: 'Gudang - TC', uom: 'Pack', conversion_factor: 1, stock_qty: 15, qty: 15, picked_qty: 0 }],
+    scans: [],
+  });
+  const pendingCancel = app.api.resolvePickScan('ITEM-1-B1-S002');
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(app.getEl('pick-partial-modal').classList.contains('hidden'), false);
+  assert.match(app.getEl('pick-partial-list').textContent, /ITEM-1-B1-S001.*sisa 4 Pack/);
+  app.listeners.get('pick-partial-cancel:click')();
+  const cancelMsg = await pendingCancel;
+  assert.match(cancelMsg, /Dibatalkan.*ITEM-1-B1-S001/);
+  assert.equal(savedCount, 0);
+
+  // Case B2: Continue anyway saves the Sealed Parent
+  const pendingContinue = app.api.resolvePickScan('ITEM-1-B1-S002');
+  await new Promise(r => setTimeout(r, 0));
+  app.listeners.get('pick-partial-continue:click')();
+  const okMsg = await pendingContinue;
+  assert.match(okMsg, /Parent · Tepung/);
+  assert.equal(savedCount, 1);
+
+  // Case B3: If the open Partial Parent is already scanned in this Pick List, no modal warning is shown
+  app.api.setPickDraft({
+    name: 'PL-PARTIAL-1', company: 'Test Co', purpose: 'Delivery', modified: '2026-12-17',
+    items: [{ name: 'r1', item_code: 'ITEM-1', item_name: 'Tepung', warehouse: 'Gudang - TC', uom: 'Pack', conversion_factor: 1, stock_qty: 15, qty: 15, picked_qty: 4 }],
+    scans: [{ row_name: 'r1', code: 'ITEM-1-B1-S001', qty: 4, source_rack_code: 'Gudang - TC', batch_no: 'B1', qr_value: 'ITEM-1-B1-S001' }],
+  });
+  const directMsg = await app.api.resolvePickScan('ITEM-1-B1-S003');
+  assert.equal(app.getEl('pick-partial-modal').classList.contains('hidden'), true);
+  assert.match(directMsg, /Parent · Tepung/);
+  assert.equal(savedCount, 2);
+});
+
+test('Order Packing (#orderpack) enforces Dry/Frozen boxes, blocks duplicate QR, and submits Packing Slips', async () => {
+  const submitted = [];
+  const app = harness({
+    list_orders: async () => [],
+    get_order: async () => ({
+      name: 'DN-PACK-1', company: 'Test Co', customer: 'C1', customer_name: 'Outlet Klaten',
+      modified: '2026-12-17 17:00:00', fulfillment_run: 'WFR-2026-00001', run_status: 'DN_DRAFT',
+      sales_orders: ['SO-001'], allow_cross_group_packing: false, next_case_no: 1,
+      existing_slip_count: 0, can_submit: true,
+      items: [
+        { dn_detail: 'DNI-1', idx: 1, item_code: 'ITEM-DRY', item_name: 'Kopi', batch_no: 'B1', uom: 'Pack', stock_uom: 'Pack', conversion_factor: 1, qty: 2, packed_qty: 0, remaining_qty: 2, remaining_stock_qty: 2, category: 'Dry' },
+        { dn_detail: 'DNI-2', idx: 2, item_code: 'ITEM-FRZ', item_name: 'Roti Beku', batch_no: 'B2', uom: 'Pack', stock_uom: 'Pack', conversion_factor: 1, qty: 1, packed_qty: 0, remaining_qty: 1, remaining_stock_qty: 1, category: 'Frozen' },
+      ],
+    }),
+    lookup_item: async ({ code }) => {
+      if (code.startsWith('QR-DRY')) return { item_code: 'ITEM-DRY', item_name: 'Kopi', uom: 'Pack', conversion_factor: 1, scan_qty: 1, batch_no: 'B1', qr_value: code, label_type: 'Unit' };
+      return { item_code: 'ITEM-FRZ', item_name: 'Roti Beku', uom: 'Pack', conversion_factor: 1, scan_qty: 1, batch_no: 'B2', qr_value: code, label_type: 'Unit' };
+    },
+    submit_packing: async (args) => {
+      submitted.push(args);
+      return {
+        delivery_note: args.delivery_note,
+        packing_slips: [{ name: 'MAT-PAC-001', case_no: 1, category: 'Dry' }, { name: 'MAT-PAC-002', case_no: 2, category: 'Frozen' }],
+        dry_packages: 1, frozen_packages: 1, total_packages: 2, fully_packed: true, run_status: 'READY',
+      };
+    },
+  });
+
+  await app.api.openOrderPack('DN-PACK-1');
+  assert.equal(app.api.orderPackBoxes().length, 1);
+  assert.equal(app.api.orderPackBoxes()[0].category, 'Dry');
+  assert.equal(app.getEl('orderpack-submit').disabled, true);
+
+  // Frozen item rejected inside Box #1 Dry
+  await assert.rejects(() => app.api.resolveOrderPackScan('QR-FRZ-1'), /Item Frozen tidak boleh masuk ke Box Dry/);
+
+  // Scan 2 Dry units into Box #1 Dry; duplicate QR rejected
+  await app.api.resolveOrderPackScan('QR-DRY-1');
+  await assert.rejects(() => app.api.resolveOrderPackScan('QR-DRY-1'), /QR ini sudah discan/);
+  await app.api.resolveOrderPackScan('QR-DRY-2');
+  assert.equal(app.getEl('orderpack-submit').disabled, true);
+
+  // Create Box #2 Frozen and scan Frozen item -> order 100% packed -> submit enabled
+  app.listeners.get('orderpack-add-frozen:click')();
+  assert.equal(app.api.orderPackBoxes().length, 2);
+  await app.api.resolveOrderPackScan('QR-FRZ-1');
+  assert.equal(app.getEl('orderpack-submit').disabled, false);
+
+  await app.api.submitOrderPack();
+  assert.equal(submitted.length, 1);
+  assert.equal(submitted[0].boxes.length, 2);
+  assert.equal(submitted[0].boxes[0].category, 'Dry');
+  assert.equal(submitted[0].boxes[0].items[0].qty, 2);
+  assert.equal(submitted[0].boxes[1].category, 'Frozen');
+  assert.equal(submitted[0].boxes[1].items[0].qty, 1);
+  assert.ok(submitted[0].request_key && submitted[0].request_key.length >= 8);
+  assert.match(app.getEl('status').textContent, /Packing DN-PACK-1 selesai.*MAT-PAC-001, MAT-PAC-002.*Run READY/);
 });
 
 

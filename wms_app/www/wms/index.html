@@ -50,6 +50,7 @@
 <button id="choose-pickcheck" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pickcheck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span><span id="badge-pickcheck" class="wms-tile-badge green hidden"></span></div><div><strong>Ambil Barang</strong><small>Verifikasi item MR</small></div></button>
 <button id="choose-stock" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16m0 0-4-4m4 4-4 4M20 16H4m0 0 4-4m-4 4 4 4"/></svg></span><span id="badge-transfers" class="wms-tile-badge hidden"></span></div><div><strong>Pindah Gudang</strong><small>Transfer antar gudang</small></div></button>
 <button id="choose-pick" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon pick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><path d="m3 6 1.2 1.2L6 5M3 12l1.2 1.2L6 11M3 18l1.2 1.2L6 17"/></svg></span><span id="badge-picks" class="wms-tile-badge amber hidden"></span></div><div><strong>Pick List</strong><small>Picking pesanan</small></div></button>
+<button id="choose-orderpack" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon orderpack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg></span><span id="badge-orderpack" class="wms-tile-badge hidden"></span></div><div><strong>Packing Order</strong><small>Scan barang ke box</small></div></button>
 <button id="choose-opname" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon opname" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m-6 5 6-3 6 3"/><path d="M5 11v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 15h6"/></svg></span></div><div><strong>Stock Opname</strong><small>Hitung fisik &amp; timbang</small></div></button>
 <button id="choose-repack" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon repack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></svg></span></div><div><strong>Repack</strong><small>Ubah kemasan</small></div></button>
 <button id="choose-issue" class="wms-tile" type="button"><div class="wms-tile-top"><span class="destination-icon issue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span></div><div><strong>Keluarkan Barang</strong><small>Kurangi stok gudang</small></div></button>
@@ -83,7 +84,8 @@
 </section>
 <section id="pick" class="hidden">
 <div class="card"><div class="bar"><h2>Pick List</h2><button id="pick-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
-<label for="pick-search">Cari draft Pick List</label><input id="pick-search" type="search" placeholder="Nomor Pick List atau customer">
+<label for="pick-search">Cari draft Pick List</label><input id="pick-search" type="search" placeholder="Nomor Pick List, Run, atau customer">
+<div id="pick-group-filter" class="pick-group-filter" role="group" aria-label="Filter kategori Pick List"><button id="pick-filter-all" class="pick-group-pill active" type="button" data-group="" aria-pressed="true">Semua</button><button id="pick-filter-dry" class="pick-group-pill" type="button" data-group="Dry" aria-pressed="false">Dry</button><button id="pick-filter-frozen" class="pick-group-pill" type="button" data-group="Frozen" aria-pressed="false">Frozen</button></div>
 <p id="pick-list-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0"></p><div id="pick-document-list"></div>
 <select id="pick-document" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Pilih draft</option></select>
 <div class="pick-actions"><button id="pick-load" type="button" hidden>Ambil Pick List</button><button id="pick-clear" class="secondary hidden" type="button">Ganti Pick List</button></div>
@@ -91,6 +93,46 @@
 <section id="pick-guide-section" class="card hidden"><div class="bar"><h2>Panduan item</h2><span id="pick-guide-count" class="count"></span></div><div class="bar" style="margin-bottom:8px"><span id="pick-progress-status" class="count" role="status" aria-live="polite"></span><button id="pick-reload" class="secondary" type="button">Muat ulang</button></div><div id="pick-guide-list"></div></section>
 <div id="pick-scan-section" class="card hidden"><h2>Scan Produk</h2><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><div id="pick-hw-banner" class="hw-ready-banner hidden" style="margin-top:8px"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div><button id="pick-camera-button" class="full" type="button" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Buka Kamera</span></button><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row" style="margin-top:6px"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
 <div id="pick-submit-section" class="card hidden"><button id="pick-save" class="full" type="button" disabled>Submit Pick List</button></div>
+</section>
+<section id="orderpack" class="hidden">
+<div class="card"><div class="bar"><h2>Packing Order</h2><button id="orderpack-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
+<div id="orderpack-picker-wrap">
+<label for="orderpack-search">Cari order siap packing</label><input id="orderpack-search" type="search" placeholder="Nomor Delivery Note, Run, atau customer">
+<p id="orderpack-list-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+<div id="orderpack-doc-list"></div>
+</div>
+<div id="orderpack-active-wrap" class="hidden">
+<p id="orderpack-summary" class="pick-meta" style="margin:0 0 10px"></p>
+<div class="pick-actions"><button id="orderpack-clear" class="secondary" type="button">Ganti Order</button><button id="orderpack-reset" class="secondary" type="button">Reset Box</button></div>
+</div>
+</div>
+<section id="orderpack-box-section" class="card hidden">
+<div class="bar"><h2>Box / Koli Aktif</h2><span id="orderpack-box-count" class="count"></span></div>
+<div id="orderpack-box-tabs" class="orderpack-box-bar" role="tablist" aria-label="Daftar box packing"></div>
+<div class="orderpack-add-row">
+<button id="orderpack-add-dry" class="secondary" type="button">+ Box Dry</button>
+<button id="orderpack-add-frozen" class="secondary" type="button">+ Box Frozen</button>
+</div>
+<div id="orderpack-active-box-banner" class="orderpack-active-box"></div>
+<div id="orderpack-active-items"></div>
+<div class="pick-actions" style="margin-top:10px">
+<button id="orderpack-undo" class="secondary hidden" type="button">Batalkan scan terakhir</button>
+<button id="orderpack-remove-box" class="secondary hidden" type="button">Hapus box kosong</button>
+</div>
+</section>
+<div id="orderpack-scan-section" class="card hidden">
+<h2>Scan Barang ke Box</h2>
+<div id="orderpack-hw-banner" class="hw-ready-banner hidden" style="margin-top:8px"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div>
+<button id="orderpack-camera-button" class="full" type="button" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Buka Kamera</span></button>
+<details class="stock-manual"><summary>Input manual / handheld</summary><div class="row" style="margin-top:6px"><input id="orderpack-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="orderpack-manual-add" type="button">Tambah</button></div></details>
+</div>
+<section id="orderpack-guide-section" class="card hidden">
+<div class="bar"><h2>Daftar Barang Order</h2><span id="orderpack-guide-count" class="count"></span></div>
+<div id="orderpack-guide-list"></div>
+</section>
+<div id="orderpack-submit-section" class="card hidden">
+<button id="orderpack-submit" class="full" type="button" disabled>Selesai · Buat Packing Slip</button>
+</div>
 </section>
 <section id="delivery" class="hidden">
 <div class="card"><div class="bar"><h2>Delivery Note</h2><button id="delivery-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
@@ -361,6 +403,7 @@
 <div id="mother-unpack-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="mother-unpack-title">
  <div class="source-panel">
   <div class="bar"><h2 id="mother-unpack-title">Buka Barcode Parent</h2><button id="close-mother-unpack" class="secondary icon-button" type="button" aria-label="Tutup Buka Barcode Parent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div id="mother-unpack-partial-warning" class="pick-partial-banner hidden" role="alert"></div>
   <div id="mother-unpack-info" class="source-summary" style="margin:10px 0;white-space:pre-line"></div>
   <label id="mother-unpack-qty-label" for="mother-unpack-qty">Jumlah yang diambil</label>
   <input id="mother-unpack-qty" type="number" min="1" step="1" inputmode="numeric">
@@ -369,6 +412,17 @@
   <div class="mother-unpack-actions">
    <button id="mother-unpack-print" type="button">Buka &amp; Cetak Barcode Item</button>
    <button id="mother-unpack-noprint" class="secondary" type="button">Buka Tanpa Cetak</button>
+  </div>
+ </div>
+</div>
+<div id="pick-partial-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pick-partial-title">
+ <div class="source-panel">
+  <div class="bar"><h2 id="pick-partial-title">Masih Ada Parent Terbuka</h2><button id="close-pick-partial" class="secondary icon-button" type="button" aria-label="Tutup peringatan Parent terbuka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <p class="count" style="margin:6px 0 8px">Habiskan Barcode Parent yang sudah dibuka terlebih dahulu sebelum memakai Parent baru.</p>
+  <div id="pick-partial-list" class="pick-partial-banner" role="alert"></div>
+  <div class="mother-unpack-actions">
+   <button id="pick-partial-cancel" type="button">Batal &amp; Ambil yang Terbuka</button>
+   <button id="pick-partial-continue" class="secondary" type="button">Tetap Pakai Parent Baru</button>
   </div>
  </div>
 </div>
