@@ -58,7 +58,7 @@ class OrderPackingTests(unittest.TestCase):
 		with (
 			patch.object(api.frappe, "has_permission", return_value=True),
 			patch.object(api.frappe, "db", SimpleNamespace(
-				exists=lambda dt, name: True,
+				exists=lambda dt, name: False if dt == "DocType" and name == api.PACKING_LIST else True,
 				has_column=lambda dt, col: True,
 			)),
 			patch.object(api.frappe, "get_doc", side_effect=fake_get_doc),
@@ -81,7 +81,7 @@ class OrderPackingTests(unittest.TestCase):
 			return run_doc if doctype == api.FULFILLMENT_RUN else dn
 
 		fake_db = SimpleNamespace(
-			exists=lambda dt, name: True,
+			exists=lambda dt, name: False if dt == "DocType" and name == api.PACKING_LIST else True,
 			has_column=lambda dt, col: True,
 			get_value=lambda dt, name, *a, **kw: SimpleNamespace(modified=dn.modified, docstatus=0) if dt == "Delivery Note" else run_doc.name,
 			set_value=Mock(),
@@ -137,7 +137,7 @@ class OrderPackingTests(unittest.TestCase):
 
 		set_value_mock = Mock()
 		fake_db = SimpleNamespace(
-			exists=lambda dt, name: True,
+			exists=lambda dt, name: False if dt == "DocType" and name == api.PACKING_LIST else True,
 			has_column=lambda dt, col: True,
 			get_value=lambda dt, name, *a, **kw: SimpleNamespace(modified=dn.modified, docstatus=0) if dt == "Delivery Note" else run_doc.name,
 			set_value=set_value_mock,
@@ -176,3 +176,112 @@ class OrderPackingTests(unittest.TestCase):
 			)
 			rec_hist.assert_called_once()
 			idemp_set.assert_called_once_with("order_pack", "req-pack-12345", "DN-0001")
+
+	def _make_wpl(self):
+		from datetime import datetime
+
+		row1 = SimpleNamespace(
+			name="WPLI-1", pick_list_item="PLI-1", sales_order_item="SOI-1",
+			item_code="ITEM-DRY", item_name="Kopi Bubuk", uom="Pack",
+			batch_no="B-DRY", warehouse="Gudang Dry - R", target_qty=3.0, packed_qty=3.0, weight=0.0,
+		)
+		wpl = SimpleNamespace(
+			doctype=api.PACKING_LIST, name="WPL-2026-00001", company="ROPI",
+			fulfillment_run="WFR-2026-00001", fulfillment_group="Dry",
+			sales_order="SO-001", customer="CUST-1", pick_list="PL-DRY-1",
+			modified="2026-12-20 11:00:00", docstatus=0,
+			packing_started_at=datetime(2026, 12, 20, 11, 0, 0),
+			packing_finished_at=None, packed_by="packer@example.com",
+			packing_duration_seconds=0, packing_duration_label="",
+			packages=[], items=[row1],
+			check_permission=Mock(), save=Mock(), submit=Mock(),
+		)
+		wpl.get = lambda key, default=None: getattr(wpl, key, default)
+		wpl.set = lambda key, val: setattr(wpl, key, list(val))
+		wpl.append = lambda key, val: getattr(wpl, key).append(val)
+		return wpl
+
+	def test_wpl_get_order_and_submit_packing_finalizes_timer_and_advances_run_to_ready(self):
+		from datetime import datetime
+
+		wpl = self._make_wpl()
+		run_doc = SimpleNamespace(
+			name="WFR-2026-00001", company="ROPI", status="PACKING",
+			dry_pick_list="PL-DRY-1", frozen_pick_list=None,
+			dry_packing_list="WPL-2026-00001", delivery_note=None, save=Mock(),
+		)
+		item_doc = SimpleNamespace(name="ITEM-DRY", stock_uom="Pcs", uoms=[SimpleNamespace(uom="Pack", conversion_factor=12.0)])
+		t_finish = datetime(2026, 12, 20, 11, 2, 10)
+
+		def fake_get_doc(doctype, name):
+			if doctype == api.PACKING_LIST:
+				return wpl
+			if doctype == api.FULFILLMENT_RUN:
+				return run_doc
+			return item_doc
+
+		def fake_get_value(dt, name, fields=None, **kw):
+			if dt == api.PACKING_LIST and fields == ["modified", "docstatus"]:
+				return SimpleNamespace(modified=wpl.modified, docstatus=0)
+			if dt == api.PACKING_LIST and fields == "docstatus":
+				return 1
+			if dt == "Pick List" and fields == "docstatus":
+				return 1
+			if dt == api.FULFILLMENT_RUN and fields == "status":
+				return run_doc.status
+			if dt == api.FULFILLMENT_RUN:
+				return run_doc.name
+			if dt == "Customer":
+				return "Outlet Klaten"
+			return None
+
+		fake_db = SimpleNamespace(
+			exists=lambda dt, name: True,
+			has_column=lambda dt, col: True,
+			get_value=fake_get_value,
+			set_value=Mock(),
+		)
+
+		with (
+			patch.object(api.frappe, "has_permission", return_value=True),
+			patch.object(api.frappe, "session", SimpleNamespace(user="packer@example.com")),
+			patch.object(api, "_", side_effect=lambda t: t),
+			patch.object(api, "_idempotency_get", return_value=None),
+			patch.object(api, "_idempotency_set") as idemp_set,
+			patch.object(api, "now_datetime", return_value=t_finish),
+			patch.object(api.frappe, "db", fake_db),
+			patch.object(api.frappe, "get_doc", side_effect=fake_get_doc),
+			patch.object(api.frappe, "get_all", return_value=[]),
+			patch.object(api, "record_history") as rec_hist,
+		):
+			loaded = api.get_order(packing_list="WPL-2026-00001")
+			self.assertEqual(loaded["mode"], "wpl")
+			self.assertEqual(loaded["fulfillment_group"], "Dry")
+			self.assertEqual(loaded["items"][0]["conversion_factor"], 12.0)
+			self.assertEqual(loaded["items"][0]["remaining_qty"], 3.0)
+
+			res = api.submit_packing(
+				packing_list="WPL-2026-00001",
+				modified=wpl.modified,
+				boxes=[
+					{"package_type": "Kardus", "items": [{"pick_list_item": "PLI-1", "item_code": "ITEM-DRY", "qty": 2, "qr_values": ["QR-1"]}]},
+					{"package_type": "Kardus", "items": [{"pick_list_item": "PLI-1", "item_code": "ITEM-DRY", "qty": 1, "qr_values": ["QR-2"]}]},
+				],
+				request_key="req-wpl-12345",
+			)
+
+			self.assertEqual(res["mode"], "wpl")
+			self.assertEqual(res["total_packages"], 2)
+			self.assertEqual(res["dry_packages"], 2)
+			self.assertEqual(res["frozen_packages"], 0)
+			self.assertEqual(res["packing_duration_label"], "2 menit 10 detik")
+			self.assertEqual(res["run_status"], "READY")
+			self.assertEqual(wpl.packing_duration_seconds, 130)
+			self.assertEqual(len(wpl.packages), 2)
+			self.assertEqual(len(wpl.items), 2)
+			self.assertTrue(all(it["is_verified"] == 1 for it in wpl.items))
+			wpl.save.assert_called_once()
+			wpl.submit.assert_called_once()
+			run_doc.save.assert_called_once_with(ignore_permissions=True)
+			rec_hist.assert_called_once()
+			idemp_set.assert_called_once_with("order_pack_wpl", "req-wpl-12345", "WPL-2026-00001")

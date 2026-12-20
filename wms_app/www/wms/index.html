@@ -39,7 +39,7 @@
 </header>
 <main id="app-main">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<section id="history-panel" class="card hidden"><div class="bar"><h2>Riwayat Saya</h2><button id="close-history" class="secondary icon-button" type="button" aria-label="Tutup riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="history-controls"><div class="history-search-row"><input id="history-search" type="search" placeholder="Cari dokumen, item, atau gudang..." aria-label="Cari riwayat"><button id="history-refresh" class="secondary" type="button">Cari</button></div><select id="history-activity" aria-label="Aktivitas"><option value="">Semua transaksi</option><option>Stock Entry</option><option>Pick List</option><option value="Stock Reconciliation">Stock Opname</option><option>Delivery Note</option><option>Packing Box</option></select><select id="history-scope" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Pengguna"><option value="mine">Riwayat saya</option></select></div><p id="history-status" class="count" role="status" aria-live="polite" style="margin:0 0 6px"></p><div id="history-list"></div><button id="history-more" class="secondary hidden" type="button">Muat lebih banyak</button></section>
+<section id="history-panel" class="card hidden"><div class="bar"><h2>Riwayat Saya</h2><button id="close-history" class="secondary icon-button" type="button" aria-label="Tutup riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="history-controls"><div class="history-search-row"><input id="history-search" type="search" placeholder="Cari dokumen, item, atau gudang..." aria-label="Cari riwayat"><button id="history-refresh" class="secondary" type="button">Cari</button></div><select id="history-activity" aria-label="Aktivitas"><option value="">Semua transaksi</option><option>Stock Entry</option><option>Pick List</option><option value="Warehouse Packing List">Packing Order</option><option value="Stock Reconciliation">Stock Opname</option><option>Delivery Note</option><option>Packing Box</option></select><select id="history-scope" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Pengguna"><option value="mine">Riwayat saya</option></select></div><p id="history-status" class="count" role="status" aria-live="polite" style="margin:0 0 6px"></p><div id="history-list"></div><button id="history-more" class="secondary hidden" type="button">Muat lebih banyak</button></section>
 <div id="session-banner" class="card hidden"><h2>Sesi scan tersimpan</h2><p id="session-info"></p><div class="session-actions"><button id="restore-session" type="button">Lanjutkan sesi</button><button id="discard-session" class="secondary" type="button">Hapus sesi</button></div></div>
 <section id="home" class="home" aria-label="Menu utama">
 <div class="wms-quick-scan">
@@ -97,7 +97,7 @@
 <section id="orderpack" class="hidden">
 <div class="card"><div class="bar"><h2>Packing Order</h2><button id="orderpack-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
 <div id="orderpack-picker-wrap">
-<label for="orderpack-search">Cari order siap packing</label><input id="orderpack-search" type="search" placeholder="Nomor Delivery Note, Run, atau customer">
+<label for="orderpack-search">Cari order siap packing</label><input id="orderpack-search" type="search" placeholder="Nomor Packing List, SO, Run, atau customer">
 <p id="orderpack-list-status" class="count" role="status" aria-live="polite" style="margin:8px 0 0"></p>
 <div id="orderpack-doc-list"></div>
 </div>
@@ -131,7 +131,7 @@
 <div id="orderpack-guide-list"></div>
 </section>
 <div id="orderpack-submit-section" class="card hidden">
-<button id="orderpack-submit" class="full" type="button" disabled>Selesai · Buat Packing Slip</button>
+<button id="orderpack-submit" class="full" type="button" disabled>Selesai · Submit Packing</button>
 </div>
 </section>
 <section id="delivery" class="hidden">

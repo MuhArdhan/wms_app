@@ -337,7 +337,17 @@ def get_dashboard_counts(company=None):
 			frappe.get_list("Pick List", filters=pick_filters, pluck="name", limit_page_length=100)
 		)
 
-	if frappe.has_permission("Delivery Note", "read") and frappe.has_permission("Packing Slip", "read"):
+	if frappe.db.exists("DocType", "Warehouse Packing List"):
+		if frappe.has_permission("Warehouse Packing List", "read"):
+			counts["pending_packings"] = len(
+				frappe.get_list(
+					"Warehouse Packing List",
+					filters={"docstatus": 0, **base_company},
+					pluck="name",
+					limit_page_length=100,
+				)
+			)
+	elif frappe.has_permission("Delivery Note", "read") and frappe.has_permission("Packing Slip", "read"):
 		draft_dns = frappe.get_list(
 			"Delivery Note",
 			filters={"docstatus": 0, "is_return": 0, **base_company},

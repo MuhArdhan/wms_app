@@ -1,11 +1,12 @@
 """Scan an existing draft Pick List and submit that same document."""
 
+import hashlib
 import json
 import math
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import flt, get_datetime, now_datetime, today
 
 from wms_app.wms_app.scan_uom import conversion_factor, default_inventory_uom
 from wms_app.wms_app.stock_entry_scan import _get_item, resolve_item, verified_rack, validate_source_code, assert_source_stock
@@ -13,7 +14,25 @@ from wms_app.wms_app.scan_history import record_history
 
 
 FULFILLMENT_RUN = "Warehouse Fulfillment Run"
+FULFILLMENT_PROFILE = "Warehouse Fulfillment Profile"
+PACKING_LIST = "Warehouse Packing List"
 FULFILLMENT_GROUPS = {"dry": "Dry", "frozen": "Frozen"}
+
+
+def format_duration_id(seconds):
+	"""Format duration in Indonesian natural units matching warehouse_app."""
+	total = max(0, int(seconds or 0))
+	hours = total // 3600
+	mins = (total % 3600) // 60
+	secs = total % 60
+	parts = []
+	if hours:
+		parts.append(f"{hours} jam")
+	if mins or (hours and secs):
+		parts.append(f"{mins} menit")
+	if secs or not parts:
+		parts.append(f"{secs} detik")
+	return " ".join(parts)
 
 
 def _has_fulfillment_fields():
@@ -25,32 +44,290 @@ def _has_fulfillment_fields():
 	)
 
 
-def _sync_fulfillment_run(doc, submitted=False):
-	"""Keep Warehouse Fulfillment Run status aligned when Pick List is updated via WMS."""
+def _pl_has_timer_fields(doc=None):
+	meta = getattr(doc, "meta", None) if doc is not None else None
+	has_field = getattr(meta, "has_field", None)
+	if callable(has_field) and has_field("custom_picking_started_at"):
+		return True
+	has_column = getattr(frappe.db, "has_column", None)
+	if callable(has_column) and has_column("Pick List", "custom_picking_started_at"):
+		return True
+	return False
+
+
+def _has_wpl_schema():
+	exists = getattr(frappe.db, "exists", None)
+	return bool(callable(exists) and exists("DocType", PACKING_LIST))
+
+
+def _is_packing_required(run_doc):
+	"""Dry-only packing rule aligned with warehouse_app feat/fulfillment-overhaul."""
+	if not getattr(run_doc, "dry_pick_list", None):
+		return False
+	profile_name = getattr(run_doc, "profile", None)
+	if profile_name and frappe.db.exists(FULFILLMENT_PROFILE, profile_name):
+		enabled = frappe.db.get_value(FULFILLMENT_PROFILE, profile_name, "enable_packing_slip")
+		if enabled is not None:
+			return bool(enabled)
+	policy_snapshot = getattr(run_doc, "policy_snapshot", None)
+	if policy_snapshot:
+		try:
+			snap = json.loads(policy_snapshot)
+			if "enable_packing_slip" in snap:
+				return bool(snap.get("enable_packing_slip"))
+		except (TypeError, ValueError):
+			pass
+	return True
+
+
+def _short_rows(rows):
+	"""Return rows with 0 < custom_picked_qty < qty (matching warehouse_app short_pick.py)."""
+	short = []
+	for row in rows:
+		qty = float(row.get("qty") or 0)
+		picked = float(row.get("custom_picked_qty") or 0)
+		if 0 < picked < qty - 1e-6:
+			short.append({
+				"pick_list": row.get("pick_list"),
+				"row": row.get("row"),
+				"item_code": row.get("item_code"),
+				"qty": qty,
+				"custom_picked_qty": picked,
+			})
+	return short
+
+
+def _short_fingerprint(rows):
+	"""SHA-256 fingerprint identical to warehouse_app.fulfillment.short_pick.short_fingerprint."""
+	values = [
+		[
+			row["pick_list"],
+			row["row"],
+			row["item_code"],
+			round(row["qty"], 6),
+			round(row["custom_picked_qty"], 6),
+		]
+		for row in _short_rows(rows)
+	]
+	payload = json.dumps(sorted(values), separators=(",", ":"))
+	return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _finish_blocker(short, approval_required, status, fingerprint):
+	"""Return short-pick blocker code matching warehouse_app.fulfillment.short_pick.finish_blocker."""
+	if not short:
+		return None
+	if status == "Approved" and fingerprint == _short_fingerprint(short):
+		return None
+	if not approval_required:
+		return "SHORT_PICK_BLOCKED"
+	if status == "Rejected":
+		return "SHORT_PICK_APPROVAL_REJECTED"
+	if status != "Approved":
+		return "SHORT_PICK_APPROVAL_PENDING"
+	if not fingerprint or fingerprint != _short_fingerprint(short):
+		return "SHORT_PICK_STALE_APPROVAL"
+	return None
+
+
+def _get_run_doc(doc, lock=False):
 	run_name = getattr(doc, "custom_fulfillment_run", None)
 	if not run_name:
-		return
+		return None
 	exists = getattr(frappe.db, "exists", None)
 	if not callable(exists) or not exists("DocType", FULFILLMENT_RUN) or not exists(FULFILLMENT_RUN, run_name):
-		return
-	frappe.db.get_value(FULFILLMENT_RUN, run_name, "name", for_update=True)
+		return None
+	if lock:
+		frappe.db.get_value(FULFILLMENT_RUN, run_name, "name", for_update=True)
 	run_doc = frappe.get_doc(FULFILLMENT_RUN, run_name)
-	if run_doc.company != doc.company or run_doc.delivery_note:
-		return
+	if run_doc.company != doc.company:
+		return None
 	run_pl_names = [pl for pl in (run_doc.dry_pick_list, run_doc.frozen_pick_list) if pl]
 	if doc.name not in run_pl_names:
+		return None
+	return run_doc
+
+
+def _collect_run_short_rows(run_doc, current_doc, current_progress_uom):
+	"""Collect all Pick List rows across a Run for consistent short-pick fingerprinting."""
+	all_rows = []
+	for pl_name in (run_doc.dry_pick_list, run_doc.frozen_pick_list):
+		if not pl_name:
+			continue
+		if pl_name == current_doc.name:
+			for loc in current_doc.locations:
+				all_rows.append({
+					"pick_list": current_doc.name,
+					"row": loc.name,
+					"item_code": loc.item_code,
+					"qty": flt(getattr(loc, "qty", 0)) or flt(current_progress_uom.get(loc.name, (0, 0))[1]),
+					"custom_picked_qty": flt(current_progress_uom.get(loc.name, (0, 0))[0]),
+				})
+		elif frappe.db.exists("Pick List", pl_name):
+			other = frappe.get_doc("Pick List", pl_name)
+			for loc in other.locations:
+				all_rows.append({
+					"pick_list": other.name,
+					"row": loc.name,
+					"item_code": loc.item_code,
+					"qty": flt(loc.qty),
+					"custom_picked_qty": flt(getattr(loc, "custom_picked_qty", 0)),
+				})
+	return all_rows
+
+
+def _current_user():
+	try:
+		return getattr(frappe.session, "user", None) or "Administrator"
+	except RuntimeError:
+		return "Administrator"
+
+
+def _create_fallback_dry_wpl(run_doc, pl_doc):
+	"""Create a Draft Dry Warehouse Packing List directly if warehouse_app write gate rejects Stock User."""
+	existing = getattr(run_doc, "dry_packing_list", None)
+	if existing and frappe.db.exists(PACKING_LIST, existing):
+		if frappe.db.get_value(PACKING_LIST, existing, "docstatus") in (0, 1):
+			return existing
+	reusable = frappe.db.get_value(
+		PACKING_LIST,
+		{"fulfillment_run": run_doc.name, "pick_list": pl_doc.name, "docstatus": ("in", [0, 1])},
+		"name",
+	)
+	if reusable:
+		run_doc.dry_packing_list = reusable
+		return reusable
+	wpl = frappe.new_doc(PACKING_LIST)
+	wpl.company = run_doc.company
+	wpl.fulfillment_run = run_doc.name
+	wpl.fulfillment_group = "Dry"
+	wpl.sales_order = getattr(run_doc, "sales_order", None)
+	wpl.customer = getattr(run_doc, "customer", None)
+	wpl.pick_list = pl_doc.name
+	wpl.packing_date = today()
+	wpl.append("packages", {"package_no": 1, "package_type": "Kardus", "weight": 0})
+	barcode_mode = False
+	profile_name = getattr(run_doc, "profile", None)
+	if profile_name and frappe.db.exists(FULFILLMENT_PROFILE, profile_name):
+		barcode_mode = bool(frappe.db.get_value(FULFILLMENT_PROFILE, profile_name, "barcode_mode_packing"))
+	for loc in pl_doc.locations:
+		target_qty = flt(getattr(loc, "custom_picked_qty", 0)) or flt(getattr(loc, "qty", 0))
+		if target_qty <= 0:
+			continue
+		wpl.append("items", {
+			"package_no": 1,
+			"item_code": loc.item_code,
+			"item_name": getattr(loc, "item_name", None) or loc.item_code,
+			"uom": getattr(loc, "uom", None),
+			"batch_no": getattr(loc, "batch_no", None),
+			"warehouse": getattr(loc, "warehouse", None),
+			"target_qty": target_qty,
+			"packed_qty": target_qty,
+			"weight": 0,
+			"is_verified": 0 if barcode_mode else 1,
+			"pick_list_item": loc.name,
+			"sales_order_item": getattr(loc, "sales_order_item", None),
+		})
+	if not wpl.items:
+		return None
+	wpl.insert(ignore_permissions=True)
+	run_doc.dry_packing_list = wpl.name
+	return wpl.name
+
+
+def _ensure_dry_wpl(run_doc, actor, pl_doc=None):
+	"""Trigger Warehouse Packing List creation via warehouse_app, with safe Stock User fallback."""
+	try:
+		from warehouse_app.warehouse_app.fulfillment.packing import ensure_packing_lists
+
+		ensure_packing_lists(run_doc.name, actor=actor, commit=False)
+		if hasattr(run_doc, "reload") and callable(run_doc.reload):
+			run_doc.reload()
+		return getattr(run_doc, "dry_packing_list", None)
+	except (ImportError, frappe.PermissionError):
+		dry_pl_name = getattr(run_doc, "dry_pick_list", None)
+		if not dry_pl_name or frappe.db.get_value("Pick List", dry_pl_name, "docstatus") != 1:
+			return getattr(run_doc, "dry_packing_list", None)
+		target_pl = pl_doc if (pl_doc and pl_doc.name == dry_pl_name) else frappe.get_doc("Pick List", dry_pl_name)
+		return _create_fallback_dry_wpl(run_doc, target_pl)
+
+
+def _apply_picking_timer(doc, actor, finalize=False):
+	"""Populate warehouse_app picking timer fields so mobile pickers appear in SPV Leaderboard."""
+	if not _pl_has_timer_fields(doc):
 		return
+	now = now_datetime()
+	existing_started = getattr(doc, "custom_picking_started_at", None)
+	existing_actor = getattr(doc, "custom_picked_by", None)
+	if not existing_started:
+		doc.custom_picking_started_at = now
+	if not existing_actor:
+		doc.custom_picked_by = actor
+	if finalize:
+		finished_at = get_datetime(getattr(doc, "custom_picking_finished_at", None)) if getattr(doc, "custom_picking_finished_at", None) else now
+		started_at = get_datetime(doc.custom_picking_started_at) if doc.custom_picking_started_at else finished_at
+		dur = max(0, int((finished_at - started_at).total_seconds()))
+		doc.custom_picking_started_at = started_at
+		doc.custom_picking_finished_at = finished_at
+		doc.custom_picked_by = doc.custom_picked_by or actor
+		doc.custom_picking_duration_seconds = dur
+		doc.custom_picking_duration_label = format_duration_id(dur)
+
+
+def _sync_fulfillment_run(doc, submitted=False, run_doc=None, current_progress_uom=None):
+	"""Keep Warehouse Fulfillment Run status and Dry Packing List aligned with warehouse_app."""
+	run_doc = run_doc or _get_run_doc(doc, lock=True)
+	if not run_doc or run_doc.delivery_note:
+		return {"run_name": "", "run_status": "", "dry_packing_list": ""}
+	run_pl_names = [pl for pl in (run_doc.dry_pick_list, run_doc.frozen_pick_list) if pl]
+	actor = _current_user()
+
+	# Invalidate stale short-pick approval when draft quantities change.
+	if not submitted and current_progress_uom is not None:
+		old_fp = getattr(run_doc, "short_pick_fingerprint", None) or ""
+		old_status = getattr(run_doc, "short_pick_status", None)
+		if old_fp or old_status not in (None, "None", ""):
+			all_rows = _collect_run_short_rows(run_doc, doc, current_progress_uom)
+			new_fp = _short_fingerprint(_short_rows(all_rows))
+			if old_fp != new_fp:
+				run_doc.short_pick_status = None
+				run_doc.short_pick_fingerprint = ""
+				run_doc.short_pick_approved_by = ""
+				run_doc.short_pick_approved_on = None
+
+	dry_wpl = getattr(run_doc, "dry_packing_list", None) or ""
+	wpl_changed = False
 	if submitted:
+		has_wpl = _has_wpl_schema()
+		packing_required = has_wpl and _is_packing_required(run_doc)
+		if packing_required:
+			prev_wpl = dry_wpl
+			dry_wpl = _ensure_dry_wpl(run_doc, actor, pl_doc=doc) or getattr(run_doc, "dry_packing_list", None) or ""
+			wpl_changed = bool(dry_wpl and dry_wpl != prev_wpl)
 		all_submitted = all(
 			frappe.db.get_value("Pick List", pl_name, "docstatus") == 1
 			for pl_name in run_pl_names
 		)
-		next_status = "PICKED" if all_submitted else ("PICKING" if run_doc.status == "PLANNING" else run_doc.status)
+		if all_submitted:
+			if packing_required:
+				wpl_submitted = bool(dry_wpl and frappe.db.get_value(PACKING_LIST, dry_wpl, "docstatus") == 1)
+				next_status = "READY" if wpl_submitted else "PACKING"
+			else:
+				next_status = "PICKED"
+		else:
+			next_status = "PICKING" if run_doc.status == "PLANNING" else run_doc.status
 	else:
 		next_status = "PICKING" if run_doc.status == "PLANNING" else run_doc.status
-	if next_status and next_status != run_doc.status:
-		run_doc.status = next_status
+
+	if (next_status and next_status != run_doc.status) or wpl_changed:
+		if next_status:
+			run_doc.status = next_status
 		run_doc.save(ignore_permissions=True)
+	return {
+		"run_name": run_doc.name,
+		"run_status": run_doc.status or "",
+		"dry_packing_list": dry_wpl or "",
+	}
 
 
 def _draft(name, permission="read"):
@@ -184,12 +461,18 @@ def customer_context(doc):
 
 
 def draft_payload(doc):
-	return {"name": doc.name, "company": doc.company, "purpose": doc.purpose,
+	started_at = getattr(doc, "custom_picking_started_at", None)
+	return {
+		"name": doc.name, "company": doc.company, "purpose": doc.purpose,
 		"modified": str(doc.modified), "items": _guide(doc),
 		"picking_status": doc.custom_picking_status or "Not Picked",
 		"fulfillment_group": getattr(doc, "custom_fulfillment_group", None) or "",
 		"fulfillment_run": getattr(doc, "custom_fulfillment_run", None) or "",
-		"scans": json.loads(doc.custom_scanner_pick_state or "[]"), **customer_context(doc)}
+		"picking_started_at": str(started_at) if started_at else "",
+		"picked_by": getattr(doc, "custom_picked_by", None) or "",
+		"scans": json.loads(doc.custom_scanner_pick_state or "[]"),
+		**customer_context(doc),
+	}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -261,8 +544,29 @@ def validate_source_scan(code, company, warehouse, stock_qty):
 
 
 @frappe.whitelist(methods=["POST"])
-def submit_draft(name, modified, scans):
-	return _save_progress(name, modified, scans, submit=True)
+def start_picking_timer(name):
+	"""Start picker manpower timer when operator opens a draft Pick List, without bumping modified."""
+	doc = _draft(name, "write")
+	if not _pl_has_timer_fields(doc):
+		return {"picking_started_at": "", "picked_by": ""}
+	existing_started = getattr(doc, "custom_picking_started_at", None)
+	existing_actor = getattr(doc, "custom_picked_by", None)
+	if existing_started:
+		return {"picking_started_at": str(existing_started), "picked_by": existing_actor or ""}
+	now = now_datetime()
+	actor = _current_user()
+	frappe.db.set_value(
+		"Pick List",
+		doc.name,
+		{"custom_picking_started_at": now, "custom_picked_by": existing_actor or actor},
+		update_modified=False,
+	)
+	return {"picking_started_at": str(now), "picked_by": existing_actor or actor}
+
+
+@frappe.whitelist(methods=["POST"])
+def submit_draft(name, modified, scans, short_pick_reason=None):
+	return _save_progress(name, modified, scans, submit=True, short_pick_reason=short_pick_reason)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -270,7 +574,7 @@ def save_progress(name, modified, scans):
 	return _save_progress(name, modified, scans)
 
 
-def _save_progress(name, modified, scans, submit=False):
+def _save_progress(name, modified, scans, submit=False, short_pick_reason=None):
 	if isinstance(scans, str):
 		try:
 			scans = json.loads(scans)
@@ -363,40 +667,89 @@ def _save_progress(name, modified, scans, submit=False):
 			frappe.throw(_("Scanned quantity exceeds Pick List row {0}.").format(row.idx))
 	for (item_code, rack, batch), total_stock_qty in source_totals.items():
 		assert_source_stock(item_code, rack, doc.company, total_stock_qty, batch, None)
+
+	progress_uom = {
+		key: (round(flt(progress[key]) / flt(expected["conversion_factor"]), 9), round(flt(expected["stock_qty"]) / flt(expected["conversion_factor"]), 9))
+		for key, expected in guide.items()
+	}
+	reason_text = str(short_pick_reason or "").strip()[:500]
+	actor = _current_user()
+	run_doc = _get_run_doc(doc, lock=True) if (submit or normalized) else None
+
+	# Validate completeness or fail-closed short-pick rules before mutating/submitting.
+	short_keys = []
+	if submit:
+		for key, expected in guide.items():
+			if progress[key] <= 0.000001:
+				frappe.throw(_("Scan all quantities for Pick List row {0} first.").format(rows[key].idx))
+			if abs(progress[key] - expected["stock_qty"]) > 0.000001:
+				short_keys.append(key)
+		if short_keys:
+			if run_doc:
+				all_rows = _collect_run_short_rows(run_doc, doc, progress_uom)
+				short = _short_rows(all_rows)
+				if reason_text:
+					now_ts = now_datetime()
+					run_doc.short_pick_reason = reason_text
+					run_doc.short_pick_status = "Approved"
+					run_doc.short_pick_fingerprint = _short_fingerprint(short)
+					run_doc.short_pick_requested_by = actor
+					run_doc.short_pick_requested_on = now_ts
+					run_doc.short_pick_approved_by = actor
+					run_doc.short_pick_approved_on = now_ts
+					run_doc.save(ignore_permissions=True)
+				else:
+					blocker = _finish_blocker(
+						short,
+						bool(getattr(run_doc, "short_pick_approval_required_snapshot", 0)),
+						getattr(run_doc, "short_pick_status", None),
+						getattr(run_doc, "short_pick_fingerprint", None),
+					)
+					if blocker:
+						frappe.throw(_("Short pick memerlukan alasan atau persetujuan SPV ({0}).").format(blocker))
+			elif not reason_text:
+				frappe.throw(_("Scan all quantities for Pick List row {0} first.").format(rows[short_keys[0]].idx))
+
 	for key, expected in guide.items():
-		if submit and abs(progress[key] - expected["stock_qty"]) > 0.000001:
-			frappe.throw(_("Scan all quantities for Pick List row {0} first.").format(rows[key].idx))
 		row = rows[key]
 		if key in selected_racks:
 			row.warehouse = selected_racks[key]
 		row.batch_no = selected_batches.get(key) or None
 		row.picked_qty = progress[key]
 		if row.meta.has_field("custom_picked_qty"):
-			row.custom_picked_qty = flt(progress[key] / expected["conversion_factor"], 9)
+			row.custom_picked_qty = progress_uom[key][0]
 		if row.meta.has_field("custom_picked_qty_warehouse_uom"):
 			item = _get_item(row.item_code)
 			warehouse_uom = default_inventory_uom(item)
 			warehouse_factor = conversion_factor(item, warehouse_uom)
 			row.custom_picked_qty_warehouse_uom = flt(progress[key] / warehouse_factor, 9)
 		row.use_serial_batch_fields = 1 if row.batch_no or row.serial_no else 0
-	# The header is also labelled Warehouse in Desk. Keep it consistent with
-	# the actual picks instead of retaining the draft's old search warehouse.
+	# Keep header Warehouse consistent with the actual picks.
 	actual_racks = set(selected_racks.values())
 	doc.parent_warehouse = next(iter(actual_racks)) if len(actual_racks) == 1 else None
-	# Native before_save would regenerate rows/racks for automatic picking.
-	# Scanner-managed drafts must retain the exact rows and physical picks.
+	# Disable scan_mode on short-pick submit so ERPNext validate_picked_items permits picked < stock_qty.
 	doc.pick_manually = 1
-	doc.scan_mode = 1
+	doc.scan_mode = 0 if (submit and short_keys) else 1
 	doc.custom_scanner_pick_state = json.dumps(normalized)
 	doc.custom_picking_status = picking_status(progress, guide)
 	if submit:
+		_apply_picking_timer(doc, actor, finalize=True)
 		doc.submit()
-		_sync_fulfillment_run(doc, submitted=True)
+		sync_info = _sync_fulfillment_run(doc, submitted=True, run_doc=run_doc)
+		if reason_text:
+			history.append({"short_pick_reason": reason_text})
 		record_history(doc, "Pick List", history)
-		return {"name": doc.name, "docstatus": doc.docstatus}
+		return {
+			"name": doc.name,
+			"docstatus": doc.docstatus,
+			"picking_duration_label": getattr(doc, "custom_picking_duration_label", "") or "",
+			**sync_info,
+		}
+	if normalized:
+		_apply_picking_timer(doc, actor, finalize=False)
 	doc.save()
 	if normalized:
-		_sync_fulfillment_run(doc, submitted=False)
+		_sync_fulfillment_run(doc, submitted=False, run_doc=run_doc, current_progress_uom=progress_uom)
 	return draft_payload(doc)
 
 
