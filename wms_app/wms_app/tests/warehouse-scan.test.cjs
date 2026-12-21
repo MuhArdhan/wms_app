@@ -1362,6 +1362,87 @@ test('Order Packing in WPL mode (Dry-only) starts packing timer on first scan an
   assert.match(app.getEl('status').textContent, /Packing List WPL-2026-00001 selesai \(1 koli · 1 menit 5 detik\) · Run READY/);
 });
 
+test('Pick List Print Label modal issues and reprints Barcode Item labels via WMS printer settings', async () => {
+  const issueCalls = [];
+  const reprintCalls = [];
+  const clickedLinks = [];
+  const app = harness({
+    get_draft: async () => ({
+      name: 'PL-PRINT-1', company: 'Test Co', purpose: 'Delivery', modified: '2026-12-21',
+      items: [{ name: 'PLI-1', item_code: 'ITEM-1', item_name: 'Roti Susu', warehouse: 'Gudang - TC', uom: 'Pack', conversion_factor: 1, stock_qty: 2, qty: 2, picked_qty: 0 }],
+      scans: [],
+    }),
+    start_picking_timer: async () => ({ picking_started_at: '2026-12-21 09:00:00' }),
+    get_pick_list_label_data: async ({ pick_list_name }) => ({
+      pick_list: pick_list_name,
+      can_create: true,
+      layouts: { unit: { code_format: 'Barcode 1D (Code 128)', width_mm: 50, height_mm: 20, columns: 2, gap_mm: 0, dpi: 203, margin_mm: 0 }, mother: {} },
+      issued_count: 1,
+      issued_serial_names: ['PQR-EXIST-1'],
+      rows: [
+        { row_name: 'PLI-1', idx: 1, item_code: 'ITEM-1', item_name: 'Roti Susu', uom: 'Pack', qty: 2, default_label_count: 2, batch_no: 'B1', expiry_date: '2027-01-01', issued_count: 1 },
+      ],
+    }),
+    issue_pick_list_unit_labels: async (args) => {
+      issueCalls.push(args);
+      return {
+        source: 'Pick List', pick_list: args.pick_list_name, label_count: 2,
+        layouts: { unit: { code_format: 'Barcode 1D (Code 128)', width_mm: 50, height_mm: 20, columns: 2, gap_mm: 0, dpi: 203, margin_mm: 0 }, mother: {} },
+        labels: [
+          { name: 'PQR-NEW-1', item_code: 'ITEM-1', item_name: 'Roti Susu', label_type: 'Unit', uom: 'Pack', qr_value: 'ITEM-1-B1-001' },
+          { name: 'PQR-NEW-2', item_code: 'ITEM-1', item_name: 'Roti Susu', label_type: 'Unit', uom: 'Pack', qr_value: 'ITEM-1-B1-002' },
+        ],
+      };
+    },
+    reprint_labels: async (args) => {
+      reprintCalls.push(args);
+      return {
+        source: 'Reprint', label_count: 1,
+        layouts: { unit: { code_format: 'Barcode 1D (Code 128)', width_mm: 50, height_mm: 20, columns: 2, gap_mm: 0, dpi: 203, margin_mm: 0 }, mother: {} },
+        labels: [{ name: 'PQR-EXIST-1', item_code: 'ITEM-1', item_name: 'Roti Susu', label_type: 'Unit', uom: 'Pack', qr_value: 'ITEM-1-B1-000' }],
+      };
+    },
+  });
+
+  app.storage.set('wms-printer-method-v1', 'rawbt');
+  app.storage.set('wms-rawbt-lang-v1', 'tspl');
+  app.context.window.product_qr_printer = {
+    normalizeLayouts: (x) => x || { unit: {}, mother: {} },
+    buildBrowserHtml: (_m, units) => `<html>${units.map(u => u.qr_value).join(',')}</html>`,
+    buildZplJobsForGroup: (units) => units.map(u => `^XA^FD${u.qr_value}^FS^XZ`),
+  };
+  app.context.navigator.userAgent = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120.0 Mobile';
+  app.context.btoa = (s) => Buffer.from(s, 'binary').toString('base64');
+  app.context.TextEncoder = TextEncoder;
+  app.context.document.body.appendChild = (node) => {
+    if (node.tagName === 'A') node.click = () => clickedLinks.push(node.href);
+  };
+
+  app.getEl('pick-document').value = 'PL-PRINT-1';
+  await app.listeners.get('pick-load:click')();
+  assert.equal(app.getEl('pick-print-labels').classList.contains('hidden'), false);
+
+  await app.listeners.get('pick-print-labels:click')();
+  assert.equal(app.getEl('pick-print-modal').classList.contains('hidden'), false);
+  assert.equal(app.getEl('pick-print-confirm').disabled, false);
+  assert.equal(app.getEl('pick-print-confirm').textContent, 'Cetak Barcode Item (2)');
+  assert.equal(app.getEl('pick-print-reprint').classList.contains('hidden'), false);
+  assert.equal(app.getEl('pick-print-reprint').textContent, 'Cetak Ulang (1 label)');
+
+  await app.listeners.get('pick-print-confirm:click')();
+  assert.equal(issueCalls.length, 1);
+  assert.deepEqual(JSON.parse(issueCalls[0].plans), [{ row_name: 'PLI-1', label_count: 2 }]);
+  assert.equal(clickedLinks.length, 1);
+  assert.match(clickedLinks[0], /^intent:base64,/);
+  assert.equal(app.getEl('pick-print-modal').classList.contains('hidden'), true);
+
+  await app.listeners.get('pick-print-labels:click')();
+  await app.listeners.get('pick-print-reprint:click')();
+  assert.equal(reprintCalls.length, 1);
+  assert.deepEqual(JSON.parse(reprintCalls[0].serial_names), ['PQR-EXIST-1']);
+  assert.equal(clickedLinks.length, 2);
+});
+
 
 
 

@@ -102,7 +102,7 @@
 </div>
 <select id="pick-document" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Pilih draft</option></select>
 <p id="pick-summary" class="pick-meta pick-meta-top hidden"></p>
-<div class="pick-actions"><button id="pick-load" type="button" hidden>Ambil Pick List</button><button id="pick-clear" class="secondary hidden" type="button">Ganti Pick List</button></div>
+<div class="pick-actions"><button id="pick-load" type="button" hidden>Ambil Pick List</button><button id="pick-clear" class="secondary hidden" type="button">Ganti Pick List</button><button id="pick-print-labels" class="secondary hidden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></svg><span>Print Label</span></button></div>
 </div>
 <section id="pick-guide-section" class="card hidden"><div class="bar"><h3>Panduan item</h3><span id="pick-guide-count" class="count"></span></div><div class="bar bar-sub"><span id="pick-progress-status" class="count" role="status" aria-live="polite"></span><button id="pick-reload" class="secondary" type="button">Muat ulang</button></div><div id="pick-guide-list"></div></section>
 <div id="pick-scan-section" class="card hidden"><h3>Scan Produk</h3><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><div id="pick-hw-banner" class="hw-ready-banner hidden btn-spaced-sm"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div><button id="pick-camera-button" class="full btn-spaced" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Buka Kamera</span></button><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row row-compact"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
@@ -173,7 +173,7 @@
 <div id="source-wrap"><label for="source">Gudang asal</label><select id="source"></select></div>
 <div id="target-wrap"><label for="target">Gudang tujuan</label><select id="target"></select></div>
 </div>
-<button id="open-source" class="secondary full btn-spaced" type="button">Dari Dokumen (MR / WO)</button>
+<button id="open-source" class="secondary full btn-spaced" type="button">Dari Dokumen</button>
 <div id="source-summary" class="source-summary hidden"></div>
 <button id="clear-source" class="secondary full hidden btn-spaced-sm" type="button">Hapus Sumber</button>
 <select id="purpose" class="hidden" aria-hidden="true" tabindex="-1"><option value="Material Transfer">Material Transfer</option><option value="Material Receipt">Material Receipt</option><option value="Material Issue">Material Issue</option><option value="Repack">Repack</option></select>
@@ -440,6 +440,18 @@
   <div class="mother-unpack-actions">
    <button id="pick-partial-cancel" type="button">Batal &amp; Ambil yang Terbuka</button>
    <button id="pick-partial-continue" class="secondary" type="button">Tetap Pakai Parent Baru</button>
+  </div>
+ </div>
+</div>
+<div id="pick-print-modal" class="source-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pick-print-title">
+ <div class="source-panel">
+  <div class="bar"><h2 id="pick-print-title">Print Label Pick List</h2><button id="close-pick-print" class="secondary icon-button" type="button" aria-label="Tutup Print Label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <p id="pick-print-summary" class="count helper-copy-tight"></p>
+  <div id="pick-print-error" class="status error hidden" role="alert"></div>
+  <div id="pick-print-rows" class="pick-print-rows"></div>
+  <div class="mother-unpack-actions">
+   <button id="pick-print-confirm" type="button" disabled>Cetak Barcode Item</button>
+   <button id="pick-print-reprint" class="secondary hidden" type="button">Cetak Ulang</button>
   </div>
  </div>
 </div>

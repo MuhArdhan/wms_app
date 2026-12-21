@@ -85,6 +85,12 @@ test('printer UI defaults to local PC for new users on HTTP',()=>{
  const app=harness({protocol:'http:'});app.flow.initSettings();
  const config=app.flow.getSettings();assert.equal(config.mode,'local');assert.equal(config.host,'localhost');assert.equal(config.port,8182);assert.equal(config.usingSecure,false);
 });
+test('local QZ config normalizes stale HTTPS/HTTP default port when protocol switches',()=>{
+ const onHttp=harness({protocol:'http:',savedPrinter:{mode:'local',host:'localhost',port:8181,printer:'BP-TR110(ZPL)'}});onHttp.flow.initSettings();
+ assert.equal(onHttp.flow.getSettings().port,8182);assert.equal(onHttp.flow.getSettings().usingSecure,false);
+ const onHttps=harness({protocol:'https:',savedPrinter:{mode:'local',host:'localhost',port:8182,printer:'BP-TR110(ZPL)'}});onHttps.flow.initSettings();
+ assert.equal(onHttps.flow.getSettings().port,8181);assert.equal(onHttps.flow.getSettings().usingSecure,true);
+});
 test('legacy remote config is preserved when switching to local PC and back',()=>{
  const app=harness({protocol:'http:',savedPrinter:{host:'192.168.3.51',port:8181,printer:'BP-TR110'}});app.flow.initSettings();
  assert.equal(app.flow.getSettings().mode,'remote');
