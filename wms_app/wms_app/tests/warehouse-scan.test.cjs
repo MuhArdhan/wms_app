@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const appScript = fs.readFileSync(path.resolve(__dirname, '../../public/wms/app.js'), 'utf8');
+const appScript = fs.readFileSync(path.resolve(__dirname, '../../public/wms/app.js'), 'utf8').replace(/\r\n/g, '\n');
 assert.ok(appScript, 'main app script exists');
 
 function makeNode(tag = 'div') {
@@ -81,13 +81,23 @@ function harness(handlers = {}) {
   const docListeners = new Map();
   const storage = new Map();
   const mainNode = makeNode('main');
+  const findById = (root, id) => {
+    if (!root || typeof root !== 'object') return null;
+    if (root.id === id) return root;
+    for (const child of root.children || []) {
+      const hit = findById(child, id);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const lookupEl = (id) => findById(elements.get('review-content'), id) || getEl(id);
   const context = {
     Option: OptionCtor,
     document: {
       cookie: '',
       body: makeNode('body'),
       activeElement: null,
-      getElementById: getEl,
+      getElementById: lookupEl,
       createElement: (tag) => makeNode(tag),
       createTextNode: (t) => ({ textContent: t }),
       documentElement: { dataset: {} },
@@ -159,6 +169,8 @@ window.test = {
   openOrderPack,
   resolveOrderPackScan,
   submitOrderPack,
+  openReview,
+  submitPick,
   orderPackBoxes: () => orderPackBoxes,
   currentRoute: () => lastRoute,
   rows: () => [...rows.values()],
@@ -1253,6 +1265,101 @@ test('Order Packing (#orderpack) enforces Dry/Frozen boxes, blocks duplicate QR,
   assert.equal(submitted[0].boxes[1].items[0].qty, 1);
   assert.ok(submitted[0].request_key && submitted[0].request_key.length >= 8);
   assert.match(app.getEl('status').textContent, /Packing DN-PACK-1 selesai.*MAT-PAC-001, MAT-PAC-002.*Run READY/);
+});
+
+test('Pick List enables Short Pick submission with required reason and displays timer & Packing List feedback', async () => {
+  const submitted = [];
+  const app = harness({
+    list_drafts: async () => [],
+    get_dashboard_counts: async () => ({ pending_transfers: 0, pending_picks: 0, pending_receipts: 0, pending_packings: 1 }),
+    submit_draft: async (args) => {
+      submitted.push(args);
+      return {
+        name: args.name, docstatus: 1,
+        picking_duration_label: '1 menit 20 detik',
+        dry_packing_list: 'WPL-2026-00001',
+        run_status: 'PACKING',
+      };
+    },
+  });
+
+  app.api.setPickDraft({
+    name: 'PL-SHORT-1', company: 'Test Co', purpose: 'Delivery', modified: '2026-12-20',
+    fulfillment_group: 'Dry', fulfillment_run: 'WFR-2026-00001', picking_started_at: '2026-12-20 10:00:00',
+    items: [{ name: 'r1', item_code: 'ITEM-1', item_name: 'Tepung', warehouse: 'Gudang - TC', uom: 'Pack', conversion_factor: 1, stock_qty: 5, qty: 5, picked_qty: 3 }],
+    scans: [{ row_name: 'r1', code: 'QR-1', qty: 3, source_rack_code: 'Gudang - TC', batch_no: 'B1', qr_value: 'QR-1' }],
+  });
+
+  assert.equal(app.getEl('pick-save').disabled, false);
+  assert.equal(app.getEl('pick-save').textContent, 'Submit Short Pick');
+  assert.match(app.getEl('pick-progress-status').textContent, /Timer aktif/);
+
+  app.api.openReview('pick');
+  assert.equal(app.getEl('confirm-review').textContent, 'Submit Short Pick');
+
+  // Empty reason blocks submit and keeps review modal open
+  await app.listeners.get('confirm-review:click')();
+  assert.equal(submitted.length, 0);
+  assert.equal(app.getEl('review-modal').classList.contains('hidden'), false);
+
+  // Fill reason and confirm -> submits short_pick_reason
+  const reasonEl = app.context.document.getElementById('pick-short-reason');
+  assert.ok(reasonEl, 'short pick reason textarea rendered');
+  reasonEl.value = 'Stok kurang 2 pack';
+  await app.listeners.get('confirm-review:click')();
+  assert.equal(submitted.length, 1);
+  assert.equal(submitted[0].short_pick_reason, 'Stok kurang 2 pack');
+  assert.match(app.getEl('status').textContent, /Durasi: 1 menit 20 detik.*Packing: WPL-2026-00001.*Run PACKING/);
+});
+
+test('Order Packing in WPL mode (Dry-only) starts packing timer on first scan and submits Warehouse Packing List', async () => {
+  const timerCalls = [];
+  const submitted = [];
+  const app = harness({
+    list_orders: async () => [],
+    get_dashboard_counts: async () => ({ pending_transfers: 0, pending_picks: 0, pending_receipts: 0, pending_packings: 0 }),
+    get_order: async () => ({
+      mode: 'wpl', name: 'WPL-2026-00001', company: 'Test Co', customer: 'C1', customer_name: 'Outlet Klaten',
+      modified: '2026-12-20 11:00:00', fulfillment_run: 'WFR-2026-00001', fulfillment_group: 'Dry',
+      pick_list: 'PL-DRY-1', run_status: 'PACKING', sales_orders: ['SO-001'],
+      allow_cross_group_packing: false, next_case_no: 1, existing_slip_count: 0,
+      packing_started_at: '', can_submit: true,
+      items: [
+        { dn_detail: 'PLI-1', pick_list_item: 'PLI-1', idx: 1, item_code: 'ITEM-DRY', item_name: 'Kopi', batch_no: 'B1', uom: 'Pack', stock_uom: 'Pack', conversion_factor: 1, qty: 2, packed_qty: 0, remaining_qty: 2, remaining_stock_qty: 2, category: 'Dry' },
+      ],
+    }),
+    lookup_item: async ({ code }) => ({ item_code: 'ITEM-DRY', item_name: 'Kopi', uom: 'Pack', conversion_factor: 1, scan_qty: 1, batch_no: 'B1', qr_value: code, label_type: 'Unit' }),
+    start_packing_timer: async (args) => {
+      timerCalls.push(args);
+      return { packing_started_at: '2026-12-20 11:01:00', packed_by: 'tester' };
+    },
+    submit_packing: async (args) => {
+      submitted.push(args);
+      return {
+        mode: 'wpl', packing_list: args.packing_list,
+        dry_packages: 1, frozen_packages: 0, total_packages: 1,
+        fully_packed: true, packing_duration_label: '1 menit 5 detik', run_status: 'READY',
+      };
+    },
+  });
+
+  await app.api.openOrderPack('WPL-2026-00001');
+  assert.equal(app.getEl('orderpack-add-frozen').classList.contains('hidden'), true);
+  assert.equal(app.getEl('orderpack-add-dry').textContent, '+ Tambah Koli');
+
+  await app.api.resolveOrderPackScan('QR-DRY-1');
+  await app.api.resolveOrderPackScan('QR-DRY-2');
+  assert.equal(timerCalls.length, 1, 'packing timer started once on first scan');
+  assert.equal(timerCalls[0].packing_list, 'WPL-2026-00001');
+  assert.equal(app.getEl('orderpack-submit').disabled, false);
+  assert.match(app.getEl('orderpack-submit').textContent, /Submit Packing List \(1 Koli\)/);
+
+  await app.api.submitOrderPack();
+  assert.equal(submitted.length, 1);
+  assert.equal(submitted[0].packing_list, 'WPL-2026-00001');
+  assert.equal(submitted[0].boxes[0].package_type, 'Kardus');
+  assert.equal(submitted[0].boxes[0].items[0].pick_list_item, 'PLI-1');
+  assert.match(app.getEl('status').textContent, /Packing List WPL-2026-00001 selesai \(1 koli · 1 menit 5 detik\) · Run READY/);
 });
 
 

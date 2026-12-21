@@ -71,7 +71,7 @@ def get_history(start=0, search="", activity="", scope="mine"):
 	search = str(search or "").strip()[:100]
 	filters = {"scanned_by": frappe.session.user}
 	if activity:
-		if activity not in ("Stock Entry", "Pick List", "Delivery Note", "Stock Reconciliation"):
+		if activity not in ("Stock Entry", "Pick List", "Delivery Note", "Stock Reconciliation", "Warehouse Packing List"):
 			frappe.throw(_("Invalid scanner activity."))
 		filters["reference_doctype"] = activity
 	or_filters = None
