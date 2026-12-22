@@ -337,6 +337,7 @@ def make_source_doc(source_type, source_name, company, purpose, options=None):
 		doc = from_invoice(source_name, target_doc=frappe.as_json(doc.as_dict()))
 	elif source_type == "Transit Entry":
 		doc = make_stock_in_entry(source_name, target_doc=frappe.as_json(doc.as_dict()))
+		doc.add_to_transit = 0
 	elif source_type == "BOM":
 		qty = options["qty"] or 1
 		if purpose in ("Disassemble", "Manufacture", "Repack", "Material Transfer for Manufacture", "Material Consumption for Manufacture"):
@@ -381,7 +382,7 @@ def make_source_doc(source_type, source_name, company, purpose, options=None):
 		doc = _as_document(get_items_from_subcontract_order(source_name, target_doc=frappe.as_json(doc.as_dict())))
 	elif source_type in INWARD_SOURCE_TYPES:
 		method = {
-			"Subcontracting Inward Order — Receive from Customer": "make_stock_entry_inward",
+			"Subcontracting Inward Order — Receive from Customer": "make_rm_stock_entry_inward",
 			"Subcontracting Inward Order — Return Raw Material to Customer": "make_rm_return",
 			"Subcontracting Inward Order — Subcontracting Delivery": "make_subcontracting_delivery",
 			"Subcontracting Inward Order — Subcontracting Return": "make_subcontracting_return",
