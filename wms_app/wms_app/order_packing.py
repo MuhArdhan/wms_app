@@ -9,7 +9,11 @@ from frappe.utils import cint, flt, get_datetime, now_datetime
 
 from wms_app.wms_app.pick_list_scan import format_duration_id
 from wms_app.wms_app.scan_history import record_history
-from wms_app.wms_app.scan_uom import conversion_factor
+from wms_app.wms_app.scan_uom import (
+	conversion_factor,
+	mark_mother_labels_empty,
+	validate_product_qr_codes,
+)
 from wms_app.wms_app.stock_entry_scan import (
 	_idempotency_get,
 	_idempotency_set,
@@ -69,6 +73,51 @@ def _require_order_pack_write():
 		frappe.throw(_("Tidak ada izin membaca Delivery Note."), frappe.PermissionError)
 	if not frappe.has_permission("Packing Slip", "create") or not frappe.has_permission("Packing Slip", "submit"):
 		frappe.throw(_("Tidak ada izin membuat dan men-submit Packing Slip."), frappe.PermissionError)
+
+
+def _has_pack_state_column(doctype):
+	has_column = getattr(frappe.db, "has_column", None)
+	return bool(callable(has_column) and has_column(doctype, "custom_scanner_pack_state"))
+
+
+def _user_full_name(user, cache=None):
+	user = str(user or "").strip()
+	if not user:
+		return ""
+	if cache is not None and user in cache:
+		return cache[user]
+	name = ""
+	try:
+		name = frappe.db.get_value("User", user, "full_name") or user
+	except Exception:
+		name = user
+	if cache is not None:
+		cache[user] = name
+	return name
+
+
+def _parse_pack_state(raw, expected_modified=None):
+	if not raw:
+		return None
+	try:
+		data = json.loads(raw) if isinstance(raw, str) else raw
+	except (TypeError, ValueError):
+		return None
+	if not isinstance(data, dict) or not isinstance(data.get("boxes"), list):
+		return None
+	if expected_modified is not None and str(data.get("modified") or "") != str(expected_modified):
+		return None
+	if not any(isinstance(b, dict) and b.get("scans") for b in data["boxes"]):
+		return None
+	return data
+
+
+def _write_pack_state(doctype, name, payload):
+	if not _has_pack_state_column(doctype):
+		return False
+	raw = json.dumps(payload, ensure_ascii=False) if payload else ""
+	frappe.db.set_value(doctype, name, "custom_scanner_pack_state", raw, update_modified=False)
+	return True
 
 
 def _default_package_type(group):
@@ -186,15 +235,18 @@ def _list_wpl_orders(query):
 			[PACKING_LIST, field, "like", pattern]
 			for field in ("name", "sales_order", "customer", "fulfillment_run", "pick_list")
 		]
+	wpl_fields = [
+		"name", "company", "fulfillment_run", "fulfillment_group",
+		"sales_order", "customer", "pick_list", "packing_date",
+		"modified", "total_packages", "packing_started_at", "packed_by",
+	]
+	if _has_pack_state_column(PACKING_LIST):
+		wpl_fields.append("custom_scanner_pack_state")
 	wpls = frappe.get_list(
 		PACKING_LIST,
 		filters=filters,
 		or_filters=or_filters,
-		fields=[
-			"name", "company", "fulfillment_run", "fulfillment_group",
-			"sales_order", "customer", "pick_list", "packing_date",
-			"modified", "total_packages", "packing_started_at",
-		],
+		fields=wpl_fields,
 		order_by="modified desc",
 		limit_page_length=40,
 	)
@@ -234,11 +286,18 @@ def _list_wpl_orders(query):
 			run_statuses[r.name] = r.status or ""
 
 	out = []
+	user_name_cache = {}
 	for w in wpls:
 		line_count = len(row_keys_by_wpl.get(w.name, ()))
 		if line_count == 0:
 			continue
 		group = w.fulfillment_group or "Dry"
+		saved_state = _parse_pack_state(w.get("custom_scanner_pack_state"), w.modified)
+		active_user = (saved_state.get("updated_by") if saved_state else "") or (
+			(w.get("packed_by") or "") if w.get("packing_started_at") else ""
+		)
+		active_name = (saved_state.get("updated_by_name") if saved_state else "") or _user_full_name(active_user, user_name_cache)
+		draft_scans = sum(len(b.get("scans") or []) for b in (saved_state.get("boxes") or [])) if saved_state else 0
 		out.append({
 			"mode": "wpl",
 			"name": w.name,
@@ -255,6 +314,9 @@ def _list_wpl_orders(query):
 			"unpacked_rows": line_count,
 			"total_packages": cint(w.total_packages or 1),
 			"packing_started_at": str(w.packing_started_at) if w.packing_started_at else "",
+			"active_packer": active_name,
+			"active_packer_user": active_user,
+			"draft_scan_count": draft_scans,
 			"has_dry": group != "Frozen",
 			"has_frozen": group == "Frozen",
 		})
@@ -283,6 +345,8 @@ def list_orders(query=""):
 	fields = ["name", "company", "customer", "customer_name", "posting_date", "modified"]
 	if has_fulfillment:
 		fields.append("custom_fulfillment_run")
+	if _has_pack_state_column("Delivery Note"):
+		fields.append("custom_scanner_pack_state")
 
 	dns = frappe.get_list(
 		"Delivery Note",
@@ -319,6 +383,7 @@ def list_orders(query=""):
 			runs_by_name[r.name] = r
 
 	out = []
+	user_name_cache = {}
 	for d in dns:
 		unpacked = items_by_dn.get(d.name)
 		if not unpacked:
@@ -330,6 +395,10 @@ def list_orders(query=""):
 			so_list.insert(0, run.sales_order)
 		has_dry = any(run and run.dry_pick_list and r.against_pick_list == run.dry_pick_list for r in unpacked)
 		has_frozen = any(run and run.frozen_pick_list and r.against_pick_list == run.frozen_pick_list for r in unpacked)
+		saved_state = _parse_pack_state(d.get("custom_scanner_pack_state"), d.modified)
+		active_user = saved_state.get("updated_by") if saved_state else ""
+		active_name = (saved_state.get("updated_by_name") if saved_state else "") or _user_full_name(active_user, user_name_cache)
+		draft_scans = sum(len(b.get("scans") or []) for b in (saved_state.get("boxes") or [])) if saved_state else 0
 		out.append({
 			"mode": "dn",
 			"name": d.name,
@@ -342,6 +411,9 @@ def list_orders(query=""):
 			"run_status": run.status if run else "",
 			"sales_orders": so_list,
 			"unpacked_rows": len(unpacked),
+			"active_packer": active_name,
+			"active_packer_user": active_user,
+			"draft_scan_count": draft_scans,
 			"has_dry": bool(has_dry),
 			"has_frozen": bool(has_frozen),
 		})
@@ -399,6 +471,7 @@ def _get_wpl_order(wpl_name):
 		})
 
 	started_at = getattr(wpl, "packing_started_at", None)
+	saved_draft = _parse_pack_state(getattr(wpl, "custom_scanner_pack_state", None), wpl.modified)
 	return {
 		"mode": "wpl",
 		"name": wpl.name,
@@ -416,6 +489,7 @@ def _get_wpl_order(wpl_name):
 		"existing_slip_count": 0,
 		"packing_started_at": str(started_at) if started_at else "",
 		"packed_by": getattr(wpl, "packed_by", None) or "",
+		"saved_draft": saved_draft,
 		"can_submit": bool(
 			frappe.has_permission(PACKING_LIST, "write") and frappe.has_permission(PACKING_LIST, "submit")
 		),
@@ -481,6 +555,7 @@ def get_order(delivery_note=None, packing_list=None):
 	if run_doc and run_doc.sales_order and run_doc.sales_order not in so_list:
 		so_list.insert(0, run_doc.sales_order)
 
+	saved_draft = _parse_pack_state(getattr(dn, "custom_scanner_pack_state", None), dn.modified)
 	return {
 		"mode": "dn",
 		"name": dn.name,
@@ -494,10 +569,97 @@ def get_order(delivery_note=None, packing_list=None):
 		"allow_cross_group_packing": allow_cross,
 		"next_case_no": next_case_no,
 		"existing_slip_count": len(existing_slips),
+		"saved_draft": saved_draft,
 		"can_submit": bool(
 			frappe.has_permission("Packing Slip", "create") and frappe.has_permission("Packing Slip", "submit")
 		),
 		"items": rows,
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def save_progress(delivery_note=None, packing_list=None, modified=None, boxes=None):
+	"""Persist in-progress packing boxes on the server so another device can resume and see active packer."""
+	target = str(packing_list or delivery_note or "").strip()
+	is_wpl = _has_wpl_schema() and bool(packing_list or (target and frappe.db.exists(PACKING_LIST, target)))
+	doctype = PACKING_LIST if is_wpl else "Delivery Note"
+	if is_wpl:
+		_require_wpl_read()
+	else:
+		_require_order_pack_read()
+	if not target or not frappe.db.exists(doctype, target):
+		frappe.throw(_("{0} {1} tidak ditemukan.").format(doctype, frappe.bold(target or "")))
+	if not _has_pack_state_column(doctype):
+		return {"saved": False, "scan_count": 0}
+
+	if isinstance(boxes, str):
+		try:
+			boxes = json.loads(boxes)
+		except (TypeError, ValueError):
+			frappe.throw(_("Data box packing tidak valid."))
+	if boxes is None:
+		boxes = []
+	if not isinstance(boxes, list) or len(boxes) > 200:
+		frappe.throw(_("Data box packing tidak valid."))
+
+	current = frappe.db.get_value(doctype, target, ["modified", "docstatus"], as_dict=True, for_update=True)
+	if not current or current.docstatus != 0 or str(current.modified) != str(modified):
+		frappe.throw(_("Dokumen telah berubah di perangkat lain atau ERPNext. Muat ulang terlebih dahulu."))
+
+	sanitized_boxes = []
+	total_scans = 0
+	for idx, box in enumerate(boxes, start=1):
+		if not isinstance(box, dict):
+			continue
+		cat = "Frozen" if str(box.get("category") or "").strip().lower() == "frozen" else "Dry"
+		clean_scans = []
+		for scan in box.get("scans") or []:
+			if not isinstance(scan, dict):
+				continue
+			qty = flt(scan.get("qty"), 6)
+			if not math.isfinite(qty) or qty <= 0:
+				continue
+			total_scans += 1
+			if total_scans > 5000:
+				frappe.throw(_("Jumlah scan packing terlalu banyak."))
+			clean_scans.append({
+				"dn_detail": str(scan.get("dn_detail") or "")[:140],
+				"pick_list_item": str(scan.get("pick_list_item") or scan.get("dn_detail") or "")[:140],
+				"item_code": str(scan.get("item_code") or "")[:140],
+				"item_name": str(scan.get("item_name") or "")[:200],
+				"batch_no": str(scan.get("batch_no") or "")[:140],
+				"qty": qty,
+				"uom": str(scan.get("uom") or "")[:60],
+				"qr_value": str(scan.get("qr_value") or "")[:500],
+			})
+		sanitized_boxes.append({
+			"id": cint(box.get("id")) or idx,
+			"caseNo": cint(box.get("caseNo")) or idx,
+			"category": cat,
+			"scans": clean_scans,
+		})
+
+	actor = _current_user()
+	actor_name = _user_full_name(actor)
+	now_str = str(now_datetime())
+	payload = (
+		{
+			"modified": str(current.modified),
+			"updated_by": actor,
+			"updated_by_name": actor_name,
+			"updated_at": now_str,
+			"boxes": sanitized_boxes,
+		}
+		if total_scans > 0
+		else None
+	)
+	_write_pack_state(doctype, target, payload)
+	return {
+		"saved": True,
+		"updated_by": actor if total_scans > 0 else "",
+		"updated_by_name": actor_name if total_scans > 0 else "",
+		"updated_at": now_str if total_scans > 0 else "",
+		"scan_count": total_scans,
 	}
 
 
@@ -612,14 +774,8 @@ def _submit_wpl_packing(wpl_name, modified, boxes, request_key=None):
 			if allocated_by_key[key] > base["target_qty"] + EPS:
 				frappe.throw(_("Total qty packing untuk {0} melebihi target Pick List.").format(base["item_code"]))
 			merged[key] = flt(merged.get(key, 0.0) + qty, 6)
-			for qr in raw_it.get("qr_values") or []:
-				qr_str = str(qr or "").strip()
-				if not qr_str:
-					continue
-				if qr_str in seen_qr:
-					frappe.throw(_("QR {0} tercatat lebih dari sekali pada proses packing ini.").format(qr_str))
-				seen_qr.add(qr_str)
-				box_qrs.append(qr_str)
+			raw_qrs = [str(qr or "").strip() for qr in (raw_it.get("qr_values") or []) if str(qr or "").strip()]
+			box_qrs.extend(validate_product_qr_codes(raw_qrs, base["item_code"], base["batch_no"], seen_qr))
 
 		validated_boxes.append({
 			"package_no": box_idx,
@@ -698,8 +854,11 @@ def _submit_wpl_packing(wpl_name, modified, boxes, request_key=None):
 	wpl.packing_duration_seconds = max(0, int((finished_at - started_at).total_seconds()))
 	wpl.packing_duration_label = format_duration_id(wpl.packing_duration_seconds)
 
+	if _has_pack_state_column(PACKING_LIST) and getattr(wpl, "meta", None) and wpl.meta.has_field("custom_scanner_pack_state"):
+		wpl.custom_scanner_pack_state = ""
 	wpl.save()
 	wpl.submit()
+	mark_mother_labels_empty(seen_qr)
 
 	run_name = getattr(wpl, "fulfillment_run", None) or ""
 	run_status = ""
@@ -867,14 +1026,10 @@ def submit_packing(delivery_note=None, modified=None, boxes=None, request_key=No
 			if allocated_by_row[dn_detail] > remaining_by_row[dn_detail] + 1e-6:
 				frappe.throw(_("Total qty packing untuk {0} melebihi sisa Delivery Note.").format(dn_row.item_code))
 			merged[dn_detail] = flt(merged.get(dn_detail, 0.0) + qty, 6)
-			for qr in raw_it.get("qr_values") or []:
-				qr_str = str(qr or "").strip()
-				if not qr_str:
-					continue
-				if qr_str in seen_qr:
-					frappe.throw(_("QR {0} tercatat lebih dari sekali pada proses packing ini.").format(qr_str))
-				seen_qr.add(qr_str)
-				box_qrs.append(qr_str)
+			raw_qrs = [str(qr or "").strip() for qr in (raw_it.get("qr_values") or []) if str(qr or "").strip()]
+			box_qrs.extend(
+				validate_product_qr_codes(raw_qrs, dn_row.item_code, getattr(dn_row, "batch_no", None) or "", seen_qr)
+			)
 
 		validated_boxes.append({
 			"case_no": next_case_no + len(validated_boxes),
@@ -929,22 +1084,23 @@ def submit_packing(delivery_note=None, modified=None, boxes=None, request_key=No
 			"category": box["category"],
 			"item_count": len(box["items"]),
 		})
+	mark_mother_labels_empty(seen_qr)
 
 	prev_dry = cint(getattr(dn, "custom_dry_packages", 0)) if dn.meta.has_field("custom_dry_packages") else 0
 	prev_frozen = cint(getattr(dn, "custom_frozen_packages", 0)) if dn.meta.has_field("custom_frozen_packages") else 0
 	total_dry = prev_dry + new_dry
 	total_frozen = prev_frozen + new_frozen
+	dn_updates = {}
 	if dn.meta.has_field("custom_dry_packages") and dn.meta.has_field("custom_frozen_packages") and dn.meta.has_field("custom_total_packages"):
-		frappe.db.set_value(
-			"Delivery Note",
-			dn.name,
-			{
-				"custom_dry_packages": total_dry,
-				"custom_frozen_packages": total_frozen,
-				"custom_total_packages": total_dry + total_frozen,
-			},
-			update_modified=False,
-		)
+		dn_updates.update({
+			"custom_dry_packages": total_dry,
+			"custom_frozen_packages": total_frozen,
+			"custom_total_packages": total_dry + total_frozen,
+		})
+	if dn.meta.has_field("custom_scanner_pack_state"):
+		dn_updates["custom_scanner_pack_state"] = ""
+	if dn_updates:
+		frappe.db.set_value("Delivery Note", dn.name, dn_updates, update_modified=False)
 
 	dn.reload()
 	fully_packed = bool(dn.items) and all(flt(item.packed_qty) >= flt(item.qty) - 1e-6 for item in dn.items)

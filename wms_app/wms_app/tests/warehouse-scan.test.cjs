@@ -14,7 +14,8 @@ function makeNode(tag = 'div') {
   const node = {
     tagName: tag.toUpperCase(),
     id: '',
-    className: '',
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(n => classes.add(n)); },
     value: '',
     textContent: '',
     innerHTML: '',
@@ -72,7 +73,7 @@ function harness(handlers = {}) {
     }
     return elements.get(id);
   };
-  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'history-panel', 'settings-panel', 'scanner-settings-panel', 'mother-unpack-modal', 'pickcheck-done-modal', 'status']) {
+  for (const id of ['camera-modal', 'source-modal', 'review-modal', 'history-panel', 'settings-panel', 'scanner-settings-panel', 'mother-unpack-modal', 'pickcheck-done-modal', 'alert-modal', 'status']) {
     getEl(id).classList.add('hidden');
   }
   const OptionCtor = function (text, value) {
@@ -166,7 +167,11 @@ window.test = {
   save,
   openPickCheckDoc,
   resolvePickCheckScan,
+  loadOrderPackList,
   openOrderPack,
+  clearOrderPack,
+  resetOrderPackBoxes,
+  undoOrderPackLastScan,
   resolveOrderPackScan,
   submitOrderPack,
   openReview,
@@ -1441,6 +1446,184 @@ test('Pick List Print Label modal issues and reprints Barcode Item labels via WM
   assert.equal(reprintCalls.length, 1);
   assert.deepEqual(JSON.parse(reprintCalls[0].serial_names), ['PQR-EXIST-1']);
   assert.equal(clickedLinks.length, 2);
+});
+
+test('Error message opens blocking alert popup while success uses floating toast', async () => {
+  const app = harness({
+    get_order: async () => ({
+      mode: 'dn', name: 'DN-ALERT-1', company: 'Test Co', customer: 'Cust', customer_name: 'Cust',
+      modified: '2026-12-24', next_case_no: 1, allow_cross_group_packing: false, can_submit: true,
+      items: [{ dn_detail: 'row-1', idx: 1, item_code: 'BB260023', item_name: 'Ragi Basah', batch_no: '', uom: 'Kg', stock_uom: 'g', conversion_factor: 1000, qty: 2, packed_qty: 0, remaining_qty: 2, remaining_stock_qty: 2000, category: 'Dry' }],
+    }),
+    lookup_item: async ({ code }) => {
+      if (code === 'BB260023') return { item_code: 'BB260023', item_name: 'Ragi Basah', uom: 'Kg', stock_uom: 'g', conversion_factor: 1000, scan_qty: 1, explicit_uom: false, label_type: 'Barcode', batch_no: '' };
+      throw new Error('Barcode tidak ditemukan.');
+    },
+  });
+  app.getEl('alert-modal').classList.add('hidden');
+  await app.api.openOrderPack('DN-ALERT-1');
+
+  app.getEl('orderpack-manual-input').value = 'BB260023';
+  await app.listeners.get('orderpack-manual-add:click')();
+  assert.equal(app.getEl('status').classList.contains('hidden'), false);
+  assert.equal(app.getEl('status').classList.contains('success'), true);
+  assert.match(app.getEl('status').textContent, /Ragi Basah \+1 Kg/);
+  assert.equal(app.getEl('alert-modal').classList.contains('hidden'), true);
+  app.listeners.get('status:click')();
+  assert.equal(app.getEl('status').classList.contains('hidden'), true);
+
+  app.getEl('orderpack-manual-input').value = 'BAD-CODE';
+  await app.listeners.get('orderpack-manual-add:click')();
+  assert.equal(app.getEl('alert-modal').classList.contains('hidden'), false);
+  assert.equal(app.getEl('alert-message').textContent, 'Barcode tidak ditemukan.');
+  assert.equal(app.getEl('status').classList.contains('error'), true);
+  assert.equal(app.getEl('status').classList.contains('hidden'), true);
+
+  app.listeners.get('alert-ok:click')();
+  assert.equal(app.getEl('alert-modal').classList.contains('hidden'), true);
+});
+
+test('Order Packing sorts pending items first, shows remaining in camera prompt, and confirms via review modal', async () => {
+  const submitted = [];
+  const app = harness({
+    get_order: async () => ({
+      mode: 'dn', name: 'DN-UX-1', company: 'Test Co', customer: 'RS Test', customer_name: 'RS Test',
+      modified: '2026-12-24', next_case_no: 1, allow_cross_group_packing: false, can_submit: true,
+      items: [
+        { dn_detail: 'row-1', idx: 1, item_code: 'BB260023', item_name: 'Ragi Basah', batch_no: '', uom: 'Kg', stock_uom: 'g', conversion_factor: 1000, qty: 1, packed_qty: 0, remaining_qty: 1, remaining_stock_qty: 1000, category: 'Dry' },
+        { dn_detail: 'row-2', idx: 2, item_code: 'BB260025', item_name: 'Susu Dough', batch_no: '', uom: 'zak', stock_uom: 'g', conversion_factor: 25000, qty: 1, packed_qty: 0, remaining_qty: 1, remaining_stock_qty: 25000, category: 'Dry' },
+      ],
+    }),
+    lookup_item: async ({ code }) => {
+      if (code === 'BB260023') return { item_code: 'BB260023', item_name: 'Ragi Basah', uom: 'Kg', stock_uom: 'g', conversion_factor: 1000, scan_qty: 1, explicit_uom: false, label_type: 'Barcode', batch_no: '' };
+      if (code === 'BB260025') return { item_code: 'BB260025', item_name: 'Susu Dough', uom: 'zak', stock_uom: 'g', conversion_factor: 25000, scan_qty: 1, explicit_uom: false, label_type: 'Barcode', batch_no: '' };
+      throw new Error('Barcode atau QR tidak terdaftar di sistem.');
+    },
+    submit_packing: async (args) => {
+      submitted.push(args);
+      return { mode: 'dn', delivery_note: args.delivery_note, packing_slips: [{ name: 'MAT-PAC-9', case_no: 1 }], total_packages: 1, fully_packed: true };
+    },
+    list_orders: async () => [],
+    get_dashboard_counts: async () => ({ pending_transfers: 0, pending_picks: 0, pending_receipts: 0, pending_packings: 0 }),
+  });
+
+  app.context.location.hash = '#orderpack';
+  app.listeners.get('choose-orderpack:click')();
+  await app.api.openOrderPack('DN-UX-1');
+
+  // Scan first item (Ragi Basah complete) -> incomplete item (Susu Dough) must move to top
+  await app.api.resolveOrderPackScan('BB260023');
+  const rowsAfterFirst = app.getEl('orderpack-guide-list').children;
+  assert.equal(rowsAfterFirst.length, 2);
+  assert.equal(rowsAfterFirst[0].classList.contains('done'), false);
+  assert.equal(rowsAfterFirst[1].classList.contains('done'), true);
+  assert.match(app.getEl('camera-expected').textContent, /Box #1 \(Dry\).*Sisa: Susu Dough \(1 zak\)/);
+  assert.equal(app.getEl('camera-expected').classList.contains('done'), false);
+
+  // Scan second item -> all complete -> camera expected marks done, submit opens review modal first
+  await app.api.resolveOrderPackScan('BB260025');
+  assert.match(app.getEl('camera-expected').textContent, /Semua barang lengkap/);
+  assert.equal(app.getEl('camera-expected').classList.contains('done'), true);
+
+  app.listeners.get('orderpack-submit:click')();
+  assert.equal(submitted.length, 0, 'clicking submit opens confirmation modal before sending');
+  assert.equal(app.getEl('review-modal').classList.contains('hidden'), false);
+  assert.equal(app.getEl('review-modal').dataset.kind, 'orderpack');
+  assert.equal(app.getEl('confirm-review').textContent, 'Ya, buat Packing Slip');
+
+  await app.listeners.get('confirm-review:click')();
+  assert.equal(submitted.length, 1);
+  assert.equal(app.getEl('review-modal').classList.contains('hidden'), true);
+});
+
+test('Pick List allows multiple batches on one row, lists both batches, and notes auto-split on review', async () => {
+  const savedPayloads = [];
+  const app = harness({
+    lookup_item: async ({ code }) => ({
+      item_code: 'BB-RAGI', item_name: 'Ragi Basah', uom: 'Kg', stock_uom: 'g',
+      conversion_factor: 1000, scan_qty: 1, explicit_uom: false, label_type: 'Unit',
+      has_batch_no: 1, batch_no: code === 'QR-A' ? 'BATCH-A' : 'BATCH-B', qr_value: code,
+    }),
+    validate_source_scan: async () => ({ ok: true }),
+    save_progress: async (args) => {
+      savedPayloads.push(args);
+      return {
+        name: 'PL-MB-1', company: 'Test Co', purpose: 'Delivery', modified: '2026-12-24',
+        items: [{ name: 'ROW-1', item_code: 'BB-RAGI', item_name: 'Ragi Basah', warehouse: 'Gudang Utama - TC', qty: 2, stock_qty: 2000, uom: 'Kg', conversion_factor: 1000 }],
+        scans: args.scans.map(s => ({ ...s, batch_no: s.code === 'QR-A' ? 'BATCH-A' : 'BATCH-B', qr_value: s.code })),
+      };
+    },
+  });
+
+  app.api.setPickDraft({
+    name: 'PL-MB-1', company: 'Test Co', purpose: 'Delivery', modified: '2026-12-24',
+    items: [{ name: 'ROW-1', item_code: 'BB-RAGI', item_name: 'Ragi Basah', warehouse: 'Gudang Utama - TC', qty: 2, stock_qty: 2000, uom: 'Kg', conversion_factor: 1000 }],
+    scans: [],
+  });
+
+  await app.api.resolvePickScan('QR-A');
+  await app.api.resolvePickScan('QR-B');
+  assert.equal(app.api.getPickScans().length, 2);
+  const rowText = app.getEl('pick-guide-list').children[0].children.map(c => c.textContent).join(' ');
+  assert.match(rowText, /Batch: BATCH-A, BATCH-B/);
+
+  app.api.openReview('pick');
+  const reviewText = app.getEl('review-content').children.map(c => c.textContent).join('\n');
+  assert.match(reviewText, /BATCH-A, BATCH-B \(pecah otomatis\)/);
+});
+
+test('Order Packing shows active packer badge, restores server draft first, and syncs progress via save_progress', async () => {
+  const synced = [];
+  const app = harness({
+    list_orders: async () => ([{
+      mode: 'dn', name: 'DN-SYNC-1', company: 'Test Co', customer: 'RS Test', customer_name: 'RS Test',
+      posting_date: '2026-12-24', modified: '2026-12-24 10:00:00', unpacked_rows: 1,
+      active_packer: 'Budi Packer', active_packer_user: 'budi@ropi.co.id', draft_scan_count: 1,
+      has_dry: true, has_frozen: false,
+    }]),
+    get_order: async () => ({
+      mode: 'dn', name: 'DN-SYNC-1', company: 'Test Co', customer: 'RS Test', customer_name: 'RS Test',
+      modified: '2026-12-24 10:00:00', next_case_no: 1, allow_cross_group_packing: false, can_submit: true,
+      saved_draft: {
+        modified: '2026-12-24 10:00:00', updated_by: 'budi@ropi.co.id', updated_by_name: 'Budi Packer',
+        boxes: [{
+          id: 1, caseNo: 1, category: 'Dry',
+          scans: [{ dn_detail: 'row-1', item_code: 'BB260023', item_name: 'Ragi Basah', batch_no: '', qty: 1, uom: 'Kg', qr_value: 'QR-1' }],
+        }],
+      },
+      items: [{ dn_detail: 'row-1', idx: 1, item_code: 'BB260023', item_name: 'Ragi Basah', batch_no: '', uom: 'Kg', stock_uom: 'g', conversion_factor: 1000, qty: 2, packed_qty: 0, remaining_qty: 2, remaining_stock_qty: 2000, category: 'Dry' }],
+    }),
+    lookup_item: async () => ({
+      item_code: 'BB260023', item_name: 'Ragi Basah', uom: 'Kg', stock_uom: 'g',
+      conversion_factor: 1000, scan_qty: 1, explicit_uom: false, label_type: 'Unit', qr_value: 'QR-2',
+    }),
+    save_progress: async (args) => {
+      synced.push(args);
+      return { saved: true, scan_count: args.boxes.reduce((s, b) => s + b.scans.length, 0) };
+    },
+  });
+
+  await app.api.loadOrderPackList();
+  const card = app.getEl('orderpack-doc-list').children[0];
+  const flatten = (n) => [n.textContent || '', ...(n.children || []).flatMap(flatten)].join(' ');
+  const cardText = flatten(card);
+  assert.match(cardText, /Dipacking: Budi Packer/);
+  assert.match(cardText, /1 scan tersimpan di server/);
+  assert.match(cardText, /Lanjutkan Packing/);
+
+  await app.api.openOrderPack('DN-SYNC-1');
+  assert.equal(app.api.orderPackBoxes()[0].scans.length, 1, 'restored scan from server draft');
+  assert.match(app.getEl('status').textContent, /Melanjutkan progres packing dari Budi Packer \(1 scan\)/);
+  assert.equal(synced.length, 0, 'opening a draft does not re-post save_progress');
+
+  await app.api.resolveOrderPackScan('QR-2');
+  assert.equal(synced.length, 1);
+  assert.equal(synced[0].delivery_note, 'DN-SYNC-1');
+  assert.equal(synced[0].boxes[0].scans.length, 2);
+
+  app.api.resetOrderPackBoxes();
+  assert.equal(synced.length, 2);
+  assert.equal(synced[1].boxes[0].scans.length, 0);
 });
 
 

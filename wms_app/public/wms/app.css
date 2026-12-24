@@ -308,6 +308,33 @@ details:not(.history-entry):not(.pick-customer-group)>summary:hover::after{backg
 .status.error{background:var(--danger-soft);color:var(--danger-ink);border-color:rgb(185 28 28 / 24%);border-left-color:var(--danger)}
 .status.success{background:var(--ok-soft);color:var(--ok-ink);border-color:rgb(4 120 87 / 24%);border-left-color:var(--ok)}
 
+/* Global Floating Toast (#status) */
+#status.status{
+  position:fixed;
+  top:calc(62px + env(safe-area-inset-top,0px));
+  left:50%;transform:translateX(-50%);
+  width:min(calc(100% - 24px),500px);
+  margin:0;padding:12px 16px;
+  z-index:55;
+  border-radius:var(--r-lg);
+  background:var(--scan);color:#fff;
+  border:1px solid rgb(255 255 255 / 16%);
+  box-shadow:var(--shadow-float);
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;
+  animation:wms-toast-in .18s ease-out;
+}
+#status.status::before{
+  content:'';flex:none;width:18px;height:18px;
+  background-repeat:no-repeat;background-position:center;background-size:18px 18px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393C5FD' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E");
+}
+#status.status.success{background:var(--ok-hover);color:#fff;border-color:rgb(255 255 255 / 18%)}
+#status.status.success::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A7F3D0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+@keyframes wms-toast-in{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+
 /* Login Overlay */
 #login{
   position:fixed;inset:0;z-index:40;background:var(--bg);
@@ -469,6 +496,7 @@ body.scanner-hardware-only #camera-button,
 body.scanner-hardware-only #pickcheck-camera-button,
 body.scanner-hardware-only #pick-camera-button,
 body.scanner-hardware-only #orderpack-camera-button,
+body.scanner-hardware-only #opname-camera-button,
 body.scanner-hardware-only #delivery-camera-button,
 body.scanner-hardware-only #packing-camera-button{display:none!important}
 
@@ -484,10 +512,13 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
 .wms-bottom-dock button,.screen-submit-dock button{
   flex:1;min-height:50px;margin:0;font-size:14.5px;font-weight:700;border-radius:var(--r-md);
 }
-.wms-bottom-dock #camera-button{background:var(--scan);color:#fff}
-.wms-bottom-dock #camera-button:hover:not(:disabled){background:var(--scan-hover)}
-.wms-bottom-dock #save{background:var(--ok);color:#fff}
-.wms-bottom-dock #save:hover:not(:disabled){background:var(--ok-hover)}
+.wms-bottom-dock #camera-button,.wms-bottom-dock #pick-camera-button,.wms-bottom-dock #orderpack-camera-button,.wms-bottom-dock #pickcheck-camera-button,.wms-bottom-dock #opname-camera-button{
+  flex:0 0 auto;width:auto;min-width:112px;padding:0 18px;
+  background:var(--scan);color:#fff;
+}
+.wms-bottom-dock #camera-button:hover:not(:disabled),.wms-bottom-dock #pick-camera-button:hover:not(:disabled),.wms-bottom-dock #orderpack-camera-button:hover:not(:disabled),.wms-bottom-dock #pickcheck-camera-button:hover:not(:disabled),.wms-bottom-dock #opname-camera-button:hover:not(:disabled){background:var(--scan-hover)}
+.wms-bottom-dock #save,.wms-bottom-dock #pick-save,.wms-bottom-dock #orderpack-submit,.wms-bottom-dock #pickcheck-finish,.wms-bottom-dock #opname-review-btn{flex:1;width:auto;background:var(--ok);color:#fff}
+.wms-bottom-dock #save:hover:not(:disabled),.wms-bottom-dock #pick-save:hover:not(:disabled),.wms-bottom-dock #orderpack-submit:hover:not(:disabled),.wms-bottom-dock #pickcheck-finish:hover:not(:disabled),.wms-bottom-dock #opname-review-btn:hover:not(:disabled){background:var(--ok-hover)}
 #stock[data-action="issue"] .wms-bottom-dock #save:not(:disabled){background:var(--danger)}
 #stock[data-action="issue"] .wms-bottom-dock #save:not(:disabled):hover{background:var(--danger-hover)}
 
@@ -668,19 +699,14 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
   background:var(--ok-soft);border:1px solid rgb(4 120 87 / 32%);border-left:4px solid var(--ok);
   color:var(--ok-ink);font-weight:750;text-align:center;
 }
-#pickcheck #pickcheck-finish{margin-top:10px;width:100%;background:var(--ok);color:#fff}
-#pickcheck #pickcheck-finish:hover:not(:disabled){background:var(--ok-hover)}
-#pickcheck-camera-button,#pick-camera-button,#orderpack-camera-button,#opname-camera-button,#delivery-camera-button,#packing-camera-button{
+#delivery-camera-button,#packing-camera-button{
   background:var(--scan);color:#fff;min-height:50px;width:100%;font-weight:700;
 }
-#pickcheck-camera-button:hover:not(:disabled),
-#pick-camera-button:hover:not(:disabled),
-#orderpack-camera-button:hover:not(:disabled),
-#opname-camera-button:hover:not(:disabled),
 #delivery-camera-button:hover:not(:disabled),
 #packing-camera-button:hover:not(:disabled){background:var(--scan-hover)}
-#pick-save,#orderpack-submit{background:var(--ok);color:#fff;min-height:50px}
-#pick-save:hover:not(:disabled),#orderpack-submit:hover:not(:disabled){background:var(--ok-hover)}
+#orderpack-scan-section,#pickcheck-scan-section{padding:12px 14px}
+#orderpack-scan-section .stock-manual,#pickcheck-scan-section .stock-manual{margin-top:0}
+#orderpack-scan-section .hw-ready-banner:not(.hidden)+.stock-manual,#pickcheck-scan-section .hw-ready-banner:not(.hidden)+.stock-manual{margin-top:10px}
 
 /* Order Packing Box Controls (44px Touch Targets & Flattened Item List) */
 .orderpack-box-bar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-top:2px}
@@ -901,8 +927,6 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
   border-bottom:1px solid var(--border);color:var(--ink);font-size:12.5px;
 }
 #opname .opname-draft-link:last-child{border-bottom:none}
-#opname #opname-review-btn{background:var(--ok);color:#fff;min-height:50px;margin-top:12px}
-#opname #opname-review-btn:hover:not(:disabled){background:var(--ok-hover)}
 
 /* Modals (Elevated Layer) */
 .source-modal,.camera-modal,#packing-print-modal{
@@ -923,6 +947,12 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
 #source-exploded-wrap{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;color:var(--ink);font-size:13.5px}
 #source-exploded-wrap input{width:20px;height:20px;min-height:20px;margin:0;flex:none}
 #review-content{margin:12px 0;line-height:1.55;font-size:14px}
+.review-box-card{
+  margin-top:10px;padding:10px 12px;border-radius:var(--r-md);
+  background:var(--field);border:1px solid var(--border);
+}
+.review-box-card strong{display:block;font-size:13px;font-weight:750;color:var(--ink)}
+.review-box-card p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
 #mother-unpack-info{margin:10px 0;white-space:pre-line}
 
 /* Camera Modal */
@@ -967,6 +997,11 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
 .scan-step.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .scan-step.done{border-color:var(--ok);color:var(--ok-ink);background:var(--ok-soft)}
 .scan-expected{font-size:12.5px;color:var(--muted);line-height:1.45;margin:4px 0;overflow-wrap:anywhere}
+.scan-expected.done{
+  padding:7px 10px;border-radius:var(--r-md);
+  background:var(--ok-soft);color:var(--ok-ink);border:1px solid rgb(4 120 87 / 32%);
+  font-weight:700;
+}
 .camera-actions{display:flex;gap:8px;flex:none}
 .camera-actions #finish-camera{flex:1;background:var(--scan)}
 .camera-actions #finish-camera:hover:not(:disabled){background:var(--scan-hover)}
@@ -1040,6 +1075,39 @@ body.scanner-hardware-only #packing-camera-button{display:none!important}
 .pickcheck-done-items span{color:var(--muted);white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .pickcheck-done-actions,.packing-print-actions{display:flex;gap:8px;margin-top:14px}
 .pickcheck-done-actions button,.packing-print-actions button{flex:1}
+
+/* Poka-Yoke Error Alert Popup */
+#alert-modal{z-index:60}
+.alert-panel{
+  width:min(100%,400px);max-height:calc(100dvh - 32px);overflow:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:22px 20px 20px;box-shadow:var(--shadow-float);
+  text-align:center;
+  animation:wms-alert-in .16s ease-out;
+}
+.alert-panel:focus:not(:focus-visible){outline:none}
+.alert-badge{
+  width:52px;height:52px;border-radius:999px;margin:0 auto 12px;
+  display:grid;place-items:center;
+  background:var(--danger-soft);color:var(--danger);
+  border:2px solid var(--danger);
+}
+.alert-badge svg{width:26px;height:26px}
+.alert-panel h2{margin:0;font-size:1.1rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.alert-message{
+  margin:10px 0 0;font-size:14.5px;line-height:1.5;font-weight:500;
+  color:var(--ink);overflow-wrap:anywhere;white-space:pre-line;
+}
+.alert-actions{margin-top:18px;display:flex;gap:8px}
+.alert-actions #alert-ok{
+  flex:1;min-height:48px;font-size:15px;font-weight:750;
+  background:var(--danger);color:#fff;
+}
+.alert-actions #alert-ok:hover:not(:disabled){background:var(--danger-hover)}
+@keyframes wms-alert-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  #status.status,.alert-panel{animation:none}
+}
 
 .packing-print-panel{width:min(100%,420px)}
 .packing-print-intro{font-size:13px;margin:10px 0 14px}

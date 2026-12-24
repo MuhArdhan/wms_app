@@ -198,5 +198,5 @@ class TestMotherAndBarcodeResolution(unittest.TestCase):
 				mock.patch.object(self.api, "scan_barcode", side_effect=AssertionError("should not fall through to scan_barcode")),
 				mock.patch.object(self.api.frappe, "throw", side_effect=self._raise_val),
 			):
-				with self.assertRaisesRegex(ValueError, "not registered as a Product QR label"):
+				with self.assertRaisesRegex(ValueError, "tidak terdaftar sebagai label Product QR"):
 					self.api.resolve_item(code, "Test Co")

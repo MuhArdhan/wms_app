@@ -110,11 +110,15 @@ class OrderPackingTests(unittest.TestCase):
 				])
 
 			# Duplicate QR across boxes rejected
-			with self.assertRaisesRegex(ValueError, "lebih dari sekali"):
-				api.submit_packing("DN-0001", dn.modified, [
-					{"category": "Dry", "items": [{"dn_detail": "DNI-DRY-1", "item_code": "ITEM-DRY", "qty": 1, "qr_values": ["QR-1"]}]},
-					{"category": "Dry", "items": [{"dn_detail": "DNI-DRY-1", "item_code": "ITEM-DRY", "qty": 1, "qr_values": ["QR-1"]}]},
-				])
+			with patch.object(
+				api.frappe.db, "exists",
+				side_effect=lambda dt, name: False if dt == "DocType" and name in (api.PACKING_LIST, "Product QR Serial") else True,
+			):
+				with self.assertRaisesRegex(ValueError, "lebih dari sekali"):
+					api.submit_packing("DN-0001", dn.modified, [
+						{"category": "Dry", "items": [{"dn_detail": "DNI-DRY-1", "item_code": "ITEM-DRY", "qty": 1, "qr_values": ["QR-1"]}]},
+						{"category": "Dry", "items": [{"dn_detail": "DNI-DRY-1", "item_code": "ITEM-DRY", "qty": 1, "qr_values": ["QR-1"]}]},
+					])
 
 	def test_submit_packing_creates_slips_updates_dn_and_advances_run_to_ready(self):
 		dn = self._make_dn()
@@ -143,6 +147,10 @@ class OrderPackingTests(unittest.TestCase):
 			set_value=set_value_mock,
 		)
 
+		qr_registry = {
+			"QR-D1": {"item_code": "ITEM-DRY", "batch_no": "B-DRY", "label_type": "Mother", "status": "Sealed", "child_qty": 2, "remaining_child_qty": 2},
+			"QR-F1": {"item_code": "ITEM-FRZ", "batch_no": "B-FRZ", "label_type": "Unit", "status": "Sealed"},
+		}
 		with (
 			patch.object(api.frappe, "has_permission", return_value=True),
 			patch.object(api, "_idempotency_get", return_value=None),
@@ -152,6 +160,8 @@ class OrderPackingTests(unittest.TestCase):
 			patch.object(api.frappe, "new_doc", side_effect=fake_new_doc),
 			patch.object(api.frappe, "get_all", return_value=[]),
 			patch.object(api, "_load_profile_rules", return_value=(False, set(), set())),
+			patch("wms_app.wms_app.scan_uom.find_product_qr", side_effect=lambda code: qr_registry.get(code)),
+			patch.object(api, "mark_mother_labels_empty") as mark_empty,
 			patch.object(api, "record_history") as rec_hist,
 		):
 			res = api.submit_packing("DN-0001", dn.modified, [
@@ -174,6 +184,7 @@ class OrderPackingTests(unittest.TestCase):
 				{"custom_dry_packages": 1, "custom_frozen_packages": 1, "custom_total_packages": 2},
 				update_modified=False,
 			)
+			mark_empty.assert_called_once_with({"QR-D1", "QR-F1"})
 			rec_hist.assert_called_once()
 			idemp_set.assert_called_once_with("order_pack", "req-pack-12345", "DN-0001")
 
@@ -242,6 +253,10 @@ class OrderPackingTests(unittest.TestCase):
 			set_value=Mock(),
 		)
 
+		wpl_qr_registry = {
+			"QR-1": {"item_code": "ITEM-DRY", "batch_no": "B-DRY", "label_type": "Unit", "status": "Sealed"},
+			"QR-2": {"item_code": "ITEM-DRY", "batch_no": "B-DRY", "label_type": "Mother", "status": "Sealed", "child_qty": 1, "remaining_child_qty": 1},
+		}
 		with (
 			patch.object(api.frappe, "has_permission", return_value=True),
 			patch.object(api.frappe, "session", SimpleNamespace(user="packer@example.com")),
@@ -252,6 +267,8 @@ class OrderPackingTests(unittest.TestCase):
 			patch.object(api.frappe, "db", fake_db),
 			patch.object(api.frappe, "get_doc", side_effect=fake_get_doc),
 			patch.object(api.frappe, "get_all", return_value=[]),
+			patch("wms_app.wms_app.scan_uom.find_product_qr", side_effect=lambda code: wpl_qr_registry.get(code)),
+			patch.object(api, "mark_mother_labels_empty") as mark_empty,
 			patch.object(api, "record_history") as rec_hist,
 		):
 			loaded = api.get_order(packing_list="WPL-2026-00001")
@@ -282,6 +299,116 @@ class OrderPackingTests(unittest.TestCase):
 			self.assertTrue(all(it["is_verified"] == 1 for it in wpl.items))
 			wpl.save.assert_called_once()
 			wpl.submit.assert_called_once()
+			mark_empty.assert_called_once_with({"QR-1", "QR-2"})
 			run_doc.save.assert_called_once_with(ignore_permissions=True)
 			rec_hist.assert_called_once()
 			idemp_set.assert_called_once_with("order_pack_wpl", "req-wpl-12345", "WPL-2026-00001")
+
+	def test_submit_packing_rejects_unregistered_wrong_item_wrong_batch_and_empty_mother_qr(self):
+		dn = self._make_dn()
+		run_doc = self._make_run()
+		qr_registry = {
+			"QR-WRONG-ITEM": {"item_code": "OTHER-ITEM", "batch_no": "B-DRY", "label_type": "Unit", "status": "Sealed"},
+			"QR-WRONG-BATCH": {"item_code": "ITEM-DRY", "batch_no": "B-OTHER", "label_type": "Unit", "status": "Sealed"},
+			"QR-EMPTY-M": {"item_code": "ITEM-DRY", "batch_no": "B-DRY", "label_type": "Mother", "status": "Empty", "child_qty": 10, "remaining_child_qty": 0},
+		}
+		fake_db = SimpleNamespace(
+			exists=lambda dt, name: False if dt == "DocType" and name == api.PACKING_LIST else True,
+			has_column=lambda dt, col: True,
+			get_value=lambda dt, name, *a, **kw: SimpleNamespace(modified=dn.modified, docstatus=0) if dt == "Delivery Note" else run_doc.name,
+			set_value=Mock(),
+		)
+		with (
+			patch.object(api.frappe, "has_permission", return_value=True),
+			patch.object(api.frappe, "throw", side_effect=lambda msg, *a, **kw: (_ for _ in ()).throw(ValueError(msg))),
+			patch.object(api.frappe, "bold", side_effect=lambda v: str(v)),
+			patch.object(api, "_", side_effect=lambda t: t),
+			patch.object(api, "_idempotency_get", return_value=None),
+			patch.object(api.frappe, "db", fake_db),
+			patch.object(api.frappe, "get_doc", side_effect=lambda dt, n: run_doc if dt == api.FULFILLMENT_RUN else dn),
+			patch.object(api.frappe, "get_all", return_value=[]),
+			patch.object(api, "_load_profile_rules", return_value=(False, set(), set())),
+			patch("wms_app.wms_app.scan_uom.find_product_qr", side_effect=lambda code: qr_registry.get(code)),
+		):
+			for bad_qr, pattern in (
+				("QR-UNKNOWN", "belum terdaftar"),
+				("QR-WRONG-ITEM", "tidak cocok dengan Item"),
+				("QR-WRONG-BATCH", "tidak cocok dengan Batch"),
+				("QR-EMPTY-M", "sudah habis"),
+			):
+				with self.subTest(bad_qr=bad_qr):
+					with self.assertRaisesRegex(ValueError, pattern):
+						api.submit_packing("DN-0001", dn.modified, [
+							{"category": "Dry", "items": [{"dn_detail": "DNI-DRY-1", "item_code": "ITEM-DRY", "qty": 2, "qr_values": [bad_qr]}]},
+						])
+
+	def test_save_progress_persists_server_draft_and_surfaces_active_packer(self):
+		dn = self._make_dn()
+		run_doc = self._make_run()
+		stored_state = {}
+
+		def fake_set_value(dt, name, field, val=None, **kw):
+			if isinstance(field, dict):
+				stored_state.update(field)
+			else:
+				stored_state[field] = val
+
+		def fake_get_value(dt, name, fields=None, **kw):
+			if dt == "Delivery Note":
+				return SimpleNamespace(modified=dn.modified, docstatus=0)
+			if dt == "User" and name == "budi@ropi.co.id":
+				return "Budi Packer"
+			return None
+
+		fake_db = SimpleNamespace(
+			exists=lambda dt, name: False if dt == "DocType" and name == api.PACKING_LIST else True,
+			has_column=lambda dt, col: True,
+			get_value=fake_get_value,
+			set_value=fake_set_value,
+		)
+		boxes = [{
+			"id": 1, "caseNo": 1, "category": "Dry",
+			"scans": [{"dn_detail": "DNI-DRY-1", "item_code": "ITEM-DRY", "item_name": "Kopi Bubuk", "qty": 1, "uom": "Pack", "qr_value": "QR-D1"}],
+		}]
+		with (
+			patch.object(api.frappe, "has_permission", return_value=True),
+			patch.object(api.frappe, "session", SimpleNamespace(user="budi@ropi.co.id")),
+			patch.object(api.frappe, "db", fake_db),
+		):
+			res = api.save_progress(delivery_note="DN-0001", modified=dn.modified, boxes=boxes)
+			self.assertTrue(res["saved"])
+			self.assertEqual(res["scan_count"], 1)
+			self.assertEqual(res["updated_by_name"], "Budi Packer")
+			self.assertIn("custom_scanner_pack_state", stored_state)
+
+			# Verify get_order returns saved_draft and list_orders surfaces active_packer
+			dn.custom_scanner_pack_state = stored_state["custom_scanner_pack_state"]
+			dn_list_row = SimpleNamespace(
+				name="DN-0001", company="ROPI", customer="CUST-1", customer_name="Outlet Klaten",
+				posting_date="2026-12-24", modified=dn.modified,
+				custom_fulfillment_run="", custom_scanner_pack_state=stored_state["custom_scanner_pack_state"],
+			)
+			dn_list_row.get = lambda k, default=None: getattr(dn_list_row, k, default)
+			with (
+				patch.object(api.frappe, "get_doc", side_effect=lambda dt, n: run_doc if dt == api.FULFILLMENT_RUN else dn),
+				patch.object(api.frappe, "get_list", return_value=[dn_list_row]),
+				patch.object(api.frappe, "get_all", side_effect=lambda dt, **kw: (
+					[SimpleNamespace(parent="DN-0001", item_code="ITEM-DRY", qty=2, packed_qty=0, against_sales_order="SO-001", against_pick_list="")]
+					if dt == "Delivery Note Item" else []
+				)),
+				patch.object(api, "_load_profile_rules", return_value=(False, set(), set())),
+			):
+				listed = api.list_orders()
+				self.assertEqual(len(listed), 1)
+				self.assertEqual(listed[0]["active_packer"], "Budi Packer")
+				self.assertEqual(listed[0]["draft_scan_count"], 1)
+
+				loaded = api.get_order("DN-0001")
+				self.assertIsNotNone(loaded["saved_draft"])
+				self.assertEqual(loaded["saved_draft"]["updated_by"], "budi@ropi.co.id")
+				self.assertEqual(len(loaded["saved_draft"]["boxes"][0]["scans"]), 1)
+
+			# Resetting to empty boxes clears server draft state
+			cleared = api.save_progress(delivery_note="DN-0001", modified=dn.modified, boxes=[{"id": 1, "caseNo": 1, "category": "Dry", "scans": []}])
+			self.assertEqual(cleared["scan_count"], 0)
+			self.assertEqual(stored_state["custom_scanner_pack_state"], "")

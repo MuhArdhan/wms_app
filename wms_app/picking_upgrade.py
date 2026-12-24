@@ -17,7 +17,18 @@ FIELD_SPECS = [
 		"fieldtype": "Long Text", "read_only": 1, "hidden": 1, "no_copy": 1,
 		"insert_after": "custom_picking_status", "module": "WMS App",
 	},
+	{
+		"dt": "Delivery Note", "fieldname": "custom_scanner_pack_state", "label": "Scanner Pack State",
+		"fieldtype": "Long Text", "read_only": 1, "hidden": 1, "no_copy": 1,
+		"insert_after": "status", "module": "WMS App",
+	},
 ]
+
+OPTIONAL_PACK_STATE_SPEC = {
+	"dt": "Warehouse Packing List", "fieldname": "custom_scanner_pack_state", "label": "Scanner Pack State",
+	"fieldtype": "Long Text", "read_only": 1, "hidden": 1, "no_copy": 1,
+	"insert_after": "packed_by", "module": "WMS App",
+}
 
 PL_STATUS_SCRIPT = """// wms_app — Pick List picking progress in the form header.
 (function () {
@@ -51,7 +62,10 @@ PL_STATUS_SCRIPT = """// wms_app — Pick List picking progress in the form head
 
 def apply():
 	# Adopt the existing fields in place: never delete their stored scan data.
-	for spec in FIELD_SPECS:
+	specs = list(FIELD_SPECS)
+	if frappe.db.exists("DocType", OPTIONAL_PACK_STATE_SPEC["dt"]):
+		specs.append(OPTIONAL_PACK_STATE_SPEC)
+	for spec in specs:
 		name = frappe.db.get_value("Custom Field", {"dt": spec["dt"], "fieldname": spec["fieldname"]}, "name")
 		if name:
 			field = frappe.get_doc("Custom Field", name)
@@ -81,3 +95,6 @@ def apply():
 			if script.dt == "Pick List" and marker in (script.script or ""):
 				frappe.delete_doc("Client Script", legacy, ignore_permissions=True)
 	frappe.clear_cache(doctype="Pick List")
+	frappe.clear_cache(doctype="Delivery Note")
+	if frappe.db.exists("DocType", OPTIONAL_PACK_STATE_SPEC["dt"]):
+		frappe.clear_cache(doctype=OPTIONAL_PACK_STATE_SPEC["dt"])

@@ -100,7 +100,7 @@ def _as_document(value):
 	return value if hasattr(value, "doctype") and hasattr(value, "as_dict") else frappe.get_doc(value)
 
 
-def _check_source(source_type, source_name, company, purpose):
+def _check_source(source_type, source_name, company, purpose, *, lock=False):
 	if source_type not in allowed_sources(purpose):
 		frappe.throw(_("This source is not available for the selected Stock Entry purpose."))
 	if source_type == "Expired Batches":
@@ -109,7 +109,10 @@ def _check_source(source_type, source_name, company, purpose):
 		return None
 	if not source_name:
 		frappe.throw(_("Select a source document."))
-	source = frappe.get_doc(_source_doctype(source_type), source_name)
+	doctype = _source_doctype(source_type)
+	if lock:
+		frappe.db.get_value(doctype, source_name, "name", for_update=True)
+	source = frappe.get_doc(doctype, source_name)
 	source.check_permission("read")
 	if source_type == "BOM":
 		if not source.is_active or source.docstatus != 1:
@@ -323,10 +326,10 @@ def _fill_missing_uom(row, item):
 	row.qty = flt(stock_qty / row.conversion_factor)
 
 
-def make_source_doc(source_type, source_name, company, purpose, options=None):
+def make_source_doc(source_type, source_name, company, purpose, options=None, *, lock=False):
 	"""Build a fresh unsaved Stock Entry using the same source mappers as Desk."""
 	options = source_options(options)
-	source = _check_source(source_type, source_name, company, purpose)
+	source = _check_source(source_type, source_name, company, purpose, lock=lock)
 	doc = frappe.new_doc("Stock Entry")
 	doc.company = company
 	doc.purpose = purpose

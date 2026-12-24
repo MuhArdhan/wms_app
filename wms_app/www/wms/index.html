@@ -105,8 +105,8 @@
 <div class="pick-actions"><button id="pick-load" type="button" hidden>Ambil Pick List</button><button id="pick-clear" class="secondary hidden" type="button">Ganti Pick List</button><button id="pick-print-labels" class="secondary hidden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></svg><span>Print Label</span></button></div>
 </div>
 <section id="pick-guide-section" class="card hidden"><div class="bar"><h3>Panduan item</h3><span id="pick-guide-count" class="count"></span></div><div class="bar bar-sub"><span id="pick-progress-status" class="count" role="status" aria-live="polite"></span><button id="pick-reload" class="secondary" type="button">Muat ulang</button></div><div id="pick-guide-list"></div></section>
-<div id="pick-scan-section" class="card hidden"><h3>Scan Produk</h3><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><div id="pick-hw-banner" class="hw-ready-banner hidden btn-spaced-sm"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div><button id="pick-camera-button" class="full btn-spaced" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Buka Kamera</span></button><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row row-compact"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
-<div id="pick-submit-section" class="screen-submit-dock hidden"><button id="pick-save" class="full" type="button" disabled>Submit Pick List</button></div>
+<div id="pick-scan-section" class="card hidden"><h3>Gudang &amp; Input Manual</h3><label for="pick-warehouse-select">Gudang asal</label><select id="pick-warehouse-select"><option value="">Sesuai gudang di Pick List</option></select><div id="pick-warehouse-context" class="status hidden"></div><button id="pick-clear-warehouse" class="secondary hidden" type="button">Ganti gudang</button><div id="pick-hw-banner" class="hw-ready-banner hidden btn-spaced-sm"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div><details class="stock-manual"><summary>Input manual / handheld</summary><div class="row row-compact"><input id="pick-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pick-manual-add" type="button">Tambah</button></div></details></div>
+<div id="pick-submit-section" class="wms-bottom-dock hidden"><button id="pick-camera-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan</span></button><button id="pick-save" type="button" disabled>Submit Pick List</button></div>
 </section>
 <section id="orderpack" class="hidden">
 <div class="screen-bar"><h2>Packing Order</h2><button id="orderpack-back" class="secondary back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button></div>
@@ -136,17 +136,16 @@
 </div>
 </section>
 <div id="orderpack-scan-section" class="card hidden">
-<h3>Scan Barang ke Box</h3>
 <div id="orderpack-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div>
-<button id="orderpack-camera-button" class="full" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Buka Kamera</span></button>
 <details class="stock-manual"><summary>Input manual / handheld</summary><div class="row row-compact"><input id="orderpack-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="orderpack-manual-add" type="button">Tambah</button></div></details>
 </div>
 <section id="orderpack-guide-section" class="card hidden">
 <div class="bar"><h3>Daftar Barang Order</h3><span id="orderpack-guide-count" class="count"></span></div>
 <div id="orderpack-guide-list"></div>
 </section>
-<div id="orderpack-submit-section" class="screen-submit-dock hidden">
-<button id="orderpack-submit" class="full" type="button" disabled>Selesai · Submit Packing</button>
+<div id="orderpack-submit-section" class="wms-bottom-dock hidden">
+<button id="orderpack-camera-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan</span></button>
+<button id="orderpack-submit" type="button" disabled>Submit Packing</button>
 </div>
 </section>
 <section id="delivery" class="hidden">
@@ -225,14 +224,16 @@
 <div class="bar"><h3>Daftar Ambil</h3><span id="pickcheck-guide-count" class="count"></span></div>
 <div id="pickcheck-guide-list"></div>
 <div id="pickcheck-done-banner" class="pickcheck-done-banner hidden">Semua barang sudah lengkap.</div>
-<button id="pickcheck-finish" class="hidden" type="button">Selesai</button>
 </section>
 <div id="pickcheck-scan-section" class="card hidden">
 <div id="pickcheck-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div>
-<button id="pickcheck-camera-button" class="full" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan Barang</span></button>
 <details class="stock-manual"><summary>Input manual / handheld</summary>
-<div class="row row-compact"><input id="pickcheck-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pickcheck-manual-add" type="button">Cek</button></div>
+<div class="row row-compact"><input id="pickcheck-manual-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Barcode atau QR produk"><button id="pickcheck-manual-add" type="button">Tambah</button></div>
 </details>
+</div>
+<div id="pickcheck-submit-section" class="wms-bottom-dock hidden">
+<button id="pickcheck-camera-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan</span></button>
+<button id="pickcheck-finish" type="button" disabled>Selesai</button>
 </div>
 </section>
 <section id="printer" class="hidden">
@@ -335,9 +336,10 @@
 <div id="opname-work-card" class="card hidden">
 <h3 class="step-heading"><span class="step-num" aria-hidden="true">1</span><span>Scan Kemasan Utuh</span></h3>
 <div id="opname-hw-banner" class="hw-ready-banner hidden"><span class="hw-ready-dot">Alat scanner siap, langsung tembak</span></div>
-<button id="opname-camera-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan Kamera</span></button>
-<div class="row row-compact"><input id="opname-scan-input" type="text" autocomplete="off" autocorrect="off" placeholder="Scan QR / barcode lalu Enter" aria-label="Scan barcode atau QR opname"><button id="opname-scan-btn" class="secondary" type="button">Scan</button></div>
-<p class="count helper-copy-tight">Kemasan utuh otomatis dihitung sesuai konversi UOM.</p>
+<p class="count helper-copy-tight">Gunakan tombol Scan di bawah atau input manual. Kemasan utuh otomatis dihitung sesuai konversi UOM.</p>
+<details class="stock-manual"><summary>Input manual / handheld</summary>
+<div class="row row-compact"><input id="opname-scan-input" type="text" autocomplete="off" autocorrect="off" placeholder="Barcode / QR produk" aria-label="Scan barcode atau QR opname"><button id="opname-scan-btn" type="button">Tambah</button></div>
+</details>
 <div class="opname-weigh-box">
 <h3 class="step-heading"><span class="step-num" aria-hidden="true">2</span><span>Timbang / Input Manual</span></h3>
 <input id="opname-item-search" type="search" autocomplete="off" placeholder="Cari nama item atau SKU" aria-label="Cari item untuk ditimbang">
@@ -358,7 +360,10 @@
 <div class="bar"><h3 id="opname-list-title">Hasil Hitung</h3><button id="opname-undo" class="secondary hidden" type="button">Undo</button></div>
 <p id="opname-stats" class="count"></p>
 <div id="opname-items"></div>
-<button id="opname-review-btn" class="full" type="button" disabled>Review Selisih &amp; Simpan Draft</button>
+</div>
+<div id="opname-submit-section" class="wms-bottom-dock hidden">
+<button id="opname-camera-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Scan</span></button>
+<button id="opname-review-btn" type="button" disabled>Review &amp; Simpan</button>
 </div>
 </section>
 </main>
@@ -464,6 +469,16 @@
   <div class="pickcheck-done-actions">
    <button id="pickcheck-done-cancel" class="secondary" type="button">Tutup</button>
    <button id="pickcheck-done-confirm" type="button">Kembali ke Daftar</button>
+  </div>
+ </div>
+</div>
+<div id="alert-modal" class="source-modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="alert-title" aria-describedby="alert-message">
+ <div class="alert-panel" tabindex="-1">
+  <div class="alert-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+  <h2 id="alert-title">Peringatan</h2>
+  <p id="alert-message" class="alert-message"></p>
+  <div class="alert-actions">
+   <button id="alert-ok" type="button">Mengerti</button>
   </div>
  </div>
 </div>

@@ -13,7 +13,12 @@ from wms_app.wms_app.scan_history import record_stock_history
 from erpnext.stock.doctype.batch.batch import get_batch_qty
 
 from wms_app.wms_app.scan_uom import conversion_factor as _conversion_factor
-from wms_app.wms_app.scan_uom import default_inventory_uom, find_product_qr, is_product_qr_pattern
+from wms_app.wms_app.scan_uom import (
+	default_inventory_uom,
+	find_product_qr,
+	is_product_qr_pattern,
+	mark_mother_labels_empty,
+)
 from wms_app.wms_app.stock_entry_source import (
 	allowed_sources,
 	guide_rows,
@@ -49,6 +54,13 @@ TARGET_WAREHOUSE_PURPOSES = {
 	"Material Transfer for Manufacture", "Receive from Customer", "Subcontracting Return",
 }
 MANUAL_PURPOSES = {"Material Receipt", "Material Issue", "Material Transfer", "Repack"}
+OUTBOUND_CONSUME_PURPOSES = {
+	"Material Issue",
+	"Material Consumption for Manufacture",
+	"Send to Subcontractor",
+	"Subcontracting Delivery",
+	"Return Raw Material to Customer",
+}
 
 
 def _require_stock_entry_access():
@@ -200,17 +212,17 @@ def _validate_label_scans(row, item, batch_no, seen_labels):
 		if not isinstance(code, str) or not code or len(code) > 500 or code != code.strip():
 			frappe.throw(_("Invalid scanned QR value."))
 		if code in seen_labels:
-			frappe.throw(_("QR {0} was scanned more than once in this Stock Entry.").format(frappe.bold(code)))
+			frappe.throw(_("QR {0} sudah discan lebih dari sekali pada transaksi ini.").format(frappe.bold(code)))
 		label = _find_product_label(code)
 		if not label:
-			frappe.throw(_("QR {0} is not registered.").format(frappe.bold(code)))
+			frappe.throw(_("QR {0} belum terdaftar di sistem.").format(frappe.bold(code)))
 		if label.get("label_type") == "Mother" and (
 			label.get("status") == "Empty"
 			or (int(label.get("child_qty") or 0) > 0 and label.get("remaining_child_qty") is not None and int(label.get("remaining_child_qty")) <= 0)
 		):
 			frappe.throw(_("Barcode Parent {0} sudah habis (Empty).").format(frappe.bold(code)))
 		if label["item_code"] != item.name or (label["batch_no"] or "") != batch_no:
-			frappe.throw(_("QR {0} does not match its Item and Batch.").format(frappe.bold(code)))
+			frappe.throw(_("QR {0} tidak cocok dengan Item dan Batch yang dipilih.").format(frappe.bold(code)))
 		seen_labels.add(code)
 
 
@@ -290,9 +302,9 @@ def resolve_item(code, company=None):
 		item = _get_item(label["item_code"])
 		batch = label["batch_no"] or ""
 		if batch and (not item.has_batch_no or frappe.db.get_value("Batch", batch, "item") != item.name):
-			frappe.throw(_("The QR batch does not belong to this Item's stock settings."))
+			frappe.throw(_("Batch pada QR tidak cocok dengan pengaturan stok Item ini."))
 		if item.has_batch_no and not batch:
-			frappe.throw(_("This Item requires a Batch, but the QR contains NOBATCH."))
+			frappe.throw(_("Item ini memerlukan Batch, tetapi QR tidak memiliki Batch (NOBATCH)."))
 		uom, cf, scan_qty, explicit_uom = _resolve_label_uom_qty(item, label)
 		label_type = (label.get("label_type") or "Unit").strip()
 		return {
@@ -319,13 +331,13 @@ def resolve_item(code, company=None):
 		}
 	if is_product_qr_pattern(code) and frappe.db.exists("DocType", "Product QR Serial"):
 		if not frappe.has_permission("Product QR Serial", "read"):
-			frappe.throw(_("You do not have permission to read Product QR labels."), frappe.PermissionError)
-		frappe.throw(_("QR {0} is not registered as a Product QR label.").format(frappe.bold(code)))
+			frappe.throw(_("Anda tidak memiliki izin membaca label Product QR."), frappe.PermissionError)
+		frappe.throw(_("QR {0} tidak terdaftar sebagai label Product QR.").format(frappe.bold(code)))
 	result = scan_barcode(code, ctx={"company": company} if company else None)
 	if not result:
 		if warehouse := _rack_warehouse_name(code, company):
 			return {"warehouse": warehouse}
-		frappe.throw(_("No Item or Warehouse was found for this scan."))
+		frappe.throw(_("Barcode atau QR tidak terdaftar di sistem."))
 	if result.get("warehouse"):
 		warehouse = result["warehouse"]
 		_check_warehouse(warehouse, company)
@@ -360,12 +372,12 @@ def verified_rack(code, company, expected=None):
 	"""Validate a rack QR against its company and the canonical Warehouse ID."""
 	code = str(code or "").strip()
 	if not code or len(code) > 500:
-		frappe.throw(_("Scan the rack QR before scanning items."))
+		frappe.throw(_("Scan QR gudang terlebih dahulu sebelum scan barang."))
 	warehouse = _rack_warehouse_name(code, company)
 	if not warehouse:
-		frappe.throw(_("Rack QR {0} does not match an active warehouse.").format(frappe.bold(code)))
+		frappe.throw(_("QR gudang {0} tidak cocok dengan gudang yang aktif.").format(frappe.bold(code)))
 	if expected and warehouse != expected:
-		frappe.throw(_("Scanned rack {0} does not match warehouse {1} on the document.").format(
+		frappe.throw(_("Gudang yang discan ({0}) tidak cocok dengan gudang dokumen ({1}).").format(
 			frappe.bold(warehouse), frappe.bold(expected)
 		))
 	return warehouse
@@ -377,10 +389,10 @@ def assert_source_stock(item_code, warehouse, company, stock_qty, batch_no=None,
 	item = _get_item(item_code)
 	stock_qty = flt(stock_qty)
 	if not math.isfinite(stock_qty) or stock_qty <= 0 or stock_qty > 1000000000:
-		frappe.throw(_("Invalid requested stock quantity."))
+		frappe.throw(_("Jumlah stok yang diminta tidak valid."))
 	if item.has_batch_no:
 		if not batch_no or frappe.db.get_value("Batch", batch_no, "item") != item_code:
-			frappe.throw(_("Scan a valid batch for this item before taking stock."))
+			frappe.throw(_("Scan Batch yang valid untuk item ini sebelum mengambil stok."))
 		available = flt(get_batch_qty(batch_no=batch_no, warehouse=warehouse, item_code=item_code,
 			for_stock_levels=True, ignore_reserved_stock=True))
 	else:
@@ -388,9 +400,9 @@ def assert_source_stock(item_code, warehouse, company, stock_qty, batch_no=None,
 	if serial_no:
 		serial = frappe.db.get_value("Serial No", serial_no, ["item_code", "warehouse", "batch_no"], as_dict=True)
 		if not serial or serial.item_code != item_code or serial.warehouse != warehouse or (batch_no and serial.batch_no != batch_no):
-			frappe.throw(_("Serial No {0} is not in rack {1} for this item and batch.").format(serial_no, warehouse))
+			frappe.throw(_("Serial No {0} tidak berada di gudang {1} untuk item dan batch ini.").format(serial_no, warehouse))
 	if available <= 0 or stock_qty > available + 0.000001:
-		frappe.throw(_("Item {0}, batch {1}: rack {2} contains {3} {4}; scanned total requires {5} {4}.").format(
+		frappe.throw(_("Stok {0} (Batch {1}) di gudang {2} hanya {3} {4}; scan membutuhkan {5} {4}.").format(
 			item_code, batch_no or "-", warehouse, available, item.stock_uom, stock_qty))
 	return available
 
@@ -398,7 +410,7 @@ def assert_source_stock(item_code, warehouse, company, stock_qty, batch_no=None,
 def validate_source_code(code, company, warehouse, stock_qty):
 	item = resolve_item(code, company)
 	if item.get("warehouse"):
-		frappe.throw(_("Scan an item, not a rack QR."))
+		frappe.throw(_("Scan label barang, bukan QR gudang."))
 	available = assert_source_stock(item["item_code"], warehouse, company, stock_qty, item.get("batch_no"), item.get("serial_no"))
 	return {"available_stock_qty": available, "warehouse": warehouse}
 
@@ -410,8 +422,8 @@ def validate_source_scan(code, company, warehouse, stock_qty):
 
 
 def _submit_source_entry(purpose, company, items, source_type, source_name, options, from_warehouse, to_warehouse):
-	"""Submit verified scan quantities while retaining native source references."""
-	doc = make_source_doc(source_type, source_name, company, purpose, options)
+	"""Submit verified scan quantities while locking the source document to prevent concurrent double-transfers."""
+	doc = make_source_doc(source_type, source_name, company, purpose, options, lock=True)
 	if doc.from_warehouse and from_warehouse and doc.from_warehouse != from_warehouse:
 		frappe.throw(_("Source warehouse differs from the source document."))
 	if doc.to_warehouse and to_warehouse and doc.to_warehouse != to_warehouse:
@@ -423,10 +435,13 @@ def _submit_source_entry(purpose, company, items, source_type, source_name, opti
 		_check_warehouse(to_warehouse, company)
 		doc.to_warehouse = to_warehouse
 	source_rows = list(doc.items)
+	if not source_rows:
+		frappe.throw(_("Dokumen sumber sudah selesai diproses di perangkat lain. Muat ulang terlebih dahulu."))
 	doc.set("items", [])
 	totals = [0.0] * len(source_rows)
 	seen_serials = set()
 	seen_labels = set()
+	consumed_qrs = []
 	source_totals = {}
 	for scan in items:
 		if not isinstance(scan, dict):
@@ -436,11 +451,11 @@ def _submit_source_entry(purpose, company, items, source_type, source_name, opti
 		except (TypeError, ValueError):
 			frappe.throw(_("Scanned item has no source row."))
 		if index < 0 or index >= len(source_rows) or str(index) != str(scan.get("guide_key")):
-			frappe.throw(_("Scanned item refers to an invalid source row."))
+			frappe.throw(_("Dokumen sumber sudah berubah di perangkat lain. Muat ulang terlebih dahulu."))
 		mapped = source_rows[index]
 		item = _get_item(scan.get("item_code"))
 		if item.name != mapped.item_code:
-			frappe.throw(_("Scanned item does not match the source row."))
+			frappe.throw(_("Dokumen sumber sudah berubah di perangkat lain. Muat ulang terlebih dahulu."))
 		uom = str(mapped.uom)
 		if scan.get("uom") != uom:
 			frappe.throw(_("Scanned UOM must match the source row UOM for {0}.").format(item.name))
@@ -450,7 +465,7 @@ def _submit_source_entry(purpose, company, items, source_type, source_name, opti
 			frappe.throw(_("Scanned quantity must be positive."))
 		totals[index] += qty * factor
 		if totals[index] > flt(mapped.qty) * flt(mapped.conversion_factor) + 0.000001:
-			frappe.throw(_("Scanned quantity exceeds the source quantity for {0}.").format(item.name))
+			frappe.throw(_("Sisa jumlah untuk {0} pada dokumen sumber sudah berkurang di perangkat lain. Muat ulang terlebih dahulu.").format(item.name))
 
 		need_source, need_target = _source_row_warehouse_roles(purpose, mapped)
 		source = verified_rack(scan.get("source_rack_code"), company, mapped.s_warehouse or doc.from_warehouse) if need_source else None
@@ -478,6 +493,8 @@ def _submit_source_entry(purpose, company, items, source_type, source_name, opti
 		if mapped.batch_no and batch != mapped.batch_no:
 			frappe.throw(_("Scanned batch differs from the source row."))
 		_validate_label_scans(scan, item, batch, seen_labels)
+		if scan.get("qr_values") and (purpose in OUTBOUND_CONSUME_PURPOSES or (need_source and not need_target)):
+			consumed_qrs.extend(scan.get("qr_values"))
 		if need_source:
 			key = (item.name, source, batch)
 			source_totals[key] = source_totals.get(key, 0) + qty * factor
@@ -508,6 +525,8 @@ def _submit_source_entry(purpose, company, items, source_type, source_name, opti
 	doc.set_stock_entry_type()
 	doc.insert()
 	doc.submit()
+	if consumed_qrs:
+		mark_mother_labels_empty(consumed_qrs)
 	record_stock_history(doc, items, source_type, source_name)
 	return {"name": doc.name, "docstatus": doc.docstatus}
 
@@ -573,6 +592,7 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 	doc.to_warehouse = to_warehouse if (need_target and not is_repack) else None
 	seen_serials = set()
 	seen_labels = set()
+	consumed_qrs = []
 	source_totals = {}
 	repack_source_count = 0
 	repack_target_items = set()
@@ -638,6 +658,8 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 		if batch_no and (not item.has_batch_no or frappe.db.get_value("Batch", batch_no, "item") != item.name):
 			frappe.throw(_("Batch {0} does not belong to item {1}.").format(batch_no, item.name))
 		_validate_label_scans(row, item, batch_no, seen_labels)
+		if row.get("qr_values") and (purpose in OUTBOUND_CONSUME_PURPOSES or (row_need_source and not row_need_target)):
+			consumed_qrs.extend(row.get("qr_values"))
 		if row_need_source:
 			key = (item.name, source, batch_no)
 			source_totals[key] = source_totals.get(key, 0) + qty * factor
@@ -668,6 +690,8 @@ def submit_entry(purpose, company, items, from_warehouse=None, to_warehouse=None
 			frappe.throw(_("Manual Repack supports one target item type per entry. Use ERPNext Desk for multiple finished goods."))
 	doc.insert()
 	doc.submit()
+	if consumed_qrs:
+		mark_mother_labels_empty(consumed_qrs)
 	record_stock_history(doc, items)
 	_idempotency_set("submit_se", request_key, doc.name)
 	return {"name": doc.name, "docstatus": doc.docstatus}

@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_datetime, now_datetime, today
 
-from wms_app.wms_app.scan_uom import conversion_factor, default_inventory_uom
+from wms_app.wms_app.scan_uom import conversion_factor, default_inventory_uom, mark_mother_labels_empty
 from wms_app.wms_app.stock_entry_scan import _get_item, resolve_item, verified_rack, validate_source_code, assert_source_stock
 from wms_app.wms_app.scan_history import record_history
 
@@ -587,13 +587,15 @@ def _save_progress(name, modified, scans, submit=False, short_pick_reason=None):
 	# Lock and check revision for every save, including undo, across devices.
 	current = frappe.db.get_value("Pick List", name, ["modified", "docstatus"], as_dict=True, for_update=True)
 	if not current or current.docstatus != 0 or str(current.modified) != str(modified):
-		frappe.throw(_("Pick List changed on another device or in ERPNext. Reload it before saving or submitting."))
+		frappe.throw(_("Pick List sudah berubah di perangkat lain atau ERPNext. Muat ulang terlebih dahulu."))
 	doc = _draft(name, "write")
 	guide = {row["name"]: row for row in _guide(doc)}
 	rows = {row.name: row for row in doc.locations}
 	# The scanner replaces the draft picking result, including any old picked quantity.
 	progress = {key: 0.0 for key in guide}
-	selected_batches = {}
+	batch_order = {key: [] for key in guide}
+	batch_progress = {key: {} for key in guide}
+	batch_serials = {key: {} for key in guide}
 	selected_racks = {}
 	source_totals = {}
 	seen_qr = set()
@@ -608,7 +610,7 @@ def _save_progress(name, modified, scans, submit=False, short_pick_reason=None):
 		row.serial_no = None
 	for scan in scans:
 		if not isinstance(scan, dict) or scan.get("row_name") not in rows:
-			frappe.throw(_("Scanned item refers to an invalid Pick List row."))
+			frappe.throw(_("Barang hasil scan tidak merujuk ke baris Pick List yang valid."))
 		row = rows[scan["row_name"]]
 		expected = guide[row.name]
 		raw_rack = scan.get("source_rack_code")
@@ -616,55 +618,57 @@ def _save_progress(name, modified, scans, submit=False, short_pick_reason=None):
 			rack_cache[raw_rack] = verified_rack(raw_rack, doc.company)
 		rack = rack_cache[raw_rack]
 		if row.name in selected_racks and selected_racks[row.name] != rack:
-			frappe.throw(_("Pick List row {0} was scanned from multiple racks.").format(row.idx))
+			frappe.throw(_("Baris Pick List #{0} tidak boleh diambil dari beberapa gudang sekaligus.").format(row.idx))
 		selected_racks[row.name] = rack
 		code = str(scan.get("code") or "").strip()
 		if not code or len(code) > 500:
-			frappe.throw(_("Invalid scanned code."))
+			frappe.throw(_("Kode scan tidak valid."))
 		if code not in code_cache:
 			code_cache[code] = resolve_item(code, doc.company)
 		found = code_cache[code]
 		if found.get("warehouse") or found.get("item_code") != row.item_code:
-			frappe.throw(_("Scan {0} does not match Pick List row {1}.").format(frappe.bold(code), row.idx))
+			frappe.throw(_("Scan {0} tidak cocok dengan baris Pick List #{1}.").format(frappe.bold(code), row.idx))
 		batch = found.get("batch_no") or ""
 		if row.item_code not in item_cache:
 			item_cache[row.item_code] = _get_item(row.item_code)
 		item = item_cache[row.item_code]
 		if item.has_batch_no and not batch:
-			frappe.throw(_("Scan the Batch or Product QR for Pick List row {0}.").format(row.idx))
+			frappe.throw(_("Scan Batch atau Product QR untuk baris Pick List #{0}.").format(row.idx))
 		if item.has_serial_no and not found.get("serial_no"):
-			frappe.throw(_("Scan a Serial No for Pick List row {0}.").format(row.idx))
-		if row.name in selected_batches and selected_batches[row.name] != batch:
-			frappe.throw(_("Pick List row {0} contains scans from different batches.").format(row.idx))
-		selected_batches[row.name] = batch
-		row.batch_no = batch or None
+			frappe.throw(_("Scan Serial No untuk baris Pick List #{0}.").format(row.idx))
+		if batch not in batch_progress[row.name]:
+			batch_order[row.name].append(batch)
+			batch_progress[row.name][batch] = 0.0
+			batch_serials[row.name][batch] = []
 		if found.get("qr_value"):
 			if found["qr_value"] in seen_qr:
-				frappe.throw(_("QR {0} was scanned more than once.").format(frappe.bold(code)))
+				frappe.throw(_("QR {0} sudah discan lebih dari sekali.").format(frappe.bold(code)))
 			seen_qr.add(found["qr_value"])
+		qty = flt(scan.get("qty"))
+		if not math.isfinite(qty) or qty <= 0 or qty > 1000000000:
+			frappe.throw(_("Jumlah scan tidak valid."))
+		scan_stock_qty = qty * expected["conversion_factor"]
 		if found.get("serial_no"):
 			serial = found["serial_no"]
 			if serial in seen_serials or frappe.db.get_value("Serial No", serial, "item_code") != row.item_code:
-				frappe.throw(_("Serial No {0} is duplicate or does not belong to the Item.").format(serial))
+				frappe.throw(_("Serial No {0} duplikat atau bukan milik item ini.").format(serial))
 			seen_serials.add(serial)
-			row.serial_no = "\n".join(filter(None, [row.serial_no, serial]))
-			assert_source_stock(row.item_code, rack, doc.company, flt(scan.get("qty")) * expected["conversion_factor"], batch, serial)
-		qty = flt(scan.get("qty"))
-		if not math.isfinite(qty) or qty <= 0 or qty > 1000000000:
-			frappe.throw(_("Invalid scan quantity."))
-		progress[row.name] += qty * expected["conversion_factor"]
+			batch_serials[row.name][batch].append(serial)
+			assert_source_stock(row.item_code, rack, doc.company, scan_stock_qty, batch, serial)
+		progress[row.name] += scan_stock_qty
+		batch_progress[row.name][batch] += scan_stock_qty
 		normalized.append({"row_name": row.name, "code": code, "qty": qty,
 			"source_rack_code": rack, "batch_no": batch, "serial_no": found.get("serial_no") or "",
 			"qr_value": found.get("qr_value") or ""})
 		history.append({"item_code": row.item_code, "batch_no": batch,
 			"serial_no": found.get("serial_no"), "qty": qty, "uom": expected["uom"],
-			"stock_qty": qty * expected["conversion_factor"], "stock_uom": item.stock_uom,
+			"stock_qty": scan_stock_qty, "stock_uom": item.stock_uom,
 			"source_warehouse": rack, "target_warehouse": None,
 			"qr_values": [code]})
 		key = (row.item_code, rack, batch)
-		source_totals[key] = source_totals.get(key, 0) + qty * expected["conversion_factor"]
+		source_totals[key] = source_totals.get(key, 0) + scan_stock_qty
 		if progress[row.name] > expected["stock_qty"] + 0.000001:
-			frappe.throw(_("Scanned quantity exceeds Pick List row {0}.").format(row.idx))
+			frappe.throw(_("Jumlah scan melebihi target baris Pick List #{0}.").format(row.idx))
 	for (item_code, rack, batch), total_stock_qty in source_totals.items():
 		assert_source_stock(item_code, rack, doc.company, total_stock_qty, batch, None)
 
@@ -681,7 +685,7 @@ def _save_progress(name, modified, scans, submit=False, short_pick_reason=None):
 	if submit:
 		for key, expected in guide.items():
 			if progress[key] <= 0.000001:
-				frappe.throw(_("Scan all quantities for Pick List row {0} first.").format(rows[key].idx))
+				frappe.throw(_("Scan seluruh jumlah untuk baris Pick List #{0} terlebih dahulu.").format(rows[key].idx))
 			if abs(progress[key] - expected["stock_qty"]) > 0.000001:
 				short_keys.append(key)
 		if short_keys:
@@ -708,22 +712,72 @@ def _save_progress(name, modified, scans, submit=False, short_pick_reason=None):
 					if blocker:
 						frappe.throw(_("Short pick memerlukan alasan atau persetujuan SPV ({0}).").format(blocker))
 			elif not reason_text:
-				frappe.throw(_("Scan all quantities for Pick List row {0} first.").format(rows[short_keys[0]].idx))
+				frappe.throw(_("Scan seluruh jumlah untuk baris Pick List #{0} terlebih dahulu.").format(rows[short_keys[0]].idx))
 
+	split_additions = []
 	for key, expected in guide.items():
 		row = rows[key]
 		if key in selected_racks:
 			row.warehouse = selected_racks[key]
-		row.batch_no = selected_batches.get(key) or None
-		row.picked_qty = progress[key]
-		if row.meta.has_field("custom_picked_qty"):
-			row.custom_picked_qty = progress_uom[key][0]
-		if row.meta.has_field("custom_picked_qty_warehouse_uom"):
-			item = _get_item(row.item_code)
-			warehouse_uom = default_inventory_uom(item)
-			warehouse_factor = conversion_factor(item, warehouse_uom)
-			row.custom_picked_qty_warehouse_uom = flt(progress[key] / warehouse_factor, 9)
-		row.use_serial_batch_fields = 1 if row.batch_no or row.serial_no else 0
+		batches = batch_order.get(key) or []
+		cf = flt(expected["conversion_factor"]) or 1.0
+		item_for_uom = item_cache.get(row.item_code) or (_get_item(row.item_code) if row.meta.has_field("custom_picked_qty_warehouse_uom") else None)
+		warehouse_factor = conversion_factor(item_for_uom, default_inventory_uom(item_for_uom)) if item_for_uom else 1.0
+
+		if submit and len(batches) > 1:
+			# Split one Pick List row into one row per scanned batch while keeping total target qty intact.
+			shortfall_stock = max(0.0, flt(expected["stock_qty"] - progress[key], 9))
+			base_template = row.as_dict()
+			for strip_key in ("name", "idx", "creation", "modified", "modified_by", "owner", "docstatus"):
+				base_template.pop(strip_key, None)
+			for b_idx, b_code in enumerate(batches):
+				b_stock = flt(batch_progress[key][b_code], 9)
+				b_target_stock = flt(b_stock + (shortfall_stock if b_idx == len(batches) - 1 else 0.0), 9)
+				b_target_uom = flt(b_target_stock / cf, 9)
+				b_picked_uom = flt(b_stock / cf, 9)
+				b_serials = "\n".join(batch_serials[key].get(b_code) or []) or None
+				if b_idx == 0:
+					row.batch_no = b_code or None
+					row.serial_no = b_serials
+					row.qty = b_target_uom
+					row.stock_qty = b_target_stock
+					row.picked_qty = b_stock
+					if row.meta.has_field("custom_picked_qty"):
+						row.custom_picked_qty = b_picked_uom
+					if row.meta.has_field("custom_picked_qty_warehouse_uom"):
+						row.custom_picked_qty_warehouse_uom = flt(b_stock / warehouse_factor, 9)
+					row.use_serial_batch_fields = 1 if (row.batch_no or row.serial_no) else 0
+				else:
+					clone_vals = dict(base_template)
+					clone_vals.update({
+						"warehouse": row.warehouse,
+						"batch_no": b_code or None,
+						"serial_no": b_serials,
+						"qty": b_target_uom,
+						"stock_qty": b_target_stock,
+						"picked_qty": b_stock,
+						"use_serial_batch_fields": 1 if (b_code or b_serials) else 0,
+					})
+					if row.meta.has_field("custom_picked_qty"):
+						clone_vals["custom_picked_qty"] = b_picked_uom
+					if row.meta.has_field("custom_picked_qty_warehouse_uom"):
+						clone_vals["custom_picked_qty_warehouse_uom"] = flt(b_stock / warehouse_factor, 9)
+					split_additions.append(clone_vals)
+		else:
+			single_batch = batches[0] if len(batches) == 1 else ""
+			row.batch_no = single_batch or None
+			row.serial_no = "\n".join(batch_serials[key].get(single_batch) or []) or None if len(batches) == 1 else None
+			row.picked_qty = progress[key]
+			if row.meta.has_field("custom_picked_qty"):
+				row.custom_picked_qty = progress_uom[key][0]
+			if row.meta.has_field("custom_picked_qty_warehouse_uom"):
+				row.custom_picked_qty_warehouse_uom = flt(progress[key] / warehouse_factor, 9)
+			row.use_serial_batch_fields = 1 if (row.batch_no or row.serial_no) else 0
+	for clone_vals in split_additions:
+		doc.append("locations", clone_vals)
+	if split_additions:
+		for new_idx, loc in enumerate(doc.locations, start=1):
+			loc.idx = new_idx
 	# Keep header Warehouse consistent with the actual picks.
 	actual_racks = set(selected_racks.values())
 	doc.parent_warehouse = next(iter(actual_racks)) if len(actual_racks) == 1 else None
@@ -735,6 +789,7 @@ def _save_progress(name, modified, scans, submit=False, short_pick_reason=None):
 	if submit:
 		_apply_picking_timer(doc, actor, finalize=True)
 		doc.submit()
+		mark_mother_labels_empty([s["qr_value"] for s in normalized if s.get("qr_value")])
 		sync_info = _sync_fulfillment_run(doc, submitted=True, run_doc=run_doc)
 		if reason_text:
 			history.append({"short_pick_reason": reason_text})

@@ -25,7 +25,7 @@ function makeRequestKey() {
 let setup, rows = new Map(), rowId = 0, scannedWarehouse = '', sourceGuide = null, sourceSearchTimer = null, sourceListRequest = 0, busy = false, camera = null, cameraActive = false, lastCode = '', lastSeen = 0, scanTask = null, sourceRack = '';
 let mode='stock', pickDraft=null, pickScans=[], pickWarehouse='', pickListRequest=0, pickSearchTimer=null, pickBusy=false;
 let pickCheckDoc=null, pickCheckScans=[], pickCheckQrValues=new Set(), pickCheckBusy=false, pickCheckListRequest=0, pickCheckSearchTimer=null, pickCheckDoneOpen=false;
-let orderPackDoc=null, orderPackBoxes=[], orderPackActiveBoxId=0, orderPackNextBoxId=1, orderPackBusy=false, orderPackListRequest=0, orderPackSearchTimer=null;
+let orderPackDoc=null, orderPackBoxes=[], orderPackActiveBoxId=0, orderPackNextBoxId=1, orderPackBusy=false, orderPackListRequest=0, orderPackSearchTimer=null, orderPackSyncSeq=0, orderPackSyncPromise=null;
 const orderPackQrValues=new Set();
  let routeReady=false, lastRoute='home', sourceLoading=false, pickLoading=false, cameraStarting=false;
  const STOCK_ROUTES={transfer:'Material Transfer',receive:'Material Receipt',issue:'Material Issue',repack:'Repack'};
@@ -639,7 +639,7 @@ function isEditableTarget(el) {
  return tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || !!el.isContentEditable;
 }
 function hasBlockingOverlayForHardware() {
- return printerSettingsOpen || motherUnpackOpen || pickPartialOpen || pickPrintOpen || packingPrintConfirming || pickCheckDoneOpen || opnameReviewOpen
+ return alertModalOpen || printerSettingsOpen || motherUnpackOpen || pickPartialOpen || pickPrintOpen || packingPrintConfirming || pickCheckDoneOpen || opnameReviewOpen
   || !$('camera-modal').classList.contains('hidden')
   || !$('source-modal').classList.contains('hidden')
   || !$('review-modal').classList.contains('hidden')
@@ -926,7 +926,45 @@ const SOURCE_PURPOSES = {
 };
 document.documentElement.dataset.theme='light';
 document.querySelector('meta[name="theme-color"]').content='#ffffff';
-function message(text, kind = '') { const el = $('status'); el.textContent = text; el.className = 'status ' + kind; }
+let statusToastTimer=null, alertModalOpen=false, alertPrevFocus=null;
+function openAlertModal(text) {
+ const modal=$('alert-modal'), msgEl=$('alert-message');
+ if(!modal || !msgEl) return false;
+ if(!alertModalOpen) alertPrevFocus=document.activeElement;
+ msgEl.textContent=text;
+ modal.classList.remove('hidden');
+ alertModalOpen=true;
+ const panel=modal.querySelector?.('.alert-panel');
+ try { alertPrevFocus?.blur?.(); panel?.focus?.(); } catch {}
+ // Re-assert dialog focus after synchronous caller catch blocks that call input.focus().
+ Promise.resolve().then(()=>{ if(alertModalOpen) try { panel?.focus?.(); } catch {} });
+ return true;
+}
+function closeAlertModal(restoreFocus=true) {
+ const modal=$('alert-modal');
+ if(modal) modal.classList.add('hidden');
+ const wasOpen=alertModalOpen;
+ alertModalOpen=false;
+ const prev=alertPrevFocus;
+ alertPrevFocus=null;
+ if(wasOpen && restoreFocus && prev && prev.isConnected!==false) {
+  try { prev.focus?.(); } catch {}
+ }
+}
+function message(text, kind = '') {
+ clearTimeout(statusToastTimer); statusToastTimer=null;
+ const el=$('status');
+ const clean=String(text ?? '').trim();
+ if(!clean) { clearStatus(); return; }
+ el.textContent=clean;
+ if(kind==='error') {
+  el.className='status error'+(openAlertModal(clean)?' hidden':'');
+  return;
+ }
+ closeAlertModal(false);
+ el.className='status'+(kind?' '+kind:'');
+ statusToastTimer=setTimeout(()=>{ statusToastTimer=null; if($('status')===el && !el.classList.contains('error')) el.classList.add('hidden'); },3400);
+}
 function csrf() { return window.frappe.csrf_token || document.cookie.split('; ').find(v => v.startsWith('csrf_token='))?.split('=')[1] || ''; }
 async function call(method, args = {}, post = false, namespace = api) {
  const body = new URLSearchParams(); Object.entries(args).forEach(([k,v]) => body.set(k, typeof v === 'object' ? JSON.stringify(v) : v));
@@ -1027,31 +1065,69 @@ function pendingTargetRows() { return [...rows.values()].filter(row=>guideNeedsW
 function requiresSourceRack() {
  return sourceGuide ? sourceGuide.items.some(row=>guideNeedsWarehouse(row,$('purpose').value,'s_warehouse') && guideProgress(row.key)<row.stock_qty-0.000001) : SOURCE_PURPOSES.from.has($('purpose').value);
 }
+function formatRemainingPreview(pending, maxItems = 3) {
+ if(!pending.length) return '';
+ const shown=pending.slice(0,maxItems).map(item=>`${item.name} (${item.rem})`);
+ if(pending.length>maxItems) shown.push(`+${pending.length-maxItems} lainnya`);
+ return 'Sisa: '+shown.join(', ');
+}
 function updateCameraPrompt() {
-  if(mode==='inquiry') { $('camera-title').textContent='Cek Barang / Gudang';$('camera-help').textContent='Arahkan kamera ke barcode, Product QR, atau QR gudang.';$('camera-steps').replaceChildren();$('camera-expected').textContent='';$('camera-count').textContent='';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
-  if(mode==='opname') { $('camera-title').textContent='Scan Stock Opname';$('camera-help').textContent='Scan label kemasan utuh (Parent/Item).';$('camera-steps').replaceChildren();$('camera-expected').textContent='Gudang: '+(opnameWarehouse || '-');$('camera-count').textContent=opnameEntries.length+' catat';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
-  if(mode==='packing') { $('camera-title').textContent='Scan Produk untuk Packing';$('camera-help').textContent='Scan semua QR produk. Setelah selesai, tutup kamera dan pilih Selesai & Cetak QR Box.';$('camera-steps').replaceChildren();$('camera-expected').textContent=packingBox?.box_id || 'Scan QR produk, belum dibuat box';$('camera-count').textContent=(packingBox?.total_qty || packingPending.length)+' produk';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
+  const expEl=$('camera-expected');
+  expEl?.classList?.remove('done');
+  if(mode==='inquiry') { $('camera-title').textContent='Cek Barang / Gudang';$('camera-help').textContent='Arahkan kamera ke barcode, Product QR, atau QR gudang.';$('camera-steps').replaceChildren();expEl.textContent='';$('camera-count').textContent='';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
+  if(mode==='opname') { $('camera-title').textContent='Scan Stock Opname';$('camera-help').textContent='Scan label kemasan utuh (Parent/Item).';$('camera-steps').replaceChildren();expEl.textContent='Gudang: '+(opnameWarehouse || '-');$('camera-count').textContent=opnameEntries.length+' catat';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
+  if(mode==='packing') { $('camera-title').textContent='Scan Produk untuk Packing';$('camera-help').textContent='Scan semua QR produk. Setelah selesai, tutup kamera dan pilih Selesai & Cetak QR Box.';$('camera-steps').replaceChildren();expEl.textContent=packingBox?.box_id || 'Scan QR produk, belum dibuat box';$('camera-count').textContent=(packingBox?.total_qty || packingPending.length)+' produk';$('undo-camera').classList.add('hidden');$('reset-camera-rack').classList.add('hidden');return; }
  if(mode==='delivery') {
   $('camera-title').textContent='Scan Delivery Note';
   $('camera-help').textContent='Arahkan kamera ke QR Delivery Note.';
  } else if(mode==='pickcheck') {
-  const doneCount=pickCheckDoc?pickCheckDoc.items.filter(r=>Math.abs(pickCheckProgress(r)-r.stock_qty)<=0.000001).length:0;
+  const pending=pickCheckDoc?pickCheckDoc.items.filter(r=>pickCheckProgress(r)<r.stock_qty-0.000001).map(r=>({
+   name:r.item_name || r.item_code,
+   rem:`${Number(((r.stock_qty-pickCheckProgress(r))/(r.conversion_factor || 1)).toFixed(3))} ${r.uom}`,
+  })):[];
+  const doneCount=pickCheckDoc?(pickCheckDoc.items.length-pending.length):0;
   $('camera-title').textContent='Ambil Barang';
   $('camera-help').textContent='Scan barcode atau QR produk yang diambil.';
-  $('camera-expected').textContent=pickCheckDoc?'MR: '+pickCheckDoc.name:'';
+  if(pickCheckDoc && !pending.length) {
+   expEl.textContent=`MR ${pickCheckDoc.name} · Semua barang lengkap! Tutup kamera untuk selesai.`;
+   expEl?.classList?.add('done');
+  } else {
+   expEl.textContent=pickCheckDoc?[('MR: '+pickCheckDoc.name),formatRemainingPreview(pending)].filter(Boolean).join(' · '):'';
+  }
   $('camera-count').textContent=pickCheckDoc?(doneCount+' / '+pickCheckDoc.items.length+' lengkap'):'';
  } else if(mode==='orderpack') {
   const box=activeOrderPackBox();
-  const doneRows=orderPackDoc?orderPackDoc.items.filter(r=>Math.abs(orderPackRowPacked(r)-r.remaining_qty)<=1e-6).length:0;
-  $('camera-title').textContent='Scan ke Box Packing';
+  const pending=orderPackDoc?orderPackDoc.items.filter(r=>orderPackRowPacked(r)<r.remaining_qty-1e-6).map(r=>({
+   name:r.item_name || r.item_code,
+   rem:`${Number((r.remaining_qty-orderPackRowPacked(r)).toFixed(3))} ${r.uom}`,
+  })):[];
+  const doneRows=orderPackDoc?(orderPackDoc.items.length-pending.length):0;
+  $('camera-title').textContent=box?`Scan ke Box #${box.caseNo} (${box.category})`:'Scan ke Box Packing';
   $('camera-help').textContent='Scan barcode atau QR barang yang dimasukkan ke box aktif.';
-  $('camera-expected').textContent=box?`Box #${box.caseNo} (${box.category}) · ${box.scans.length} scan`:'Pilih box terlebih dahulu';
+  if(orderPackDoc && !pending.length) {
+   expEl.textContent=(box?`Box #${box.caseNo} (${box.category}) · `:'')+'Semua barang lengkap! Tutup kamera untuk submit.';
+   expEl?.classList?.add('done');
+  } else {
+   const boxInfo=box?`Box #${box.caseNo} (${box.category}) · ${box.scans.length} scan`:'Pilih box terlebih dahulu';
+   expEl.textContent=[boxInfo,formatRemainingPreview(pending)].filter(Boolean).join(' · ');
+  }
   $('camera-count').textContent=orderPackDoc?`${doneRows} / ${orderPackDoc.items.length} lengkap`:'';
  } else if(mode==='pick') {
   const chosenWh=$('pick-warehouse-select')?.value || pickWarehouse;
+  const pending=pickDraft?pickDraft.items.filter(r=>pickProgress(r)<r.stock_qty-0.000001).map(r=>({
+   name:r.item_name || r.item_code,
+   rem:`${Number(((r.stock_qty-pickProgress(r))/(r.conversion_factor || 1)).toFixed(3))} ${r.uom}`,
+  })):[];
+  const doneCount=pickDraft?(pickDraft.items.length-pending.length):0;
   $('camera-title').textContent='Scan Label Produk';
   $('camera-help').textContent='Arahkan kamera ke barcode atau QR produk sesuai Pick List.';
-  $('camera-expected').textContent='Gudang: '+(chosenWh || 'sesuai Pick List');
+  if(pickDraft && !pending.length) {
+   expEl.textContent='Semua barang Pick List lengkap! Tutup kamera untuk submit.';
+   expEl?.classList?.add('done');
+  } else {
+   expEl.textContent=['Gudang: '+(chosenWh || 'sesuai Pick List'),formatRemainingPreview(pending)].filter(Boolean).join(' · ');
+  }
+  $('camera-count').textContent=pickDraft?`${doneCount} / ${pickDraft.items.length} lengkap`:'';
  } else if(isManualRepack()) {
   const isSrc=repackRole==='source';
   $('camera-title').textContent=isSrc?'Scan Barang Asal (Keluar)':'Scan Barang Hasil (Masuk)';
@@ -1062,7 +1138,22 @@ function updateCameraPrompt() {
   const routeText=[SOURCE_PURPOSES.from.has(p)?($('source').value || (sourceGuide?'dokumen':'-')):'',SOURCE_PURPOSES.to.has(p)?($('target').value || (sourceGuide?'dokumen':'-')):''].filter(Boolean).join(' → ');
   $('camera-title').textContent='Scan Label Produk';
   $('camera-help').textContent='Arahkan kamera ke barcode atau QR label produk.';
-  $('camera-expected').textContent=routeText?'Gudang: '+routeText:'';
+  if(sourceGuide) {
+   const pending=sourceGuide.items.filter(r=>guideProgress(r.key)<r.stock_qty-0.000001).map(r=>({
+    name:r.item_name || r.item_code,
+    rem:`${Number(((r.stock_qty-guideProgress(r.key))/((r.stock_qty/r.qty) || 1)).toFixed(3))} ${r.uom}`,
+   }));
+   const doneCount=sourceGuide.items.length-pending.length;
+   if(!pending.length) {
+    expEl.textContent='Semua barang panduan lengkap! Tutup kamera untuk submit.';
+    expEl?.classList?.add('done');
+   } else {
+    expEl.textContent=[routeText?'Gudang: '+routeText:'',formatRemainingPreview(pending)].filter(Boolean).join(' · ');
+   }
+   $('camera-count').textContent=`${doneCount} / ${sourceGuide.items.length} lengkap`;
+  } else {
+   expEl.textContent=routeText?'Gudang: '+routeText:'';
+  }
  }
  $('camera-steps').replaceChildren();
  const pick=mode==='pick', pickCheck=mode==='pickcheck', orderPack=mode==='orderpack';
@@ -1258,12 +1349,15 @@ function renderGuide() {
  section.classList.toggle('hidden',!sourceGuide);
  if (!sourceGuide) return;
  let done=0;
+ const gPending=[], gDone=[];
  sourceGuide.items.forEach(row=>{
-   const progress=guideProgress(row.key), quantityComplete=Math.abs(progress-row.stock_qty)<=0.000001;
-   const scanned=[...rows.values()].filter(item=>item.guide_key===row.key);
-   const racksComplete=scanned.every(item=>(!guideNeedsWarehouse(row,$('purpose').value,'s_warehouse') || !!item.source_rack_code) && (!guideNeedsWarehouse(row,$('purpose').value,'t_warehouse') || !!item.target_rack_code));
-   const complete=quantityComplete && racksComplete;
-  if (complete) done++;
+  const progress=guideProgress(row.key), quantityComplete=Math.abs(progress-row.stock_qty)<=0.000001;
+  const scanned=[...rows.values()].filter(item=>item.guide_key===row.key);
+  const racksComplete=scanned.every(item=>(!guideNeedsWarehouse(row,$('purpose').value,'s_warehouse') || !!item.source_rack_code) && (!guideNeedsWarehouse(row,$('purpose').value,'t_warehouse') || !!item.target_rack_code));
+  const complete=quantityComplete && racksComplete;
+  if(complete) { done++; gDone.push({row,progress,quantityComplete,complete}); } else gPending.push({row,progress,quantityComplete,complete});
+ });
+ [...gPending,...gDone].forEach(({row,progress,quantityComplete,complete})=>{
    const div=document.createElement('div'); div.className='pick-row'+(complete?' done':'');
    const heading=document.createElement('div'); heading.className='bar';
    const name=document.createElement('strong'); name.textContent=(complete?'✓ ':'')+(row.item_name || row.item_code);
@@ -1278,7 +1372,7 @@ function renderGuide() {
  });
  $('guide-count').textContent=done+' / '+sourceGuide.items.length+' lengkap';
 }
-function clearStatus() { $('status').className='status hidden'; $('status').textContent=''; }
+function clearStatus() { clearTimeout(statusToastTimer); statusToastTimer=null; closeAlertModal(false); $('status').className='status hidden'; $('status').textContent=''; }
 function deliveryHistory() { try { const saved=JSON.parse(localStorage.getItem('scan_dn_history') || '[]'); return Array.isArray(saved) ? saved : []; } catch { return []; } }
 function renderDeliveryHistory() {
  const history=deliveryHistory(), list=$('delivery-history'); list.replaceChildren();
@@ -1434,6 +1528,7 @@ async function resolveScan(code) {
  return tag + (item.item_name || item.item_code) + ' · +' + Number(scanQty.toFixed(3)) + ' ' + record.uom + ' · total ' + record.qty;
 }
 function enqueueScan(code) {
+ if (alertModalOpen) return;
  if (scanQueue.length >= 30) { scanToast('Terlalu banyak scan menunggu. Arahkan kamera sebentar lagi.', 'error'); return; }
  scanQueue.push(code);
  if (!scanTask) {
@@ -1570,6 +1665,36 @@ function openReview(kind) {
   lines.push(rows.size+' jenis barang · '+[...rows.values()].reduce((sum,row)=>sum+(Number(row.qty)||0),0)+' total jumlah');
   content.append(document.createTextNode('Periksa ringkasan sebelum Stock Entry dikirim dan disubmit.'),reviewLines(lines));
   for(const row of rows.values()) {const line=document.createElement('p');line.style.cssText='margin:6px 0;color:var(--muted);font-size:13px';const prefix=row.repack_role?(row.repack_role==='source'?'[ASAL] ':'[HASIL] '):'';line.textContent=prefix+(row.item_name || row.item_code)+' · '+row.qty+' '+(row.uom || '');content.append(line);}
+ } else if(kind==='orderpack') {
+  if(!orderPackDoc || orderPackBusy || !orderPackComplete()) return;
+  const isWpl=orderPackDoc.mode==='wpl';
+  const nonEmpty=orderPackBoxes.filter(b=>b.scans.length>0);
+  if(!nonEmpty.length) return;
+  const lines=[
+   orderPackDoc.name,
+   orderPackDoc.customer_name || orderPackDoc.customer || '',
+   `${nonEmpty.length} ${isWpl?'koli':'box'} · ${orderPackDoc.items.length} jenis barang`,
+  ].filter(Boolean);
+  content.append(
+   document.createTextNode(isWpl?'Periksa rincian tiap koli sebelum Warehouse Packing List disubmit.':'Periksa rincian tiap box sebelum Packing Slip dibuat dan disubmit.'),
+   reviewLines(lines)
+  );
+  for(const box of nonEmpty) {
+   const card=document.createElement('div'); card.className='review-box-card';
+   const title=document.createElement('strong'); title.textContent=`Box #${box.caseNo} (${box.category})`;
+   card.append(title);
+   const grouped=new Map();
+   for(const s of box.scans) {
+    const prev=grouped.get(s.dn_detail) || {name:s.item_name || s.item_code, qty:0, uom:s.uom};
+    prev.qty=Number((prev.qty + (Number(s.qty) || 0)).toFixed(6));
+    grouped.set(s.dn_detail, prev);
+   }
+   for(const g of grouped.values()) {
+    const p=document.createElement('p'); p.textContent=`${g.name} · ${Number(g.qty.toFixed(3))} ${g.uom}`;
+    card.append(p);
+   }
+   content.append(card);
+  }
  } else {
   const isShort=!pickComplete() && pickCanShortSubmit();
   const lines=[pickDraft.name,customerLabel(pickDraft),pickDraft.purpose+' · '+pickDraft.company,pickDraft.items.length+' baris item · '+pickScans.length+' scan'];
@@ -1577,8 +1702,10 @@ function openReview(kind) {
   for(const row of pickDraft.items) {
    const progress=pickProgress(row), pickedQty=Number((progress/row.conversion_factor).toFixed(3)), targetQty=Number(row.qty.toFixed(3));
    const shortRow=progress<row.stock_qty-0.000001;
+   const scannedBatches=[...new Set(pickScans.filter(scan=>scan.row_name===row.name && scan.batch_no).map(scan=>scan.batch_no))];
+   const batchNote=scannedBatches.length>1?' · Batch: '+scannedBatches.join(', ')+' (pecah otomatis)':'';
    const line=document.createElement('p');line.style.cssText='margin:6px 0;color:'+(shortRow?'var(--amber, #b45309)':'var(--muted)')+';font-size:13px';
-   line.textContent=(row.item_name || row.item_code)+' · '+pickedQty+' / '+targetQty+' '+row.uom+(shortRow?' (Short Pick)':'');
+   line.textContent=(row.item_name || row.item_code)+' · '+pickedQty+' / '+targetQty+' '+row.uom+(shortRow?' (Short Pick)':'')+batchNote;
    content.append(line);
   }
   if(isShort) {
@@ -1587,10 +1714,10 @@ function openReview(kind) {
    content.append(lbl,ta);
   }
  }
- $('review-modal').dataset.kind=kind;$('confirm-review').disabled=false;$('confirm-review').textContent=(kind==='pick' && !pickComplete())?'Submit Short Pick':'Ya, submit';
+ $('review-modal').dataset.kind=kind;$('confirm-review').disabled=false;$('confirm-review').textContent=(kind==='pick' && !pickComplete())?'Submit Short Pick':kind==='orderpack'?(orderPackDoc?.mode==='wpl'?'Ya, submit Packing List':'Ya, buat Packing Slip'):'Ya, submit';
  $('review-modal').classList.remove('hidden');(kind==='pick' && !pickComplete()?$('pick-short-reason'):$('close-review'))?.focus();
 }
-function closeReview() {if(busy || pickBusy) return;$('review-modal').classList.add('hidden');}
+function closeReview() {if(busy || pickBusy || orderPackBusy) return;$('review-modal').classList.add('hidden');}
 async function save() {
  if(busy || !rows.size) return;
  const purpose=$('purpose').value, company=$('company').value, source=$('source').value, target=$('target').value;
@@ -1714,16 +1841,20 @@ function renderPick() {
  if(pickDraft) setPickFilterMenu(false);
  if (!pickDraft) return;
  let done=0;
+ const pickPendingRows=[], pickDoneRows=[];
  pickDraft.items.forEach(row=>{
   const progress=pickProgress(row), complete=Math.abs(progress-row.stock_qty)<0.000001;
-  if(complete) done++;
+  if(complete) { done++; pickDoneRows.push(row); } else pickPendingRows.push(row);
+ });
+ [...pickPendingRows,...pickDoneRows].forEach(row=>{
+  const progress=pickProgress(row), complete=Math.abs(progress-row.stock_qty)<0.000001;
   const div=document.createElement('div'); div.className='pick-row'+(complete?' done':'');
   const heading=document.createElement('div'); heading.className='bar';
   const name=document.createElement('strong'); name.textContent=(complete?'✓ ':'')+(row.item_name || row.item_code);
   const count=document.createElement('span'); count.textContent=Number((progress/row.conversion_factor).toFixed(3))+' / '+Number(row.qty.toFixed(3))+' '+row.uom;
   heading.append(name,count);
-  const scannedBatch=pickScans.find(scan=>scan.row_name===row.name && scan.batch_no)?.batch_no;
-  const batch=scannedBatch || row.batch_no;
+  const scannedBatches=[...new Set(pickScans.filter(scan=>scan.row_name===row.name && scan.batch_no).map(scan=>scan.batch_no))];
+  const batch=scannedBatches.length?scannedBatches.join(', '):row.batch_no;
   const actualRack=pickScans.find(scan=>scan.row_name===row.name)?.source_rack_code;
     const meta=document.createElement('small'); meta.textContent=[row.item_code,actualRack?'Gudang: '+actualRack:row.warehouse?'Gudang: '+row.warehouse:'Pilih gudang asal',batch?'Batch: '+batch:''].filter(Boolean).join(' · ');
   div.append(heading,meta);
@@ -2530,17 +2661,18 @@ async function resolvePickScan(code) {
  if(item.qr_value && pickQrValues.has(item.qr_value)) throw new Error('QR ini sudah discan dalam Pick List ini.');
    const possible=pickDraft.items.filter(row=>{
     const rowWh=chosenWh || row.warehouse;
-    return row.item_code===item.item_code && pickProgress(row)<row.stock_qty-0.000001 && (!rowWh || !pickScans.some(scan=>scan.row_name===row.name && scan.source_rack_code!==rowWh)) && (!item.batch_no || !pickScans.some(scan=>scan.row_name===row.name && scan.batch_no && scan.batch_no!==item.batch_no));
+    return row.item_code===item.item_code && pickProgress(row)<row.stock_qty-0.000001 && (!rowWh || !pickScans.some(scan=>scan.row_name===row.name && scan.source_rack_code!==rowWh));
    });
  if(!possible.length) throw new Error('Item tidak ada dalam panduan atau jumlahnya sudah terpenuhi.');
-  const row=possible.find(candidate=>(!chosenWh || candidate.warehouse===chosenWh) && candidate.batch_no && candidate.batch_no===item.batch_no) || possible.find(candidate=>!chosenWh || candidate.warehouse===chosenWh) || possible[0];
+  const row=possible.find(candidate=>(!chosenWh || candidate.warehouse===chosenWh) && candidate.batch_no && candidate.batch_no===item.batch_no)
+   || possible.find(candidate=>(!chosenWh || candidate.warehouse===chosenWh) && item.batch_no && pickScans.some(scan=>scan.row_name===candidate.name && scan.batch_no===item.batch_no))
+   || possible.find(candidate=>!chosenWh || candidate.warehouse===chosenWh)
+   || possible[0];
  const effectiveWh=chosenWh || row.warehouse;
  if(!effectiveWh) throw new Error('Pilih Gudang asal terlebih dahulu.');
  if(item.has_batch_no && !item.batch_no) throw new Error('Item memerlukan batch. Scan QR atau nomor batch.');
  if(item.has_serial_no && !item.serial_no) throw new Error('Item memerlukan Serial No. Scan nomor serial.');
  if(item.serial_no && pickScans.some(scan=>scan.serial_no===item.serial_no)) throw new Error('Serial No ini sudah discan.');
- const rowBatch=pickScans.find(scan=>scan.row_name===row.name && scan.batch_no)?.batch_no;
- if(rowBatch && item.batch_no && rowBatch!==item.batch_no) throw new Error('Baris Pick List sudah memakai batch lain.');
   const remainingStock=Math.max(0,row.stock_qty-pickProgress(row));
   const itemScanQty=Number(item.scan_qty)>0?Number(item.scan_qty):1;
   const itemStockQty=itemScanQty*(Number(item.conversion_factor)||1);
@@ -2810,15 +2942,20 @@ function renderPickCheck() {
  $('pickcheck-active-wrap').classList.toggle('hidden',!hasDoc);
  $('pickcheck-guide-section').classList.toggle('hidden',!hasDoc);
  $('pickcheck-scan-section').classList.toggle('hidden',!hasDoc);
+ $('pickcheck-submit-section')?.classList?.toggle('hidden',!hasDoc);
  const list=$('pickcheck-guide-list'); list.replaceChildren();
  if(!pickCheckDoc) return;
  const route=[pickCheckDoc.from_warehouse,pickCheckDoc.to_warehouse].filter(Boolean).join(' → ');
  $('pickcheck-summary').textContent=[pickCheckDoc.name,pickCheckDoc.material_request_type,route].filter(Boolean).join(' · ');
  let done=0;
+ const pcPending=[], pcDone=[];
  pickCheckDoc.items.forEach(row=>{
+  const complete=Math.abs(pickCheckProgress(row)-row.stock_qty)<=0.000001;
+  if(complete) { done++; pcDone.push(row); } else pcPending.push(row);
+ });
+ [...pcPending,...pcDone].forEach(row=>{
   const progressStock=pickCheckProgress(row);
   const complete=Math.abs(progressStock-row.stock_qty)<=0.000001;
-  if(complete) done++;
   const div=document.createElement('div'); div.className='pick-row'+(complete?' done':'');
   const heading=document.createElement('div'); heading.className='bar';
   const name=document.createElement('strong'); name.textContent=(complete?'✓ ':'')+(row.item_name || row.item_code);
@@ -2840,7 +2977,8 @@ function renderPickCheck() {
  const allDone=!!(pickCheckDoc.items.length && done>=pickCheckDoc.items.length);
  $('pickcheck-guide-count').textContent=done+' / '+pickCheckDoc.items.length+' lengkap';
  $('pickcheck-done-banner').classList.toggle('hidden',!allDone);
- $('pickcheck-finish').classList.toggle('hidden',!allDone);
+ $('pickcheck-finish').classList.toggle('hidden',!hasDoc);
+ $('pickcheck-finish').disabled=!allDone;
  updateCameraPrompt();
 }
 async function loadPickCheckDocs() {
@@ -3200,6 +3338,7 @@ function renderOpname() {
  $('opname-reset').classList.toggle('hidden', !opnameActive);
  $('opname-work-card').classList.toggle('hidden', !opnameActive);
  $('opname-list-card').classList.toggle('hidden', !opnameActive);
+ $('opname-submit-section')?.classList?.toggle('hidden', !opnameActive);
  const info=$('opname-session-info');
  info.classList.toggle('hidden', !opnameActive);
  if(opnameActive) {
@@ -3310,7 +3449,7 @@ async function openOpnameReview() {
   $('opname-review-modal').classList.remove('hidden');
   $('close-opname-review').focus();
  } catch(e) { message(e.message || String(e),'error'); }
- finally { opnameBusy=false; $('opname-review-btn').disabled=!opnameEntries.length; $('opname-review-btn').textContent='Review Selisih & Simpan Draft'; }
+ finally { opnameBusy=false; $('opname-review-btn').disabled=!opnameEntries.length; $('opname-review-btn').textContent='Review & Simpan'; }
 }
 function closeOpnameReview() {
  if(opnameBusy) return;
@@ -3389,7 +3528,26 @@ function rebuildOrderPackQrSet() {
   }
  }
 }
-function persistOrderPack() {
+function syncOrderPackServer() {
+ if(!orderPackDoc) return;
+ const doc=orderPackDoc;
+ const seq=++orderPackSyncSeq;
+ const payload={
+  modified: doc.modified,
+  boxes: orderPackBoxes.map(b=>({id:b.id, caseNo:b.caseNo, category:b.category, scans:b.scans})),
+ };
+ if(doc.mode==='wpl') payload.packing_list=doc.name;
+ else payload.delivery_note=doc.name;
+ const p=call('save_progress',payload,true,orderPackApi).catch(e=>{
+  if(seq===orderPackSyncSeq && orderPackDoc && orderPackDoc.name===doc.name && /telah berubah|terlalu banyak/i.test(String(e?.message || ''))) {
+   message(e.message,'error');
+  }
+ }).finally(()=>{
+  if(orderPackSyncPromise===p) orderPackSyncPromise=null;
+ });
+ orderPackSyncPromise=p;
+}
+function persistOrderPack(syncServer=false) {
  if(!orderPackDoc) return;
  try {
   localStorage.setItem(orderPackStorageKey(orderPackDoc.name), JSON.stringify({
@@ -3399,6 +3557,7 @@ function persistOrderPack() {
    nextBoxId: orderPackNextBoxId,
   }));
  } catch {}
+ if(syncServer) syncOrderPackServer();
 }
 function clearOrderPackStorage(dnName) {
  try { localStorage.removeItem(orderPackStorageKey(dnName)); } catch {}
@@ -3431,7 +3590,7 @@ function addOrderPackBox(category='Dry', announce=true) {
  orderPackActiveBoxId=id;
  renumberOrderPackBoxes();
  orderPackRequestKey=null;
- persistOrderPack();
+ persistOrderPack(true);
  renderOrderPack();
  if(announce) message(`Box #${box.caseNo} (${cat}) aktif. Silakan scan barang.`,'success');
  return box;
@@ -3443,7 +3602,7 @@ function removeActiveEmptyBox() {
  orderPackActiveBoxId=orderPackBoxes[orderPackBoxes.length-1].id;
  renumberOrderPackBoxes();
  orderPackRequestKey=null;
- persistOrderPack();
+ persistOrderPack(true);
  renderOrderPack();
  message('Box kosong dihapus.');
 }
@@ -3453,7 +3612,7 @@ function undoOrderPackLastScan() {
  const last=box.scans.pop();
  rebuildOrderPackQrSet();
  orderPackRequestKey=null;
- persistOrderPack();
+ persistOrderPack(true);
  renderOrderPack();
  message(`Dibatalkan dari Box #${box.caseNo}: ${last.item_name || last.item_code} (${Number(last.qty.toFixed(3))} ${last.uom})`);
 }
@@ -3470,8 +3629,11 @@ function renderOrderPack() {
  const hasDry=orderPackDoc.items.some(r=>r.category==='Dry');
  const hasFrozen=orderPackDoc.items.some(r=>r.category==='Frozen');
  if($('orderpack-add-dry')) {
-  $('orderpack-add-dry').classList.toggle('hidden',!hasDry && hasFrozen);
-  $('orderpack-add-dry').textContent=isWpl?'+ Tambah Koli':'+ Box Dry';
+  const dryBtn=$('orderpack-add-dry');
+  dryBtn.classList.toggle('hidden',!hasDry && hasFrozen);
+  const drySpan=dryBtn.querySelector?.('span');
+  if(drySpan) drySpan.textContent=isWpl?'Tambah Koli':'Box Dry';
+  else dryBtn.textContent=isWpl?'+ Tambah Koli':'+ Box Dry';
  }
  $('orderpack-add-frozen')?.classList?.toggle('hidden',isWpl || (!hasFrozen && hasDry));
 
@@ -3544,10 +3706,15 @@ function renderOrderPack() {
 
  const guideEl=$('orderpack-guide-list'); guideEl.replaceChildren();
  let doneRows=0;
+ const opPending=[], opDone=[];
  for(const row of orderPackDoc.items) {
   const packed=orderPackRowPacked(row);
   const done=Math.abs(packed-row.remaining_qty)<=1e-6;
-  if(done) doneRows++;
+  if(done) { doneRows++; opDone.push(row); } else opPending.push(row);
+ }
+ for(const row of [...opPending,...opDone]) {
+  const packed=orderPackRowPacked(row);
+  const done=Math.abs(packed-row.remaining_qty)<=1e-6;
   const div=document.createElement('div'); div.className='pick-row'+(done?' done':'');
   const head=document.createElement('div'); head.className='bar';
   const nm=document.createElement('strong'); nm.textContent=(done?'✓ ':'')+(row.item_name || row.item_code);
@@ -3570,7 +3737,7 @@ function renderOrderPack() {
   ? (isWpl?'Menyimpan Packing List…':'Membuat Packing Slip…')
   : (!orderPackDoc.can_submit
    ? (isWpl?'Tidak ada izin submit Packing List':'Tidak ada izin submit Packing Slip')
-   : (isWpl?`Selesai · Submit Packing List (${nonEmptyCount} Koli)`:`Selesai · Buat Packing Slip (${nonEmptyCount} Box)`));
+   : (isWpl?`Submit Packing List (${nonEmptyCount} Koli)`:`Buat Packing Slip (${nonEmptyCount} Box)`));
  updateCameraPrompt();
 }
 async function loadOrderPackList() {
@@ -3587,18 +3754,20 @@ async function loadOrderPackList() {
    const badges=document.createElement('div'); badges.className='pick-badge-row';
    if(doc.has_dry) { const b=document.createElement('span'); b.className='pick-group-badge dry'; b.textContent='Dry'; badges.append(b); }
    if(doc.has_frozen) { const b=document.createElement('span'); b.className='pick-group-badge frozen'; b.textContent='Frozen'; badges.append(b); }
+   if(doc.active_packer) { const p=document.createElement('span'); p.className='picking-badge partial'; p.textContent='Dipacking: '+doc.active_packer; badges.append(p); }
    const cnt=document.createElement('span'); cnt.className='picking-badge'; cnt.textContent=doc.unpacked_rows+' item'; badges.append(cnt);
    bar.append(title,badges); card.append(bar);
    for(const text of [
     doc.customer_name || doc.customer,
     doc.fulfillment_run?'Run: '+doc.fulfillment_run+(doc.run_status?' · '+doc.run_status:''):'',
     doc.sales_orders?.length?'SO: '+doc.sales_orders.join(', '):'',
+    doc.draft_scan_count?`${doc.draft_scan_count} scan tersimpan di server`:'',
     doc.posting_date?'Tanggal: '+doc.posting_date:'',
    ]) {
     if(!text) continue;
     const p=document.createElement('p'); p.textContent=text; card.append(p);
    }
-   const btn=document.createElement('button'); btn.type='button'; btn.textContent='Mulai Packing';
+   const btn=document.createElement('button'); btn.type='button'; btn.textContent=(doc.active_packer || doc.draft_scan_count)?'Lanjutkan Packing':'Mulai Packing';
    btn.addEventListener('click',()=>openOrderPack(doc.name));
    card.append(btn);
    list.append(card);
@@ -3621,11 +3790,26 @@ async function openOrderPack(dnName) {
   const doc=await call('get_order',{delivery_note:dnName},false,orderPackApi);
   orderPackDoc=doc;
   orderPackRequestKey=null;
+  const serverDraft=doc.saved_draft && Array.isArray(doc.saved_draft.boxes) && doc.saved_draft.boxes.some(b=>Array.isArray(b?.scans) && b.scans.length) ? doc.saved_draft : null;
   let restored=null;
-  try {
-   const saved=JSON.parse(localStorage.getItem(orderPackStorageKey(doc.name)) || 'null');
-   if(saved && saved.modified===doc.modified && Array.isArray(saved.boxes) && saved.boxes.length) restored=saved;
-  } catch {}
+  let restoredFromServer=false;
+  if(serverDraft) {
+   restored={
+    boxes: serverDraft.boxes.map((b, idx)=>({
+     id: Number(b.id) || (idx+1),
+     caseNo: Number(b.caseNo) || (idx+1),
+     category: b.category==='Frozen'?'Frozen':'Dry',
+     scans: Array.isArray(b.scans)?b.scans:[],
+    })),
+   };
+   restored.activeBoxId=restored.boxes[restored.boxes.length-1].id;
+   restoredFromServer=true;
+  } else {
+   try {
+    const saved=JSON.parse(localStorage.getItem(orderPackStorageKey(doc.name)) || 'null');
+    if(saved && saved.modified===doc.modified && Array.isArray(saved.boxes) && saved.boxes.length) restored=saved;
+   } catch {}
+  }
   if(restored) {
    orderPackBoxes=restored.boxes;
    orderPackActiveBoxId=restored.activeBoxId || orderPackBoxes[0].id;
@@ -3638,9 +3822,18 @@ async function openOrderPack(dnName) {
    orderPackNextBoxId=2;
   }
   rebuildOrderPackQrSet();
-  persistOrderPack();
+  persistOrderPack(false);
   renderOrderPack();
-  message(`${doc.name} dimuat (${doc.items.length} baris belum masuk box).`,'success');
+  if(restoredFromServer) {
+   const totalScans=orderPackBoxes.reduce((sum,b)=>sum+b.scans.length,0);
+   if(serverDraft.updated_by && serverDraft.updated_by!==sessionUser) {
+    message(`Melanjutkan progres packing dari ${serverDraft.updated_by_name || serverDraft.updated_by} (${totalScans} scan).`);
+   } else {
+    message(`${doc.name} dimuat (${totalScans} scan tersimpan dipulihkan).`,'success');
+   }
+  } else {
+   message(`${doc.name} dimuat (${doc.items.length} baris belum masuk box).`,'success');
+  }
  } catch(e) {
   message(e.message || String(e),'error');
  } finally {
@@ -3650,10 +3843,12 @@ async function openOrderPack(dnName) {
 }
 function clearOrderPack() {
  if(orderPackBusy || scanTask) return;
+ const pendingSync=orderPackSyncPromise;
  orderPackDoc=null; orderPackBoxes=[]; orderPackActiveBoxId=0; orderPackNextBoxId=1; orderPackRequestKey=null;
  orderPackQrValues.clear();
  renderOrderPack();
- loadOrderPackList();
+ if(pendingSync) pendingSync.catch(()=>{}).finally(()=>{ if(!orderPackDoc) loadOrderPackList(); });
+ else loadOrderPackList();
  clearStatus();
 }
 function resetOrderPackBoxes() {
@@ -3663,7 +3858,7 @@ function resetOrderPackBoxes() {
  orderPackBoxes=[{id:1, caseNo:Number(orderPackDoc.next_case_no) || 1, category:defaultCat, scans:[]}];
  orderPackActiveBoxId=1; orderPackNextBoxId=2; orderPackRequestKey=null;
  rebuildOrderPackQrSet();
- persistOrderPack();
+ persistOrderPack(true);
  renderOrderPack();
  message('Isi box direset.');
 }
@@ -3721,7 +3916,7 @@ async function resolveOrderPackScan(rawCode) {
  });
  if(item.qr_value) orderPackQrValues.add(item.qr_value);
  orderPackRequestKey=null;
- persistOrderPack();
+ persistOrderPack(true);
  renderOrderPack();
  return `Box #${box.caseNo} (${box.category}) · ${row.item_name || row.item_code} +${Number(addQty.toFixed(3))} ${row.uom}`;
 }
@@ -3738,6 +3933,7 @@ async function submitOrderPack() {
  const nonEmpty=orderPackBoxes.filter(b=>b.scans.length>0);
  if(!nonEmpty.length) return;
  orderPackBusy=true;
+ orderPackSyncSeq++;
  renderOrderPack();
  try {
   const isWpl=orderPackDoc.mode==='wpl';
@@ -3793,7 +3989,7 @@ $('orderpack-remove-box')?.addEventListener('click',removeActiveEmptyBox);
 $('orderpack-camera-button')?.addEventListener('click',startCamera);
 $('orderpack-manual-add')?.addEventListener('click',submitOrderPackManual);
 $('orderpack-manual-input')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submitOrderPackManual();}});
-$('orderpack-submit')?.addEventListener('click',submitOrderPack);
+$('orderpack-submit')?.addEventListener('click',()=>openReview('orderpack'));
 $('pickcheck-back').addEventListener('click',()=>navigate('home'));
 $('pickcheck-clear').addEventListener('click',clearPickCheck);
 $('pickcheck-reset').addEventListener('click',resetPickCheck);
@@ -3987,9 +4183,13 @@ document.addEventListener('click',event=>{
  if($('pick-group-filter')&&!$('pick-group-filter').classList.contains('hidden')&&!$('pick-group-filter').contains(event.target)&&!$('pick-filter-toggle')?.contains(event.target))setPickFilterMenu(false);
  if($('history-filter-menu')&&!$('history-filter-menu').classList.contains('hidden')&&!$('history-filter-menu').contains(event.target)&&!$('history-filter-btn')?.contains(event.target))setHistoryFilterMenu(false);
 });
+$('status')?.addEventListener?.('click',()=>{ clearTimeout(statusToastTimer); statusToastTimer=null; $('status')?.classList?.add('hidden'); });
+$('alert-ok')?.addEventListener?.('click',()=>closeAlertModal(true));
+$('alert-modal')?.addEventListener?.('click',event=>{ if(event.target===$('alert-modal')) closeAlertModal(true); });
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
-  if(cameraActive){event.preventDefault();finishCamera();}
+  if(alertModalOpen){event.preventDefault();closeAlertModal(true);}
+  else if(cameraActive){event.preventDefault();finishCamera();}
   else if(opnameReviewOpen){event.preventDefault();closeOpnameReview();}
   else if(motherUnpackOpen){event.preventDefault();closeMotherUnpack();}
   else if(pickPartialOpen){event.preventDefault();closePickPartialModal(false);}
@@ -4046,7 +4246,7 @@ $('confirm-review').addEventListener('click',async()=>{
   return;
  }
  $('confirm-review').disabled=true;$('confirm-review').textContent='Mengirim...';
- if(kind==='stock') await save(); else if(kind==='pick') await submitPick();
+ if(kind==='stock') await save(); else if(kind==='pick') await submitPick(); else if(kind==='orderpack') await submitOrderPack();
  $('review-modal').classList.add('hidden');
 });
 let deferredInstallPrompt=null;
