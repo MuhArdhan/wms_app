@@ -565,11 +565,21 @@ def create_stock_reconciliation(
 	breakdown = defaultdict(lambda: {"scan_count": 0, "scan_qty": 0.0, "weigh_count": 0, "weigh_qty": 0.0, "serials": []})
 	seen_serials = set()
 
+	raw_codes = sorted({(raw.get("item_code") or "").strip() for raw in entries if isinstance(raw, dict) and (raw.get("item_code") or "").strip()})
+	valid_items = set(
+		frappe.get_all(
+			"Item",
+			filters={"name": ("in", raw_codes), "is_stock_item": 1, "disabled": 0},
+			pluck="name",
+			limit_page_length=0,
+		)
+	) if raw_codes else set()
+
 	for idx, raw in enumerate(entries, start=1):
 		if not isinstance(raw, dict):
 			continue
 		item_code = (raw.get("item_code") or "").strip()
-		if not item_code or not frappe.db.exists("Item", {"name": item_code, "is_stock_item": 1, "disabled": 0}):
+		if not item_code or item_code not in valid_items:
 			frappe.throw(_("Baris #{0}: Item {1} tidak valid.").format(idx, item_code or "-"))
 		qty = flt(raw.get("stock_qty"), 6)
 		if not math.isfinite(qty) or qty < 0 or qty > 1000000000:
@@ -632,10 +642,17 @@ def create_stock_reconciliation(
 	has_custom_uom = sri_meta.has_field("custom_uom") and sri_meta.has_field("custom_qty_after")
 	has_custom_rate = sri_meta.has_field("custom_valuation_rate_per_uom")
 
+	batch_names = sorted({batch_no for (_, batch_no) in grouped if batch_no})
+	batch_item_map = {
+		b.name: b.item
+		for b in frappe.get_all("Batch", filters={"name": ("in", batch_names)}, fields=["name", "item"], limit_page_length=0)
+	} if batch_names else {}
+	uom_whole_cache = {}
+
 	summary_items = []
 	comment_lines = []
 	for (item_code, batch_no), physical_qty in sorted(grouped.items()):
-		item = frappe.get_doc("Item", item_code)
+		item = frappe.get_cached_doc("Item", item_code)
 		item.check_permission("read")
 		if cint(item.has_batch_no) and not batch_no:
 			frappe.throw(
@@ -643,7 +660,7 @@ def create_stock_reconciliation(
 					item.name
 				)
 			)
-		if batch_no and frappe.db.get_value("Batch", batch_no, "item") != item.name:
+		if batch_no and batch_item_map.get(batch_no) != item.name:
 			frappe.throw(_("Batch {0} tidak cocok dengan Item {1}.").format(batch_no, item.name))
 
 		row_data = {
@@ -663,7 +680,9 @@ def create_stock_reconciliation(
 				pref_factor = flt(_conversion_factor(item, pref_uom), 6)
 				if pref_factor > 0:
 					qty_in_pref = flt(physical_qty / pref_factor, 6)
-					whole_only = cint(frappe.db.get_value("UOM", pref_uom, "must_be_whole_number"))
+					if pref_uom not in uom_whole_cache:
+						uom_whole_cache[pref_uom] = cint(frappe.db.get_value("UOM", pref_uom, "must_be_whole_number"))
+					whole_only = uom_whole_cache[pref_uom]
 					if pref_uom == item.stock_uom or not (whole_only and abs(qty_in_pref - round(qty_in_pref)) > 1e-6):
 						row_uom = pref_uom
 						row_factor = pref_factor

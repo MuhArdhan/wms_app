@@ -82,11 +82,28 @@ def get_history(start=0, search="", activity="", scope="mine"):
 		fields=["name", "recorded_at", "scanned_by", "company", "operation", "reference_doctype",
 			"reference_name", "source_doctype", "source_name", "details"],
 		order_by="recorded_at desc, creation desc, name desc", start=start, page_length=21)
+	page = rows[:20]
+	names_by_dt = {}
+	for row in page:
+		if row.reference_doctype and row.reference_name:
+			names_by_dt.setdefault(row.reference_doctype, set()).add(row.reference_name)
+	perm_hooks = frappe.get_hooks("has_permission") or {}
+	allowed_by_dt = {}
+	for dt, names in names_by_dt.items():
+		if not frappe.has_permission(dt, "read"):
+			allowed_by_dt[dt] = set()
+		elif perm_hooks.get(dt):
+			allowed_by_dt[dt] = {name for name in names if frappe.has_permission(dt, "read", doc=name)}
+		else:
+			allowed_by_dt[dt] = set(
+				frappe.get_list(dt, filters={"name": ("in", list(names))}, pluck="name", limit_page_length=0)
+			)
+
 	result = []
 	item_codes = set()
-	for row in rows[:20]:
+	for row in page:
 		# Even a user's own history must respect current access to the document.
-		if not frappe.has_permission(row.reference_doctype, "read", doc=row.reference_name):
+		if row.reference_name not in allowed_by_dt.get(row.reference_doctype, ()):
 			continue
 		row.details = json.loads(row.details)
 		for detail in row.details or []:

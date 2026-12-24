@@ -94,6 +94,7 @@ class OrderPackingTests(unittest.TestCase):
 			patch.object(api, "_idempotency_get", return_value=None),
 			patch.object(api.frappe, "db", fake_db),
 			patch.object(api.frappe, "get_doc", side_effect=fake_get_doc),
+			patch.object(api.frappe, "get_cached_doc", side_effect=fake_get_doc),
 			patch.object(api.frappe, "get_all", return_value=[]),
 			patch.object(api, "_load_profile_rules", return_value=(False, set(), set())),
 		):
@@ -266,6 +267,7 @@ class OrderPackingTests(unittest.TestCase):
 			patch.object(api, "now_datetime", return_value=t_finish),
 			patch.object(api.frappe, "db", fake_db),
 			patch.object(api.frappe, "get_doc", side_effect=fake_get_doc),
+			patch.object(api.frappe, "get_cached_doc", side_effect=fake_get_doc),
 			patch.object(api.frappe, "get_all", return_value=[]),
 			patch("wms_app.wms_app.scan_uom.find_product_qr", side_effect=lambda code: wpl_qr_registry.get(code)),
 			patch.object(api, "mark_mother_labels_empty") as mark_empty,

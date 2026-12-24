@@ -153,8 +153,7 @@ def _item_uom_meta(item_codes):
 	for code in sorted(set(item_codes)):
 		if not code or not frappe.db.exists("Item", code):
 			continue
-		item = frappe.get_doc("Item", code)
-		meta[code] = item
+		meta[code] = frappe.get_cached_doc("Item", code)
 	return meta
 
 

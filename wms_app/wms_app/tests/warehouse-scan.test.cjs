@@ -1626,6 +1626,44 @@ test('Order Packing shows active packer badge, restores server draft first, and 
   assert.equal(synced[1].boxes[0].scans.length, 0);
 });
 
+test('Service Worker caches html5-qrcode and pr_label_printer assets while keeping API/HTML network-only, and index defers scripts', () => {
+  const swSource = fs.readFileSync(path.resolve(__dirname, '../../www/wms/sw.min.js'), 'utf8');
+  const htmlSource = fs.readFileSync(path.resolve(__dirname, '../../www/wms/index.html'), 'utf8');
+  const listeners = {};
+  const ctx = {
+    self: {
+      location: { origin: 'https://wms.ropi.co.id' },
+      addEventListener: (ev, fn) => { listeners[ev] = fn; },
+      skipWaiting() {},
+      clients: { claim: () => Promise.resolve() },
+    },
+    URL,
+    Set,
+    Promise,
+    caches: { open: () => Promise.resolve({ match: () => Promise.resolve(null), keys: () => Promise.resolve([]), put: () => Promise.resolve() }), keys: () => Promise.resolve([]) },
+    fetch: () => Promise.resolve({ ok: true, type: 'basic', clone: () => ({}) }),
+  };
+  vm.runInNewContext(swSource, ctx);
+
+  const handled = (url) => {
+    let called = false;
+    listeners.fetch({
+      request: { method: 'GET', url },
+      respondWith: () => { called = true; },
+      waitUntil: () => {},
+    });
+    return called;
+  };
+  assert.equal(handled('https://wms.ropi.co.id/assets/wms_app/wms/app.js?v=1'), true);
+  assert.equal(handled('https://wms.ropi.co.id/assets/frappe/node_modules/html5-qrcode/html5-qrcode.min.js'), true);
+  assert.equal(handled('https://wms.ropi.co.id/assets/product_qr/js/pr_label_printer.js?v=2'), true);
+  assert.equal(handled('https://wms.ropi.co.id/api/method/wms_app.wms_app.order_packing.list_orders'), false);
+  assert.equal(handled('https://wms.ropi.co.id/wms/'), false);
+
+  assert.match(htmlSource, /html5-qrcode\.min\.js"\s+defer><\/script>/);
+  assert.match(htmlSource, /wms\/app\.js\?v=\{\{\s*wms_js_version\s*\}\}"\s+defer><\/script>/);
+});
+
 
 
 

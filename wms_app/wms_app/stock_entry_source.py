@@ -236,10 +236,80 @@ def list_source_names(source_type, company=None, purpose=None, query="", details
 				"source_warehouses": sources, "target_warehouses": targets,
 			})
 		return result
-	names = frappe.get_list(doctype, filters=filters, or_filters=or_filters, pluck="name",
-		order_by="modified desc", limit_page_length=30, distinct=True)
-	party_cache = {}
-	return [source_list_detail(frappe.get_doc(doctype, name), source_type, party_cache=party_cache) for name in names]
+	meta = frappe.get_meta(doctype)
+	candidate_fields = (
+		"name", "company", "status", "purpose", "transaction_date", "posting_date", "modified",
+		"from_warehouse", "to_warehouse", "source_warehouse", "wip_warehouse", "fg_warehouse",
+		"customer", "customer_name", "supplier", "supplier_name",
+	)
+	header_fields = [f for f in candidate_fields if f == "name" or meta.has_field(f)]
+	headers = frappe.get_list(
+		doctype, filters=filters, or_filters=or_filters, fields=header_fields,
+		order_by="modified desc", limit_page_length=30, distinct=True,
+	)
+	if not headers:
+		return []
+
+	names = [h.name for h in headers]
+	s_by_doc = {}
+	t_by_doc = {}
+	if doctype == "Stock Entry":
+		for row in frappe.get_all(
+			"Stock Entry Detail",
+			filters={"parent": ("in", names)},
+			fields=["parent", "s_warehouse", "t_warehouse"],
+			limit_page_length=0,
+		):
+			if row.s_warehouse:
+				s_by_doc.setdefault(row.parent, set()).add(row.s_warehouse)
+			if row.t_warehouse:
+				t_by_doc.setdefault(row.parent, set()).add(row.t_warehouse)
+
+	party_names = {}
+	for party_type, id_field, name_field in (
+		("Customer", "customer", "customer_name"),
+		("Supplier", "supplier", "supplier_name"),
+	):
+		missing_ids = sorted({
+			h.get(id_field) for h in headers
+			if h.get(id_field) and not h.get(name_field)
+		})
+		if missing_ids and frappe.has_permission(party_type, "read"):
+			for p in frappe.get_list(
+				party_type,
+				filters={"name": ("in", missing_ids)},
+				fields=["name", name_field],
+				limit_page_length=0,
+			):
+				party_names[(party_type, p.name)] = p.get(name_field) or p.name
+
+	result = []
+	for h in headers:
+		sources = sorted(s_by_doc.get(h.name, ()))
+		targets = sorted(t_by_doc.get(h.name, ()))
+		if not sources:
+			src_wh = h.get("from_warehouse") or h.get("source_warehouse")
+			if src_wh:
+				sources = [src_wh]
+		if not targets:
+			tgt_wh = h.get("to_warehouse") or h.get("fg_warehouse") or h.get("wip_warehouse")
+			if tgt_wh:
+				targets = [tgt_wh]
+		party = h.get("customer") or h.get("supplier")
+		party_name = h.get("customer_name") or h.get("supplier_name")
+		if party and not party_name:
+			party_type = "Customer" if h.get("customer") else "Supplier"
+			party_name = party_names.get((party_type, party)) or party
+		label = party_name or ("Tujuan: " + ", ".join(targets) if targets else "Asal: " + ", ".join(sources) if sources else source_type)
+		key = ("party:" + party) if party else ("target:" + "|".join(targets)) if targets else ("source:" + "|".join(sources)) if sources else source_type
+		result.append({
+			"name": h.name, "group_key": key, "group_label": label,
+			"company": h.get("company"), "status": h.get("status"),
+			"purpose": h.get("purpose") or source_type,
+			"date": h.get("transaction_date") or h.get("posting_date") or h.modified,
+			"source_warehouses": sources, "target_warehouses": targets,
+		})
+	return result
 
 
 def source_list_detail(doc, source_type, party_cache=None):

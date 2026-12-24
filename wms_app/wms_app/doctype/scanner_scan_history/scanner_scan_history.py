@@ -12,3 +12,8 @@ class ScannerScanHistory(Document):
 
 	def on_trash(self):
 		frappe.throw(_("Scanner history cannot be deleted."))
+
+
+def on_doctype_update():
+	frappe.db.add_index("Scanner Scan History", ["scanned_by", "recorded_at"])
+	frappe.db.add_index("Scanner Scan History", ["scanned_by", "reference_doctype", "recorded_at"])

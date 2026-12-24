@@ -13,6 +13,11 @@ ITEMS = [
 def apply():
 	from wms_app.picking_upgrade import apply as apply_picking
 	apply_picking()
+	if frappe.db.exists("DocType", "Scanner Scan History"):
+		from wms_app.wms_app.doctype.scanner_scan_history.scanner_scan_history import (
+			on_doctype_update as add_history_indexes,
+		)
+		add_history_indexes()
 	if not frappe.db.exists("Workspace Sidebar", SIDEBAR):
 		frappe.get_doc({
 			"doctype": "Workspace Sidebar",
